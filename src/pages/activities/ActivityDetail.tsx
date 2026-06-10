@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { MapPin, Calendar, Clock, Users, ShieldCheck, ChevronLeft, CheckCircle, Clock3, XCircle, ShieldAlert } from 'lucide-react';
+import { MapPin, Calendar, Clock, Users, ShieldCheck, ChevronLeft, CheckCircle, XCircle, ShieldAlert } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useTrustRestrictions } from '@/hooks/useTrustInsights';
 import CommitmentModal from './CommitmentModal';
@@ -122,7 +122,7 @@ export default function ActivityDetail() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'APPROVED': return <div className="flex items-center gap-1.5 text-trust-green font-bold bg-trust-green/5 px-3 py-1 rounded-full text-[10px] uppercase tracking-wider border border-trust-green/10"><CheckCircle size={12} /> Approved Access</div>;
-      case 'PENDING': return <div className="flex items-center gap-1.5 text-amber-600 font-bold bg-amber-50 px-3 py-1 rounded-full text-[10px] uppercase tracking-wider border border-amber-100"><Clock3 size={12} /> Pending Approval</div>;
+      case 'PENDING': return <div className="flex items-center gap-1.5 text-amber-600 font-bold bg-amber-50 px-3 py-1 rounded-full text-[10px] uppercase tracking-wider border border-amber-100"><Clock size={12} /> Pending Approval</div>;
       case 'WAITLISTED': return <div className="flex items-center gap-1.5 text-trust-blue font-bold bg-trust-blue/5 px-3 py-1 rounded-full text-[10px] uppercase tracking-wider border border-trust-blue/10"><Users size={12} /> On Waitlist</div>;
       case 'REJECTED': return <div className="flex items-center gap-1.5 text-trust-red font-bold bg-trust-red/5 px-3 py-1 rounded-full text-[10px] uppercase tracking-wider border border-trust-red/10"><XCircle size={12} /> Access Rejected</div>;
       default: return null;
@@ -161,7 +161,7 @@ export default function ActivityDetail() {
                 <div className="flex items-center gap-2 text-trust-green">
                   <ShieldCheck size={20} />
                   <span className="text-sm font-black uppercase tracking-widest">
-                    {activityData.host_reliability_score >= 4.8 ? 'Elite Member' : 'Trusted Member'}
+                    {parseFloat(activityData.host_reliability_score || 0) >= 4.8 ? 'Elite Member' : 'Trusted Member'}
                   </span>
                 </div>
               </div>
@@ -169,7 +169,7 @@ export default function ActivityDetail() {
             <div className="text-right space-y-1 relative z-10 bg-white/80 backdrop-blur-sm p-4 rounded-lg">
               <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] leading-none">Reliability Score</p>
               <p className="text-5xl font-black text-trust-green tracking-tighter">
-                {(activityData.host_reliability_score || 5.0).toFixed(2)}
+                {parseFloat(activityData.host_reliability_score || 5.0).toFixed(2)}
               </p>
             </div>
             <ShieldCheck className="absolute -right-12 -bottom-12 text-black/[0.02] rotate-12" size={300} />
@@ -216,13 +216,13 @@ export default function ActivityDetail() {
               <div className="space-y-4">
                 <div className="flex items-center gap-4 text-foreground">
                   <Calendar size={24} className="text-trust-green" />
-                  <span className="text-xl font-black uppercase tracking-tight">{new Date(activityData.start_time).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+                  <span className="text-xl font-black uppercase tracking-tight">{activityData.start_time ? new Date(activityData.start_time).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) : 'Pending'}</span>
                 </div>
                 <div className="flex items-center gap-4 text-foreground">
                   <Clock size={24} className="text-trust-green" />
                   <span className="text-xl font-black uppercase tracking-tight">
-                    {new Date(activityData.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - 
-                    {new Date(activityData.end_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    {activityData.start_time ? new Date(activityData.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '00:00'} - 
+                    {activityData.end_time ? new Date(activityData.end_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '00:00'}
                   </span>
                 </div>
               </div>
@@ -258,7 +258,7 @@ export default function ActivityDetail() {
                           <div className="space-y-1">
                             <p className="text-lg font-black text-foreground uppercase tracking-tight">{p.display_name || 'Anonymous Participant'}</p>
                             <div className="flex items-center gap-3">
-                              <span className="text-[10px] font-black text-trust-green uppercase tracking-widest bg-trust-green/5 px-2 py-0.5 rounded">RS: {(p.reliability_score || 5.0).toFixed(2)}</span>
+                              <span className="text-[10px] font-black text-trust-green uppercase tracking-widest bg-trust-green/5 px-2 py-0.5 rounded">RS: {parseFloat(p.reliability_score || 5.0).toFixed(2)}</span>
                               <span className="text-gray-200">/</span>
                               <span className="text-[10px] font-black text-trust-blue uppercase tracking-widest">{p.status}</span>
                             </div>
@@ -376,7 +376,7 @@ export default function ActivityDetail() {
                  <div className="flex items-end justify-between">
                     <p className="text-5xl font-black text-foreground tracking-tighter leading-none">
                       {activityData.approved_count}
-                      <span className="text-2xl text-gray-200 font-bold ml-1">/ {activityData.max_participants}</span>
+                      <span className="text-2xl text-gray-200 font-bold ml-1"> / {activityData.max_participants}</span>
                     </p>
                     <div className="text-right">
                        <p className="text-[10px] font-black text-amber-600 uppercase tracking-widest bg-amber-50 px-2 py-0.5 rounded leading-none">{activityData.waitlist_count} Waitlisted</p>
@@ -426,7 +426,6 @@ export default function ActivityDetail() {
                     Update Registry
                   </button>
                   <button 
-                    onClick={() => transitionMutation.mutate({ participationId: 'N/A', status: 'CANCELLED' })} // This still needs backend activity status route
                     className="w-full border-2 border-trust-red/10 text-trust-red py-4 rounded-lg font-black hover:bg-trust-red/5 transition-all text-sm uppercase tracking-widest"
                   >
                     Abort Activity
