@@ -3,10 +3,11 @@
 ## Technical Strategy
 *   **State Management:** 
     *   **Zustand:** Global UI state (Modals, User session, Theme).
-    *   **React Query:** All server-side data (Feeds, Profiles, Chat history).
+    *   **React Query:** All server-side data with cursor-based pagination (Feeds, Profiles, Chat history).
 *   **Styling:** Tailwind CSS with a central `tailwind.config.js` for the design system.
 *   **Forms:** React Hook Form for validation in Activity Creation.
-*   **Real-time:** Socket.io-client for chat and live notifications.
+*   **Real-time:** Socket.io-client for chat.
+*   **Notifications (Web-First):** Service Workers and standard Push API for desktop/mobile browser alerts (Approvals, Waitlist).
 
 ## Responsive Strategy
 1.  **Mobile-Responsive First:** Optimize for mobile-browser viewports (375px - 428px) primarily, as most active use will occur on-the-go.
