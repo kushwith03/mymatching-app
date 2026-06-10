@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { MapPin, Calendar, Clock, Users, ShieldCheck, ChevronLeft, CheckCircle, Clock3, XCircle } from 'lucide-react';
+import { MapPin, Calendar, Clock, Users, ShieldCheck, ChevronLeft, CheckCircle, Clock3, XCircle, ShieldAlert } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
+import { useTrustRestrictions } from '@/hooks/useTrustInsights';
 import CommitmentModal from './CommitmentModal';
 import CheckInControl from './CheckInControl';
 
@@ -48,6 +49,8 @@ export default function ActivityDetail() {
     enabled: !!user && activityData?.host_id === user.id,
   });
 
+  const { data: restrictionsData } = useTrustRestrictions();
+
   const joinMutation = useMutation({
     mutationFn: async (message: string) => {
       const { data } = await api.post(`/activities/${id}/join`, { message });
@@ -87,6 +90,7 @@ export default function ActivityDetail() {
 
   const isHost = user?.id === activityData.host_id;
   const status = participationData?.status;
+  const hasRestriction = restrictionsData && restrictionsData.length > 0;
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -307,10 +311,11 @@ export default function ActivityDetail() {
               <div className="space-y-4">
                 {!status ? (
                   <button 
-                    onClick={() => setIsCommitModalOpen(true)}
-                    className="w-full bg-trust-green text-white py-4 rounded-2xl font-bold shadow-xl shadow-trust-green/20 hover:opacity-90 active:scale-[0.98] transition-all text-base"
+                    onClick={() => !hasRestriction && setIsCommitModalOpen(true)}
+                    disabled={hasRestriction}
+                    className="w-full bg-trust-green text-white py-4 rounded-2xl font-bold shadow-xl shadow-trust-green/20 hover:opacity-90 active:scale-[0.98] transition-all text-base disabled:opacity-50 disabled:bg-gray-400"
                   >
-                    Request to Join
+                    {hasRestriction ? 'Account Restricted' : 'Request to Join'}
                   </button>
                 ) : status === 'PENDING' || status === 'WAITLISTED' ? (
                   <button 
@@ -327,6 +332,15 @@ export default function ActivityDetail() {
                     Cancel Participation
                   </button>
                 ) : null}
+
+                {hasRestriction && (
+                  <div className="p-4 bg-red-50 border border-red-100 rounded-2xl flex gap-3 text-trust-red animate-in fade-in zoom-in duration-300">
+                    <ShieldAlert size={18} className="shrink-0" />
+                    <p className="text-[11px] font-bold leading-tight">
+                      You are temporarily restricted from joining new activities due to a recent no-show.
+                    </p>
+                  </div>
+                )}
                 
                 <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100">
                   <p className="text-[10px] text-center text-gray-400 uppercase tracking-widest font-extrabold leading-tight">
