@@ -8,6 +8,7 @@ import Marketplace from '@/pages/marketplace/Marketplace';
 import ActivityDetail from '@/pages/activities/ActivityDetail';
 import CreateActivity from '@/pages/activities/CreateActivity';
 import TrustDashboard from '@/pages/trust/TrustDashboard';
+import ErrorBoundary from '@/components/ErrorBoundary';
 
 const queryClient = new QueryClient();
 
@@ -18,31 +19,33 @@ const Notifications = () => <div className="p-8"><h2>Notifications Content</h2><
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <Routes>
-          {/* Public Auth Routes */}
-          <Route path="/auth">
-            <Route path="login" element={<Login />} />
-            <Route path="verify" element={<VerifyOTP />} />
-            <Route index element={<Navigate to="/auth/login" replace />} />
-          </Route>
-
-          {/* Protected App Routes */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<AppLayout />}>
-              <Route index element={<Marketplace />} />
-              <Route path="activities/create" element={<CreateActivity />} />
-              <Route path="activities/:id" element={<ActivityDetail />} />
-              <Route path="activities" element={<MyActivities />} />
-              <Route path="trust" element={<TrustDashboard />} />
-              <Route path="profile" element={<Profile />} />
-              <Route path="notifications" element={<Notifications />} />
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <Routes>
+            {/* Public Auth Routes */}
+            <Route path="/auth">
+              <Route path="login" element={<Login />} />
+              <Route path="verify" element={<VerifyOTP />} />
+              <Route index element={<Navigate to="/auth/login" replace />} />
             </Route>
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </QueryClientProvider>
+
+            {/* Protected App Routes */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="/" element={<AppLayout />}>
+                <Route index element={<Marketplace />} />
+                <Route path="activities/create" element={<CreateActivity />} />
+                <Route path="activities/:id" element={<ActivityDetail />} />
+                <Route path="activities" element={<MyActivities />} />
+                <Route path="trust" element={<TrustDashboard />} />
+                <Route path="profile" element={<Profile />} />
+                <Route path="notifications" element={<Notifications />} />
+              </Route>
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 

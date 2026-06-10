@@ -1,20 +1,23 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { Search, MapPin, Calendar, Clock, Filter } from 'lucide-react';
+import { Search, MapPin, Calendar, Clock, Filter, AlertCircle } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 
 export default function Marketplace() {
+  const navigate = useNavigate();
   const [filters] = useState({
     category: '',
     distance: 10000, // 10km
   });
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['activities', filters],
     queryFn: async () => {
       const { data } = await api.get('/activities', { params: filters });
       return data;
     },
+    retry: 1,
   });
 
   return (
@@ -55,10 +58,24 @@ export default function Marketplace() {
                 <div key={i} className="h-32 bg-gray-50 rounded-xl animate-pulse" />
               ))}
             </div>
+          ) : error ? (
+            <div className="p-8 text-center space-y-4">
+              <div className="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center mx-auto text-trust-red">
+                <AlertCircle size={24} />
+              </div>
+              <p className="text-sm font-medium text-trust-blue">Failed to load activities.</p>
+              <button 
+                onClick={() => refetch()}
+                className="text-trust-green font-bold text-sm hover:underline"
+              >
+                Try again
+              </button>
+            </div>
           ) : data?.activities?.length > 0 ? (
             data.activities.map((activity: any) => (
               <div 
                 key={activity.id} 
+                onClick={() => navigate(`/activities/${activity.id}`)}
                 className="p-4 border border-gray-100 rounded-xl hover:border-trust-green/30 hover:shadow-md transition-all cursor-pointer group bg-white"
               >
                 <div className="flex justify-between items-start mb-3">
@@ -67,7 +84,7 @@ export default function Marketplace() {
                   </span>
                   <div className="flex items-center gap-1 text-gray-400 text-xs">
                     <MapPin size={12} />
-                    <span>2.4 km</span>
+                    <span>Nearby</span>
                   </div>
                 </div>
                 <h3 className="font-bold text-foreground group-hover:text-trust-green transition-colors mb-2">
@@ -85,8 +102,12 @@ export default function Marketplace() {
                 </div>
                 <div className="mt-4 pt-4 border-t border-gray-50 flex justify-between items-center text-xs">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-gray-200" />
-                    <span className="font-medium text-trust-blue">Trusted Member</span>
+                    <div className="w-6 h-6 rounded-full bg-trust-green/10 flex items-center justify-center text-trust-green font-bold text-[8px]">
+                      {activity.host_display_name?.slice(0, 2).toUpperCase() || 'H'}
+                    </div>
+                    <span className="font-medium text-trust-blue">
+                      {activity.host_reliability_score >= 4.5 ? 'Trusted Host' : 'Verified Host'}
+                    </span>
                   </div>
                   <span className="text-gray-400 font-medium">
                     {activity.approved_count}/{activity.max_participants} joined
@@ -95,11 +116,11 @@ export default function Marketplace() {
               </div>
             ))
           ) : (
-            <div className="text-center py-12">
+            <div className="text-center py-12 space-y-2">
               <p className="text-trust-blue font-medium">No activities found in your area.</p>
-              <button className="mt-2 text-trust-green font-semibold text-sm hover:underline">
+              <Link to="/activities/create" className="text-trust-green font-bold text-sm hover:underline block">
                 Create the first one!
-              </button>
+              </Link>
             </div>
           )}
         </div>
