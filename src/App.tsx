@@ -7,12 +7,12 @@ import VerifyOTP from '@/pages/auth/VerifyOTP';
 import Marketplace from '@/pages/marketplace/Marketplace';
 import ActivityDetail from '@/pages/activities/ActivityDetail';
 import CreateActivity from '@/pages/activities/CreateActivity';
+import TrustDashboard from '@/pages/trust/TrustDashboard';
 
 const queryClient = new QueryClient();
 
 // Placeholder components for routing
 const MyActivities = () => <div className="p-8"><h2>My Activities Content</h2></div>;
-const TrustDashboard = () => <div className="p-8"><h2>Trust Dashboard Content</h2></div>;
 const Profile = () => <div className="p-8"><h2>Profile Content</h2></div>;
 const Notifications = () => <div className="p-8"><h2>Notifications Content</h2></div>;
 

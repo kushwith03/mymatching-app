@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { useAuthStore } from '@/store/authStore';
+import { useTrustProfile } from '@/hooks/useTrustProfile';
 import api from '@/lib/api';
 
 function cn(...inputs: ClassValue[]) {
@@ -21,6 +22,7 @@ export const Sidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
+  const { data: trustProfile } = useTrustProfile();
 
   const handleLogout = async () => {
     try {
@@ -29,6 +31,16 @@ export const Sidebar = () => {
       navigate('/auth/login');
     } catch (error) {
       console.error('Logout failed', error);
+    }
+  };
+
+  const getTierLabel = (tier: string) => {
+    switch (tier) {
+      case 'NEW_MEMBER': return 'New Member';
+      case 'RELIABLE_MEMBER': return 'Reliable Member';
+      case 'TRUSTED_MEMBER': return 'Trusted Member';
+      case 'ELITE_MEMBER': return 'Elite Member';
+      default: return 'New Member';
     }
   };
 
@@ -73,7 +85,9 @@ export const Sidebar = () => {
             <p className="text-sm font-semibold text-foreground truncate max-w-[140px]">
               {user?.display_name || 'Guest'}
             </p>
-            <p className="text-xs text-trust-blue">New Member</p>
+            <p className="text-xs text-trust-blue">
+              {trustProfile ? getTierLabel(trustProfile.tier) : 'New Member'}
+            </p>
           </div>
         </div>
       </div>
