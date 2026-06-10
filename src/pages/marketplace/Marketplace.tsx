@@ -23,7 +23,7 @@ export default function Marketplace() {
   return (
     <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden">
       {/* Left: Feed */}
-      <div className="w-[35%] min-w-[480px] flex flex-col border-r border-gray-100 bg-white">
+      <div className="w-[45%] min-w-[480px] flex flex-col border-r border-gray-100 bg-white">
         <div className="p-8 border-b border-gray-100 space-y-6">
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
