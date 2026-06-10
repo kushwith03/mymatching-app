@@ -2,9 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { 
   ShieldCheck, History, TrendingUp, Info, 
-  AlertCircle, CheckCircle2, Clock, ShieldAlert 
+  AlertCircle, CheckCircle2, Clock, ShieldAlert, Star 
 } from 'lucide-react';
 import { useTrustOutcomes, useTrustRestrictions } from '@/hooks/useTrustInsights';
+import ReviewPrompt from '@/pages/activities/ReviewPrompt';
 
 export default function TrustDashboard() {
   const { data: trustData, isLoading: isTrustLoading } = useQuery({
@@ -28,7 +29,7 @@ export default function TrustDashboard() {
 
   if (isTrustLoading || isHistoryLoading) return <div className="p-8 animate-pulse text-trust-blue font-medium">Loading reputation data...</div>;
 
-  const { reliability_score, tier, completed_activities_count, no_show_count, late_cancel_count, attendance_rate } = trustData;
+  const { reliability_score, tier, completed_activities_count, no_show_count, attendance_rate } = trustData;
 
   const getTierConfig = (tier: string) => {
     switch (tier) {
@@ -48,6 +49,9 @@ export default function TrustDashboard() {
         <h1 className="text-3xl font-bold text-foreground tracking-tight">Trust Dashboard</h1>
         <p className="text-trust-blue mt-2 font-medium">Your professional reputation in the marketplace.</p>
       </header>
+
+      {/* Review Section */}
+      <ReviewPrompt />
 
       {/* Restrictions Banner */}
       {restrictionsData?.length > 0 && (
@@ -107,11 +111,12 @@ export default function TrustDashboard() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-4 gap-6">
         {[
           { label: 'Completed', value: completed_activities_count, icon: ShieldCheck, color: 'text-trust-green' },
+          { label: 'Host Rating', value: parseFloat(trustData.host_rating || 0).toFixed(1), icon: Star, color: 'text-amber-400' },
+          { label: 'Participant', value: parseFloat(trustData.participant_rating || 0).toFixed(1), icon: Star, color: 'text-trust-blue' },
           { label: 'No-Shows', value: no_show_count, icon: ShieldAlert, color: 'text-trust-red' },
-          { label: 'Late Cancels', value: late_cancel_count, icon: AlertCircle, color: 'text-amber-600' },
         ].map((stat, idx) => (
           <div key={idx} className="p-6 bg-white border border-gray-50 rounded-2xl flex items-center gap-4">
             <div className={`w-10 h-10 rounded-xl ${stat.color.replace('text-', 'bg-')}/10 flex items-center justify-center ${stat.color}`}>
