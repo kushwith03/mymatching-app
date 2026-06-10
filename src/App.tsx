@@ -9,13 +9,34 @@ import ActivityDetail from '@/pages/activities/ActivityDetail';
 import CreateActivity from '@/pages/activities/CreateActivity';
 import TrustDashboard from '@/pages/trust/TrustDashboard';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import { Bell, User as UserIcon, Calendar } from 'lucide-react';
 
 const queryClient = new QueryClient();
 
-// Placeholder components for routing
-const MyActivities = () => <div className="p-8"><h2>My Activities Content</h2></div>;
-const Profile = () => <div className="p-8"><h2>Profile Content</h2></div>;
-const Notifications = () => <div className="p-8"><h2>Notifications Content</h2></div>;
+// High-Fidelity Page Placeholders
+const PageStub = ({ title, subtitle, icon: Icon }: { title: string, subtitle: string, icon: any }) => (
+  <div className="w-full min-h-screen">
+    <header className="px-12 py-8 bg-white border-b border-gray-100">
+      <h1 className="text-3xl font-black text-foreground tracking-tight uppercase">{title}</h1>
+      <p className="text-trust-blue mt-1 font-bold text-xs uppercase tracking-widest opacity-60">{subtitle}</p>
+    </header>
+    <div className="p-12">
+      <div className="text-center py-32 bg-white rounded-lg border border-gray-100 shadow-sm space-y-6">
+        <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto">
+          <Icon className="text-gray-200" size={40} />
+        </div>
+        <div className="space-y-1">
+          <p className="text-lg font-black text-foreground uppercase tracking-tight">No {title} Found</p>
+          <p className="text-sm text-trust-blue font-medium px-12">This marketplace module is active but contains no records for your account.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const MyActivities = () => <PageStub title="My Activities" subtitle="Your Participation & Hosting Schedule" icon={Calendar} />;
+const Profile = () => <PageStub title="User Profile" subtitle="Identity & Reputation Management" icon={UserIcon} />;
+const Notifications = () => <PageStub title="Notifications" subtitle="Real-time Alerts & Activity Logs" icon={Bell} />;
 
 function App() {
   return (
@@ -23,14 +44,12 @@ function App() {
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <Routes>
-            {/* Public Auth Routes */}
             <Route path="/auth">
               <Route path="login" element={<Login />} />
               <Route path="verify" element={<VerifyOTP />} />
               <Route index element={<Navigate to="/auth/login" replace />} />
             </Route>
 
-            {/* Protected App Routes */}
             <Route element={<ProtectedRoute />}>
               <Route path="/" element={<AppLayout />}>
                 <Route index element={<Marketplace />} />
