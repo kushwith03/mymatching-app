@@ -10,9 +10,9 @@
 *   **Notifications (Web-First):** Service Workers and standard Push API for desktop/mobile browser alerts (Approvals, Waitlist).
 
 ## Responsive Strategy
-1.  **Mobile-Responsive First:** Optimize for mobile-browser viewports (375px - 428px) primarily, as most active use will occur on-the-go.
-2.  **Desktop Stability:** 
-    *   Center the primary web view on large screens (Max-width: 600px) to maintain focus and design consistency across devices.
+1.  **Desktop-First:** Optimize for desktop viewports (1280px, 1440px, 1920px) primarily. Use multi-column layouts and take advantage of wider screen real estate.
+2.  **Mobile Support:** 
+    *   Maintain basic responsiveness to ensure the app is usable on mobile browsers, but do not prioritize mobile-specific optimizations or touch-first UX during the MVP.
 
 ## Performance Requirements
 *   **Lighthouse Score:** 90+ for Accessibility and Best Practices.

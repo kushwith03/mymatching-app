@@ -18,7 +18,7 @@
 *   `/settings`: Notifications, Account deletion, Privacy.
 
 ## Navigation System
-*   **Main Navigation (Mobile Viewports):**
+*   **Main Navigation (Desktop Viewports):**
     1. Explore (Feed)
     2. Travel (Discovery)
     3. Create (+) - Floating Action Button

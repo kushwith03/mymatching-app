@@ -25,7 +25,7 @@ The interface must remove all friction between the "Idea" of an activity and the
 ## Spacing & Layout
 *   **Grid:** 8px baseline grid.
 *   **Corners:** `0.75rem` (12px) rounded corners for cards and buttons to feel friendly and modern.
-*   **Responsive-First:** All layouts must be optimized for mobile-browser viewports (single-column, thumb-optimized actions) while maintaining center-aligned stability on desktop.
+*   **Desktop-First:** All layouts must be optimized for large screen viewports (multi-column, persistent sidebars, desktop-sized interactive elements).
 
 ## Accessibility
 *   Contrast ratio of at least 4.5:1 for body text.

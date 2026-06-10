@@ -22,6 +22,6 @@
 *   **Moderation Modals:** "Report User" and "Block User" forms with reason selectors.
 
 ## 4. Layouts
-*   **Responsive Layout:** Centered 600px max-width container for desktop stability; fluid 100% width for mobile-browser viewports.
+*   **Layout:** Desktop-first multi-column layout. Use a grid system that scales to 1920px. Left-hand navigation sidebar for primary app sections.
 *   **Empty States:** "No activities found in your area" with a "Create One" CTA.
 *   **Loading Shimmers:** Skeleton screens for Feed and Profile.

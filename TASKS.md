@@ -37,6 +37,5 @@
 - [ ] Build User Profile (Public and Private views, showing Host/Participant metrics).
 
 ## Optimization
-- [ ] Setup PWA manifest and icons.
 - [ ] Implement Error Boundary and Global 404/Error pages.
-- [ ] Optimize images with manual lazy-loading or optimized components.
+- [ ] Optimize images for desktop displays.

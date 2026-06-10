@@ -8,7 +8,7 @@
 5.  **New User Status:** User profile displays "New User" badge (no RS) until 3 activities are completed.
 
 ## 2. The Discovery Journey (The Participant)
-1.  **Feed (Map/List Toggle):** View activities sorted by proximity (Desktop/Mobile responsive).
+1.  **Feed (Split View):** View activities in a side-by-side List and Map view (Desktop optimized).
 2.  **Filter:** Quick tags for "Today", "This Weekend", "Sports", "Travel".
 3.  **Activity Detail:** Deep dive into description, participant list, and organizer's Host Rating.
 4.  **Action:** 
