@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { MapPin, CheckCircle, Navigation, AlertCircle } from 'lucide-react';
+import { MapPin, CheckCircle, Navigation, AlertCircle, ShieldCheck } from 'lucide-react';
 
 interface CheckInControlProps {
   activityId: string;
@@ -52,59 +52,72 @@ export default function CheckInControl({ activityId, isHost }: CheckInControlPro
   };
 
   if (isHost) return null;
-  if (isLoading) return <div className="h-20 bg-gray-50 rounded-2xl animate-pulse" />;
+  if (isLoading) return <div className="h-24 bg-white border border-gray-100 rounded-lg animate-pulse" />;
   if (!attendanceData) return null;
 
   const isCheckedIn = attendanceData.status === 'CHECKED_IN' || attendanceData.status === 'HOST_CONFIRMED';
 
   return (
-    <div className="p-6 bg-white border border-gray-100 rounded-3xl shadow-sm space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="font-bold text-foreground">Attendance Check-In</h3>
+    <div className="p-8 bg-white border border-gray-200 rounded-lg shadow-sm space-y-6">
+      <div className="flex items-center justify-between border-b border-gray-50 pb-4">
+        <div className="space-y-0.5">
+           <h3 className="text-xs font-black text-foreground uppercase tracking-widest">Presence Verification</h3>
+           <p className="text-[10px] font-bold text-gray-400 uppercase tracking-tight">Proof of Attendance</p>
+        </div>
         {isCheckedIn ? (
-          <span className="flex items-center gap-1 text-trust-green text-xs font-bold uppercase tracking-wider">
+          <span className="flex items-center gap-2 text-trust-green text-[10px] font-black uppercase tracking-[0.2em] bg-trust-green/5 px-3 py-1 rounded-lg">
             <CheckCircle size={14} /> Verified
           </span>
         ) : (
-          <span className="text-amber-600 text-xs font-bold uppercase tracking-wider flex items-center gap-1">
-             <Navigation size={14} className="animate-pulse" /> Awaiting Arrival
+          <span className="text-amber-600 text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-2 bg-amber-50 px-3 py-1 rounded-lg animate-pulse">
+             <Navigation size={14} /> Arrival Pending
           </span>
         )}
       </div>
 
       {!isCheckedIn ? (
-        <div className="space-y-4">
-          <p className="text-sm text-trust-blue leading-relaxed">
-            Please check in once you arrive at the venue. Your GPS location must be within 100m.
-          </p>
+        <div className="space-y-6">
+          <div className="flex gap-4">
+             <div className="w-10 h-10 rounded-lg bg-gray-50 flex items-center justify-center text-trust-blue shrink-0 border border-gray-100">
+               <ShieldCheck size={20} />
+             </div>
+             <p className="text-xs text-trust-blue font-medium leading-relaxed">
+               Verified check-in requires GPS proximity of <strong>100m</strong>. Data is securely logged for trust audit.
+             </p>
+          </div>
+          
           <button
             onClick={handleCheckIn}
             disabled={checkInMutation.isPending}
-            className="w-full flex items-center justify-center gap-2 bg-trust-green text-white py-3 rounded-xl font-bold shadow-lg shadow-trust-green/20 hover:opacity-90 transition-all disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-3 bg-trust-green text-white py-4 rounded-lg font-black uppercase tracking-widest shadow-lg shadow-trust-green/20 hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 text-xs"
           >
             <MapPin size={18} />
-            {checkInMutation.isPending ? 'Verifying Location...' : 'Confirm Arrival (GPS)'}
+            {checkInMutation.isPending ? 'Triangulating Location...' : 'Confirm Arrival (GPS)'}
           </button>
-          {locationError && (
-            <p className="text-xs text-trust-red font-medium flex items-center gap-1">
-              <AlertCircle size={12} /> {locationError}
-            </p>
-          )}
-          {checkInMutation.error && (
-            <p className="text-xs text-trust-red font-medium flex items-center gap-1 leading-normal">
-              <AlertCircle size={12} className="shrink-0" /> 
-              {(checkInMutation.error as any).response?.data?.error || 'Check-in failed'}
-            </p>
+          
+          {(locationError || checkInMutation.error) && (
+            <div className="p-4 bg-red-50 border border-red-100 rounded-lg flex gap-3 text-trust-red">
+               <AlertCircle size={16} className="shrink-0" />
+               <p className="text-[10px] font-black uppercase leading-normal tracking-tight">
+                  {locationError || (checkInMutation.error as any).response?.data?.error || 'Check-in failure'}
+               </p>
+            </div>
           )}
         </div>
       ) : (
-        <div className="p-4 bg-trust-green/5 rounded-2xl border border-trust-green/10">
-          <p className="text-sm text-trust-green font-medium">
-            Success! Your attendance has been verified via {attendanceData.check_in_method === 'GPS' ? 'GPS' : 'Host Confirmation'}.
-          </p>
-          <p className="text-[10px] text-trust-blue mt-1 font-bold uppercase">
-            Distance: {Math.round(attendanceData.distance_from_venue)}m from venue
-          </p>
+        <div className="p-6 bg-trust-green/5 rounded-lg border border-trust-green/10 space-y-4">
+          <div className="flex items-center gap-3">
+             <div className="w-8 h-8 rounded-lg bg-trust-green text-white flex items-center justify-center shadow-sm">
+                <CheckCircle size={16} />
+             </div>
+             <p className="text-sm text-trust-green font-black uppercase tracking-tight">
+               Location Sync Successful
+             </p>
+          </div>
+          <div className="pt-4 border-t border-trust-green/10 flex justify-between items-center text-[10px] font-black text-trust-blue uppercase tracking-widest">
+             <span>Method: {attendanceData.check_in_method}</span>
+             <span>Dist: {Math.round(attendanceData.distance_from_venue)}m</span>
+          </div>
         </div>
       )}
     </div>

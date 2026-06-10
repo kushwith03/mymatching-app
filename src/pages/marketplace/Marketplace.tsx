@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { Search, MapPin, Calendar, Clock, Filter, AlertCircle } from 'lucide-react';
+import { Search, MapPin, Calendar, Clock, Filter, AlertCircle, ShieldCheck, LayoutGrid } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 export default function Marketplace() {
@@ -21,54 +21,50 @@ export default function Marketplace() {
   });
 
   return (
-    <div className="flex h-[calc(100vh-64px)] overflow-hidden">
+    <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden">
       {/* Left: Feed */}
-      <div className="w-[40%] flex flex-col border-r border-gray-100 bg-white">
-        <div className="p-6 border-b border-gray-50 space-y-4">
+      <div className="w-[35%] min-w-[480px] flex flex-col border-r border-gray-100 bg-white">
+        <div className="p-8 border-b border-gray-100 space-y-6">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
             <input 
               type="text" 
-              placeholder="Search activities..."
-              className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-trust-green/20 focus:border-trust-green transition-all"
+              placeholder="Search marketplace..."
+              className="w-full pl-12 pr-5 py-4 bg-gray-50 border border-transparent rounded-lg focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold"
             />
           </div>
           
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
-            <button className="flex items-center gap-2 px-3 py-1.5 bg-trust-green text-white text-sm font-medium rounded-full shrink-0">
+          <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-hide">
+            <button className="flex items-center gap-2 px-4 py-2 bg-trust-green text-white text-xs font-black rounded-lg shrink-0 uppercase tracking-widest shadow-lg shadow-trust-green/10">
               <Filter size={14} />
-              All Categories
+              All Activities
             </button>
-            <button className="px-3 py-1.5 bg-gray-50 text-trust-blue text-sm font-medium rounded-full shrink-0 hover:bg-gray-100 transition-colors">
-              Indoor
-            </button>
-            <button className="px-3 py-1.5 bg-gray-50 text-trust-blue text-sm font-medium rounded-full shrink-0 hover:bg-gray-100 transition-colors">
-              Outdoor
-            </button>
-            <button className="px-3 py-1.5 bg-gray-50 text-trust-blue text-sm font-medium rounded-full shrink-0 hover:bg-gray-100 transition-colors">
-              Travel
-            </button>
+            {['Indoor', 'Outdoor', 'Travel'].map(cat => (
+              <button key={cat} className="px-4 py-2 bg-gray-50 text-trust-blue text-xs font-black rounded-lg shrink-0 hover:bg-gray-100 transition-colors uppercase tracking-widest border border-gray-100">
+                {cat}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+        <div className="flex-1 overflow-y-auto p-8 space-y-6 bg-gray-50/30">
           {isLoading ? (
-            <div className="space-y-4">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="h-32 bg-gray-50 rounded-xl animate-pulse" />
+            <div className="space-y-6">
+              {[1, 2, 3, 4].map(i => (
+                <div key={i} className="h-44 bg-white border border-gray-100 rounded-lg animate-pulse shadow-sm" />
               ))}
             </div>
           ) : error ? (
-            <div className="p-8 text-center space-y-4">
-              <div className="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center mx-auto text-trust-red">
-                <AlertCircle size={24} />
+            <div className="p-12 text-center space-y-4 bg-white rounded-lg border border-red-100">
+              <div className="w-16 h-16 bg-red-50 rounded-lg flex items-center justify-center mx-auto text-trust-red">
+                <AlertCircle size={32} />
               </div>
-              <p className="text-sm font-medium text-trust-blue">Failed to load activities.</p>
+              <p className="text-sm font-black text-trust-blue uppercase tracking-tight">Sync failed</p>
               <button 
                 onClick={() => refetch()}
-                className="text-trust-green font-bold text-sm hover:underline"
+                className="bg-trust-green text-white px-6 py-2 rounded-lg font-black text-xs uppercase tracking-widest hover:opacity-90 transition-all shadow-md"
               >
-                Try again
+                Reconnect
               </button>
             </div>
           ) : data?.activities?.length > 0 ? (
@@ -76,70 +72,101 @@ export default function Marketplace() {
               <div 
                 key={activity.id} 
                 onClick={() => navigate(`/activities/${activity.id}`)}
-                className="p-4 border border-gray-100 rounded-xl hover:border-trust-green/30 hover:shadow-md transition-all cursor-pointer group bg-white"
+                className="p-6 bg-white border border-gray-100 rounded-lg hover:border-trust-green/40 hover:shadow-xl hover:shadow-black/[0.03] transition-all cursor-pointer group relative overflow-hidden"
               >
-                <div className="flex justify-between items-start mb-3">
-                  <span className="text-xs font-bold text-trust-green uppercase tracking-wider bg-trust-green/5 px-2 py-0.5 rounded">
+                <div className="flex justify-between items-start mb-5">
+                  <span className="text-[10px] font-black text-trust-green uppercase tracking-[0.15em] bg-trust-green/5 px-3 py-1 rounded-lg border border-trust-green/10">
                     {activity.category}
                   </span>
-                  <div className="flex items-center gap-1 text-gray-400 text-xs">
+                  <div className="flex items-center gap-1.5 text-gray-400 text-[10px] font-black uppercase tracking-widest">
                     <MapPin size={12} />
                     <span>Nearby</span>
                   </div>
                 </div>
-                <h3 className="font-bold text-foreground group-hover:text-trust-green transition-colors mb-2">
+                
+                <h3 className="text-2xl font-black text-foreground group-hover:text-trust-green transition-colors mb-4 tracking-tight leading-tight">
                   {activity.title}
                 </h3>
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2 text-sm text-trust-blue">
-                    <Calendar size={14} />
-                    <span>{new Date(activity.start_time).toLocaleDateString()}</span>
+                
+                <div className="flex gap-6 mb-6">
+                  <div className="flex items-center gap-2 text-trust-blue">
+                    <Calendar size={14} className="text-trust-green" />
+                    <span className="text-xs font-bold">{new Date(activity.start_time).toLocaleDateString()}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-trust-blue">
-                    <Clock size={14} />
-                    <span>{new Date(activity.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                  <div className="flex items-center gap-2 text-trust-blue">
+                    <Clock size={14} className="text-trust-green" />
+                    <span className="text-xs font-bold">{new Date(activity.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                   </div>
                 </div>
-                <div className="mt-4 pt-4 border-t border-gray-50 flex justify-between items-center text-xs">
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-trust-green/10 flex items-center justify-center text-trust-green font-bold text-[8px]">
+
+                <div className="pt-5 border-t border-gray-50 flex justify-between items-center">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-trust-green/5 border border-trust-green/10 flex items-center justify-center text-trust-green font-black text-xs shadow-inner">
                       {activity.host_display_name?.slice(0, 2).toUpperCase() || 'H'}
                     </div>
-                    <span className="font-medium text-trust-blue">
-                      {activity.host_reliability_score >= 4.5 ? 'Trusted Host' : 'Verified Host'}
-                    </span>
+                    <div className="space-y-0.5">
+                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none">Organizer</p>
+                       <div className="flex items-center gap-1.5 text-trust-green">
+                          <ShieldCheck size={12} />
+                          <span className="text-[10px] font-black uppercase tracking-tighter">
+                            {activity.host_reliability_score >= 4.5 ? 'Elite Host' : 'Verified Host'}
+                          </span>
+                       </div>
+                    </div>
                   </div>
-                  <span className="text-gray-400 font-medium">
-                    {activity.approved_count}/{activity.max_participants} joined
-                  </span>
+                  <div className="text-right space-y-1">
+                     <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest leading-none">Capacity</p>
+                     <p className="text-xs font-black text-foreground">
+                        {activity.approved_count}<span className="text-gray-200">/</span>{activity.max_participants}
+                     </p>
+                  </div>
                 </div>
               </div>
             ))
           ) : (
-            <div className="text-center py-12 space-y-2">
-              <p className="text-trust-blue font-medium">No activities found in your area.</p>
-              <Link to="/activities/create" className="text-trust-green font-bold text-sm hover:underline block">
-                Create the first one!
+            <div className="text-center py-20 bg-white rounded-lg border border-gray-100 shadow-sm space-y-6">
+              <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto">
+                 <LayoutGrid className="text-gray-200" size={40} />
+              </div>
+              <div className="space-y-1">
+                <p className="text-lg font-black text-foreground uppercase tracking-tight">Market Empty</p>
+                <p className="text-sm text-trust-blue font-medium px-12">No activities detected in your geographic proximity.</p>
+              </div>
+              <Link to="/activities/create" className="inline-block bg-trust-green text-white px-8 py-3 rounded-lg font-black text-xs uppercase tracking-[0.2em] hover:opacity-90 transition-all shadow-lg shadow-trust-green/20">
+                Launch First Activity
               </Link>
             </div>
           )}
         </div>
       </div>
 
-      {/* Right: Map Placeholder */}
-      <div className="flex-1 bg-gray-100 relative overflow-hidden">
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-center space-y-4">
-            <div className="w-16 h-16 bg-white/50 backdrop-blur rounded-full flex items-center justify-center mx-auto">
-              <MapPin className="text-trust-green" size={32} />
+      {/* Right: Map Area */}
+      <div className="flex-1 bg-[#f0f2f0] relative overflow-hidden">
+        <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
+          <div className="bg-white/80 backdrop-blur-md p-8 rounded-lg shadow-2xl border border-white/50 text-center space-y-4 max-w-sm scale-110">
+            <div className="w-16 h-16 bg-trust-green/10 rounded-full flex items-center justify-center mx-auto text-trust-green">
+              <MapPin size={32} />
             </div>
-            <p className="text-trust-blue font-medium">Interactive Map Implementation in Progress</p>
+            <div className="space-y-1">
+              <h4 className="font-black text-foreground uppercase tracking-widest text-sm">Geospatial Layer</h4>
+              <p className="text-[10px] text-trust-blue font-bold uppercase leading-relaxed opacity-60">Interactive Map visualization is being calibrated for production.</p>
+            </div>
           </div>
         </div>
         
+        {/* Abstract Map UI Components */}
+        <div className="absolute top-10 right-10 flex flex-col gap-2">
+           {[1, 2, 3].map(i => (
+             <div key={i} className="w-12 h-12 bg-white rounded-lg shadow-lg border border-gray-100" />
+           ))}
+        </div>
+
         {/* Mock Map Texture */}
-        <div className="absolute inset-0 opacity-10 pointer-events-none" 
-          style={{ backgroundImage: 'radial-gradient(#064E3B 1px, transparent 1px)', backgroundSize: '30px 30px' }} 
+        <div className="absolute inset-0 opacity-[0.15] pointer-events-none" 
+          style={{ backgroundImage: 'radial-gradient(#064E3B 2px, transparent 2px)', backgroundSize: '40px 40px' }} 
+        />
+        <div className="absolute inset-0 opacity-[0.05] pointer-events-none" 
+          style={{ backgroundImage: 'linear-gradient(#064E3B 1px, transparent 1px), linear-gradient(90deg, #064E3B 1px, transparent 1px)', backgroundSize: '100px 100px' }} 
         />
       </div>
     </div>

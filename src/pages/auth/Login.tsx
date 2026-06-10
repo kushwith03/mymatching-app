@@ -23,14 +23,16 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 w-full max-w-md">
-        <h1 className="text-2xl font-bold text-trust-green mb-2">Welcome to MyMatching</h1>
-        <p className="text-trust-blue mb-8">Enter your phone number to continue.</p>
+    <div className="min-h-screen flex items-center justify-center bg-background p-6">
+      <div className="bg-white p-10 rounded-lg shadow-2xl shadow-black/[0.03] border border-gray-100 w-full max-w-md space-y-10">
+        <div className="text-center space-y-2">
+          <h1 className="text-3xl font-black text-trust-green uppercase tracking-tighter">MyMatching</h1>
+          <p className="text-xs font-bold text-trust-blue uppercase tracking-widest opacity-60">Identity Verification</p>
+        </div>
         
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label className="block text-sm font-medium text-foreground mb-2">
+        <form onSubmit={handleSubmit} className="space-y-8">
+          <div className="space-y-2">
+            <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest">
               Phone Number
             </label>
             <input
@@ -38,21 +40,29 @@ export default function Login() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+91 00000 00000"
-              className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-trust-green/20 focus:border-trust-green transition-all"
+              className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-lg"
               required
             />
           </div>
 
-          {error && <p className="text-trust-red text-sm">{error}</p>}
+          {error && (
+            <div className="p-4 bg-red-50 border border-red-100 rounded-lg text-trust-red text-xs font-bold uppercase tracking-tight">
+              {error}
+            </div>
+          )}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-trust-green text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
+            className="w-full bg-trust-green text-white py-5 rounded-lg font-black uppercase tracking-widest shadow-xl shadow-trust-green/20 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 text-sm"
           >
-            {loading ? 'Sending...' : 'Get OTP'}
+            {loading ? 'Authenticating...' : 'Get Access Code'}
           </button>
         </form>
+
+        <p className="text-[10px] text-center text-gray-400 font-bold uppercase tracking-widest leading-loose">
+          By continuing, you agree to the marketplace integrity protocols.
+        </p>
       </div>
     </div>
   );

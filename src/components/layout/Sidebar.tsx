@@ -45,47 +45,48 @@ export const Sidebar = () => {
   };
 
   return (
-    <aside className="w-[280px] bg-white border-r border-gray-200 h-screen sticky top-0 flex flex-col">
-      <div className="p-6 border-b border-gray-100">
-        <h1 className="text-2xl font-bold text-trust-green tracking-tight">MyMatching</h1>
+    <aside className="w-[280px] bg-white border-r border-gray-100 h-screen sticky top-0 flex flex-col shadow-sm z-20">
+      <div className="p-8 border-b border-gray-50">
+        <h1 className="text-xl font-black text-trust-green tracking-tighter uppercase leading-none">MyMatching</h1>
+        <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest mt-1">Intent-First</p>
       </div>
       
-      <nav className="flex-1 p-4 space-y-2">
+      <nav className="flex-1 p-6 space-y-2">
         {navItems.map((item) => (
           <Link
             key={item.path}
             to={item.path}
             className={cn(
-              "flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-trust-blue font-medium",
+              "flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-xs font-black uppercase tracking-widest",
               location.pathname === item.path 
-                ? "bg-trust-green text-white" 
-                : "hover:bg-gray-50"
+                ? "bg-trust-green text-white shadow-lg shadow-trust-green/20 scale-[1.02]" 
+                : "text-trust-blue hover:bg-gray-50 hover:text-trust-green"
             )}
           >
-            <item.icon size={20} />
+            <item.icon size={16} strokeWidth={3} />
             <span>{item.label}</span>
           </Link>
         ))}
         
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-trust-red font-medium hover:bg-red-50 mt-auto"
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-xs font-black uppercase tracking-widest text-trust-red hover:bg-red-50 mt-12"
         >
-          <LogOut size={20} />
-          <span>Logout</span>
+          <LogOut size={16} strokeWidth={3} />
+          <span>Exit Session</span>
         </button>
       </nav>
 
-      <div className="p-4 border-t border-gray-100">
-        <div className="bg-gray-50 rounded-xl p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-trust-green flex items-center justify-center text-white font-bold text-xs uppercase">
+      <div className="p-6 border-t border-gray-50 bg-gray-50/30">
+        <div className="bg-white border border-gray-100 rounded-lg p-4 flex items-center gap-3 shadow-sm">
+          <div className="w-10 h-10 rounded-lg bg-trust-green flex items-center justify-center text-white font-black text-[10px] uppercase shadow-sm shrink-0">
             {user?.phone_number.slice(-2)}
           </div>
-          <div>
-            <p className="text-sm font-semibold text-foreground truncate max-w-[140px]">
+          <div className="min-w-0">
+            <p className="text-xs font-black text-foreground truncate uppercase tracking-tight">
               {user?.display_name || 'Guest'}
             </p>
-            <p className="text-xs text-trust-blue">
+            <p className="text-[10px] font-black text-trust-green uppercase tracking-tighter opacity-70">
               {trustProfile ? getTierLabel(trustProfile.tier) : 'New Member'}
             </p>
           </div>

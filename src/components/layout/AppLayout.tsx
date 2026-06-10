@@ -14,13 +14,13 @@ export const AppLayout = () => {
             </div>
             <Link 
               to="/activities/create"
-              className="bg-trust-green text-white px-4 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity"
+              className="bg-trust-green text-white px-5 py-2.5 rounded-lg text-xs font-black uppercase tracking-widest hover:opacity-90 transition-all shadow-lg shadow-trust-green/10"
             >
-              Create Activity
+              Launch Activity
             </Link>
           </div>
         </header>
-        <div className="max-w-[1920px] mx-auto">
+        <div className="w-full">
           <Outlet />
         </div>
       </main>
