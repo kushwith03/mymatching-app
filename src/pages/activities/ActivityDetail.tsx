@@ -5,6 +5,7 @@ import api from '@/lib/api';
 import { MapPin, Calendar, Clock, Users, ShieldCheck, ChevronLeft, CheckCircle, Clock3, XCircle } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import CommitmentModal from './CommitmentModal';
+import CheckInControl from './CheckInControl';
 
 export default function ActivityDetail() {
   const { id } = useParams();
@@ -38,6 +39,15 @@ export default function ActivityDetail() {
     enabled: !!user && activityData?.host_id === user.id,
   });
 
+  const { data: attendanceListData } = useQuery({
+    queryKey: ['attendance-list', id],
+    queryFn: async () => {
+      const { data } = await api.get(`/activities/${id}/attendance`);
+      return data.attendance;
+    },
+    enabled: !!user && activityData?.host_id === user.id,
+  });
+
   const joinMutation = useMutation({
     mutationFn: async (message: string) => {
       const { data } = await api.post(`/activities/${id}/join`, { message });
@@ -57,6 +67,17 @@ export default function ActivityDetail() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['participants', id] });
+      queryClient.invalidateQueries({ queryKey: ['activity', id] });
+    },
+  });
+
+  const hostConfirmMutation = useMutation({
+    mutationFn: async (attendanceId: string) => {
+      const { data } = await api.post(`/attendance/${attendanceId}/host-confirm`);
+      return data.attendance;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['attendance-list', id] });
       queryClient.invalidateQueries({ queryKey: ['activity', id] });
     },
   });
@@ -104,75 +125,128 @@ export default function ActivityDetail() {
 
           {/* Host Dashboard (Visible only to Host) */}
           {isHost && (
-            <section className="bg-white border border-gray-100 rounded-3xl shadow-sm overflow-hidden">
-              <div className="p-8 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
-                <h2 className="text-xl font-bold text-foreground">Management Dashboard</h2>
-                <div className="flex gap-4 text-xs font-bold uppercase tracking-widest text-trust-blue">
-                  <span>Approved: {activityData.approved_count}</span>
-                  <span>Waitlist: {activityData.waitlist_count}</span>
+            <div className="space-y-8">
+              <section className="bg-white border border-gray-100 rounded-3xl shadow-sm overflow-hidden">
+                <div className="p-8 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
+                  <h2 className="text-xl font-bold text-foreground">Participation Management</h2>
+                  <div className="flex gap-4 text-xs font-bold uppercase tracking-widest text-trust-blue">
+                    <span>Approved: {activityData.approved_count}</span>
+                    <span>Waitlist: {activityData.waitlist_count}</span>
+                  </div>
                 </div>
-              </div>
-              <div className="divide-y divide-gray-50">
-                {participantsData?.length > 0 ? (
-                  participantsData.map((p: any) => (
-                    <div key={p.id} className="p-6 flex items-center justify-between hover:bg-gray-50/30 transition-colors">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-full bg-trust-green flex items-center justify-center text-white font-bold">
-                          {p.display_name?.slice(0, 2).toUpperCase() || '??'}
-                        </div>
-                        <div>
-                          <p className="font-bold text-foreground">{p.display_name || 'Anonymous User'}</p>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-trust-green uppercase">Reliable Member</span>
-                            <span className="text-gray-300">•</span>
-                            <span className="text-xs font-medium text-trust-blue">{p.status}</span>
+                <div className="divide-y divide-gray-50">
+                  {participantsData?.length > 0 ? (
+                    participantsData.map((p: any) => (
+                      <div key={p.id} className="p-6 flex items-center justify-between hover:bg-gray-50/30 transition-colors">
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 rounded-full bg-trust-green flex items-center justify-center text-white font-bold">
+                            {p.display_name?.slice(0, 2).toUpperCase() || '??'}
+                          </div>
+                          <div>
+                            <p className="font-bold text-foreground">{p.display_name || 'Anonymous User'}</p>
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-bold text-trust-green uppercase">Reliable Member</span>
+                              <span className="text-gray-300">•</span>
+                              <span className="text-xs font-medium text-trust-blue">{p.status}</span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      
-                      <div className="flex gap-3">
-                        {p.status === 'PENDING' && (
-                          <>
+                        
+                        <div className="flex gap-3">
+                          {p.status === 'PENDING' && (
+                            <>
+                              <button 
+                                onClick={() => transitionMutation.mutate({ participationId: p.id, status: 'REJECT' })}
+                                className="px-4 py-2 text-sm font-bold text-trust-red hover:bg-trust-red/5 rounded-lg transition-colors"
+                              >
+                                Reject
+                              </button>
+                              <button 
+                                onClick={() => transitionMutation.mutate({ participationId: p.id, status: 'APPROVE' })}
+                                className="px-4 py-2 text-sm font-bold text-white bg-trust-green rounded-lg hover:opacity-90 transition-all shadow-md shadow-trust-green/10"
+                              >
+                                Approve
+                              </button>
+                            </>
+                          )}
+                          {p.status === 'APPROVED' && (
                             <button 
-                              onClick={() => transitionMutation.mutate({ participationId: p.id, status: 'REJECT' })}
-                              className="px-4 py-2 text-sm font-bold text-trust-red hover:bg-trust-red/5 rounded-lg transition-colors"
+                              onClick={() => transitionMutation.mutate({ participationId: p.id, status: 'WAITLIST' })}
+                              className="px-4 py-2 text-sm font-bold text-trust-blue hover:bg-gray-100 rounded-lg transition-colors"
                             >
-                              Reject
+                              Move to Waitlist
                             </button>
+                          )}
+                          {p.status === 'WAITLISTED' && (
                             <button 
                               onClick={() => transitionMutation.mutate({ participationId: p.id, status: 'APPROVE' })}
-                              className="px-4 py-2 text-sm font-bold text-white bg-trust-green rounded-lg hover:opacity-90 transition-all shadow-md shadow-trust-green/10"
+                              className="px-4 py-2 text-sm font-bold text-trust-green hover:bg-trust-green/5 rounded-lg transition-colors"
                             >
                               Approve
                             </button>
-                          </>
-                        )}
-                        {p.status === 'APPROVED' && (
+                          )}
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="p-12 text-center text-trust-blue font-medium italic">
+                      No participants yet.
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              <section className="bg-white border border-gray-100 rounded-3xl shadow-sm overflow-hidden">
+                <div className="p-8 border-b border-gray-50 bg-gray-50/50">
+                  <h2 className="text-xl font-bold text-foreground">Attendance Verification</h2>
+                  <p className="text-xs text-trust-blue font-bold uppercase tracking-widest mt-1">Manual Override & Verification Queue</p>
+                </div>
+                <div className="divide-y divide-gray-50">
+                  {attendanceListData?.length > 0 ? (
+                    attendanceListData.map((a: any) => (
+                      <div key={a.id} className="p-6 flex items-center justify-between hover:bg-gray-50/30 transition-colors">
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-trust-blue font-bold border-2 border-white ring-2 ring-gray-50">
+                            {a.display_name?.slice(0, 2).toUpperCase() || '??'}
+                          </div>
+                          <div>
+                            <p className="font-bold text-foreground">{a.display_name}</p>
+                            <div className="flex items-center gap-2">
+                              {a.status === 'PENDING' ? (
+                                <span className="text-[10px] font-black uppercase text-amber-600 bg-amber-50 px-2 py-0.5 rounded">Not Checked In</span>
+                              ) : (
+                                <span className="text-[10px] font-black uppercase text-trust-green bg-trust-green/5 px-2 py-0.5 rounded">{a.status.replace('_', ' ')}</span>
+                              )}
+                              {a.check_in_method && (
+                                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">via {a.check_in_method}</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {a.status !== 'HOST_CONFIRMED' && (
                           <button 
-                            onClick={() => transitionMutation.mutate({ participationId: p.id, status: 'WAITLIST' })}
-                            className="px-4 py-2 text-sm font-bold text-trust-blue hover:bg-gray-100 rounded-lg transition-colors"
+                            onClick={() => hostConfirmMutation.mutate(a.id)}
+                            className="px-4 py-2 text-xs font-bold text-trust-green border border-trust-green/20 hover:bg-trust-green/5 rounded-lg transition-all"
                           >
-                            Move to Waitlist
+                            Confirm Attendance
                           </button>
                         )}
-                        {p.status === 'WAITLISTED' && (
-                          <button 
-                            onClick={() => transitionMutation.mutate({ participationId: p.id, status: 'APPROVE' })}
-                            className="px-4 py-2 text-sm font-bold text-trust-green hover:bg-trust-green/5 rounded-lg transition-colors"
-                          >
-                            Approve
-                          </button>
+                        {a.status === 'HOST_CONFIRMED' && (
+                          <div className="flex items-center gap-1.5 text-trust-green font-bold text-xs uppercase">
+                            <CheckCircle size={14} /> Verified
+                          </div>
                         )}
                       </div>
+                    ))
+                  ) : (
+                    <div className="p-12 text-center text-trust-blue font-medium italic">
+                      Waiting for approved participants.
                     </div>
-                  ))
-                ) : (
-                  <div className="p-12 text-center text-trust-blue font-medium italic">
-                    No participants yet.
-                  </div>
-                )}
-              </div>
-            </section>
+                  )}
+                </div>
+              </section>
+            </div>
           )}
 
           {/* Location Info */}
@@ -267,6 +341,8 @@ export default function ActivityDetail() {
                 Edit Activity
               </button>
             )}
+
+            <CheckInControl activityId={id!} isHost={isHost} />
           </div>
         </div>
       </div>
