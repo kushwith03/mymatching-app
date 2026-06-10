@@ -22,12 +22,15 @@ const PageStub = ({ title, subtitle, icon: Icon }: { title: string, subtitle: st
     </header>
     <div className="p-12">
       <div className="text-center py-32 bg-white rounded-lg border border-gray-100 shadow-sm space-y-6">
-        <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto">
-          <Icon className="text-gray-200" size={40} />
+        <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto animate-pulse">
+          <Icon className="text-trust-green/40" size={40} />
         </div>
-        <div className="space-y-1">
-          <p className="text-lg font-black text-foreground uppercase tracking-tight">No {title} Found</p>
-          <p className="text-sm text-trust-blue font-medium px-12">This marketplace module is active but contains no records for your account.</p>
+        <div className="space-y-2">
+          <p className="text-lg font-black text-foreground uppercase tracking-tight">Feature Under Development</p>
+          <p className="text-sm text-trust-blue font-medium px-12 max-w-lg mx-auto">
+            Our developers are actively building this module to ensure marketplace integrity. 
+            Check back soon for the full release.
+          </p>
         </div>
       </div>
     </div>
