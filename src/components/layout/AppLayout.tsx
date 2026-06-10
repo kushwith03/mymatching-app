@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, Link } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 
 export const AppLayout = () => {
@@ -12,9 +12,12 @@ export const AppLayout = () => {
               <span className="text-sm font-medium text-trust-blue">Trust Score:</span>
               <span className="text-sm font-bold text-trust-green">4.8</span>
             </div>
-            <button className="bg-trust-green text-white px-4 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity">
+            <Link 
+              to="/activities/create"
+              className="bg-trust-green text-white px-4 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity"
+            >
               Create Activity
-            </button>
+            </Link>
           </div>
         </header>
         <div className="max-w-[1920px] mx-auto">

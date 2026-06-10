@@ -4,11 +4,13 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import Login from '@/pages/auth/Login';
 import VerifyOTP from '@/pages/auth/VerifyOTP';
+import Marketplace from '@/pages/marketplace/Marketplace';
+import ActivityDetail from '@/pages/activities/ActivityDetail';
+import CreateActivity from '@/pages/activities/CreateActivity';
 
 const queryClient = new QueryClient();
 
 // Placeholder components for routing
-const Marketplace = () => <div className="p-8"><h2>Marketplace Content</h2></div>;
 const MyActivities = () => <div className="p-8"><h2>My Activities Content</h2></div>;
 const TrustDashboard = () => <div className="p-8"><h2>Trust Dashboard Content</h2></div>;
 const Profile = () => <div className="p-8"><h2>Profile Content</h2></div>;
@@ -30,6 +32,8 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<AppLayout />}>
               <Route index element={<Marketplace />} />
+              <Route path="activities/create" element={<CreateActivity />} />
+              <Route path="activities/:id" element={<ActivityDetail />} />
               <Route path="activities" element={<MyActivities />} />
               <Route path="trust" element={<TrustDashboard />} />
               <Route path="profile" element={<Profile />} />
