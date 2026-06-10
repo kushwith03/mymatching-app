@@ -8,13 +8,19 @@
 5.  **New User Status:** User profile displays "New User" badge (no RS) until 3 activities are completed.
 
 ## 2. The Discovery Journey (The Participant)
-1.  **Feed (Split View):** View activities in a side-by-side List and Map view (Desktop optimized).
-2.  **Filter:** Quick tags for "Today", "This Weekend", "Sports", "Travel".
-3.  **Activity Detail:** Deep dive into description, participant list, and organizer's Host Rating.
-4.  **Action:** 
-    *   If `OPEN`: Click "Request to Join" (optional Intro Message).
-    *   If `FULL`: Click "Join Waitlist".
-5.  **Pending State:** Visual confirmation that the organizer is reviewing or queue position on the Waitlist.
+1.  **Feed (Split View):** View activities in a side-by-side List and Map view. Host Trust Tier is visible at a glance.
+2.  **Filter Sidebar:** Persistent filtering for "Right Now", "Today", "This Weekend", "Distance".
+3.  **Activity Detail:** Trust information outranks media. Host quality and verification status are immediately visible.
+4.  **Join Request Flow (Accountability):** 
+    *   Click "Join".
+    *   View "Reliability Commitment" screen: "I understand that a no-show will drop my score and may lead to a 24-hour ban."
+    *   Must check-box acknowledgement of rules.
+    *   Confirm Request.
+
+## 3. The Trust Dashboard (Progression)
+1.  **Trust Snapshot:** View current Tier (e.g., Reliable Member) and progress bar to next milestone.
+2.  **Reputation History:** Chronological log of check-ins, ratings, and reliability points.
+3.  **Tier Benefits:** Clear list of what being a "Trusted" or "Elite" member unlocks (e.g., Priority Join, Hosting large events).
 
 ## 3. The Organizer Journey
 1.  **Activity Creation:** 

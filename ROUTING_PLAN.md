@@ -18,10 +18,10 @@
 *   `/settings`: Notifications, Account deletion, Privacy.
 
 ## Navigation System
-*   **Main Navigation (Desktop Viewports):**
-    1. Explore (Feed)
-    2. Travel (Discovery)
-    3. Create (+) - Floating Action Button
-    4. Messages (Chat)
-    5. Profile
-*   **Top Bar:** Search icon, Filter icon, Notification bell.
+*   **Main Navigation (Left Sidebar - Persistent):**
+    1. **Marketplace** (`/`)
+    2. **My Activities** (`/activities`)
+    3. **Trust Dashboard** (`/trust`)
+    4. **Profile** (`/profile/me`)
+    5. **Notifications** (`/notifications`)
+*   **Top Bar:** Search icon, Quick-Filter, User Trust Snapshot.
