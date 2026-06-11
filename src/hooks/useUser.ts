@@ -4,7 +4,6 @@ import { useAuthStore } from '@/store/authStore';
 
 export const useUser = () => {
   const setUser = useAuthStore((state) => state.setUser);
-  const user = useAuthStore((state) => state.user);
 
   return useQuery({
     queryKey: ['me'],
@@ -19,6 +18,6 @@ export const useUser = () => {
       }
     },
     retry: false,
-    enabled: !!user, // Only fetch if we think we are logged in (to hydrate/verify)
+    staleTime: 1000 * 60 * 5, // 5 minutes
   });
 };
