@@ -8,8 +8,9 @@ import Marketplace from '@/pages/marketplace/Marketplace';
 import ActivityDetail from '@/pages/activities/ActivityDetail';
 import CreateActivity from '@/pages/activities/CreateActivity';
 import TrustDashboard from '@/pages/trust/TrustDashboard';
+import ProfileSettings from '@/pages/auth/ProfileSettings';
 import ErrorBoundary from '@/components/ErrorBoundary';
-import { Bell, User as UserIcon, Calendar } from 'lucide-react';
+import { Bell, Calendar } from 'lucide-react';
 
 const queryClient = new QueryClient();
 
@@ -38,7 +39,6 @@ const PageStub = ({ title, subtitle, icon: Icon }: { title: string, subtitle: st
 );
 
 const MyActivities = () => <PageStub title="My Activities" subtitle="Your Participation & Hosting Schedule" icon={Calendar} />;
-const Profile = () => <PageStub title="User Profile" subtitle="Identity & Reputation Management" icon={UserIcon} />;
 const Notifications = () => <PageStub title="Notifications" subtitle="Real-time Alerts & Activity Logs" icon={Bell} />;
 
 function App() {
@@ -60,7 +60,7 @@ function App() {
                 <Route path="activities/:id" element={<ActivityDetail />} />
                 <Route path="activities" element={<MyActivities />} />
                 <Route path="trust" element={<TrustDashboard />} />
-                <Route path="profile" element={<Profile />} />
+                <Route path="profile" element={<ProfileSettings />} />
                 <Route path="notifications" element={<Notifications />} />
               </Route>
             </Route>

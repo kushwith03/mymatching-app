@@ -3,7 +3,8 @@ import { persist } from 'zustand/middleware';
 
 interface User {
   id: string;
-  phone_number: string;
+  phone_number: string | null;
+  primary_email: string | null;
   display_name: string | null;
   profile_photo_url: string | null;
   city: string | null;

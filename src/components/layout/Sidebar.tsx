@@ -44,6 +44,13 @@ export const Sidebar = () => {
     }
   };
 
+  const getAvatarFallback = () => {
+    if (user?.display_name) {
+      return user.display_name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+    }
+    return user?.phone_number ? user.phone_number.slice(-2) : '??';
+  };
+
   return (
     <aside className="w-[280px] bg-white border-r border-gray-100 h-screen sticky top-0 flex flex-col shadow-sm z-20">
       <div className="p-8 border-b border-gray-50">
@@ -79,12 +86,20 @@ export const Sidebar = () => {
 
       <div className="p-6 border-t border-gray-50 bg-gray-50/30">
         <div className="bg-white border border-gray-100 rounded-lg p-4 flex items-center gap-3 shadow-sm">
-          <div className="w-10 h-10 rounded-lg bg-trust-green flex items-center justify-center text-white font-black text-[10px] uppercase shadow-sm shrink-0">
-            {user?.phone_number.slice(-2)}
-          </div>
-          <div className="min-w-0">
+          {user?.profile_photo_url ? (
+            <img 
+              src={user.profile_photo_url} 
+              alt={user.display_name || ''} 
+              className="w-10 h-10 rounded-lg object-cover shadow-sm shrink-0"
+            />
+          ) : (
+            <div className="w-10 h-10 rounded-lg bg-trust-green flex items-center justify-center text-white font-black text-[10px] uppercase shadow-sm shrink-0">
+              {getAvatarFallback()}
+            </div>
+          )}
+          <div className="min-w-0 text-left">
             <p className="text-xs font-black text-foreground truncate uppercase tracking-tight">
-              {user?.display_name || 'Guest'}
+              {user?.display_name || 'Guest User'}
             </p>
             <p className="text-[10px] font-black text-trust-green uppercase tracking-tighter opacity-70">
               {trustProfile ? getTierLabel(trustProfile.tier) : 'New Member'}

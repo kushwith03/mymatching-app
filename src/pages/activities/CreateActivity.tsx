@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '@/lib/api';
-import { MapPin, Users, Info, ChevronLeft, LayoutGrid, Clock, ShieldCheck } from 'lucide-react';
+import { MapPin, Users, Info, ChevronLeft, LayoutGrid, Clock, ShieldCheck, ShieldAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAuthStore } from '@/store/authStore';
 
 export default function CreateActivity() {
   const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   
+  const isTier0 = !user?.phone_number;
+
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -184,6 +188,24 @@ export default function CreateActivity() {
                   </p>
                 </div>
 
+                {isTier0 && (
+                  <div className="p-6 bg-amber-50 border border-amber-100 rounded-lg space-y-4 animate-in zoom-in duration-300">
+                    <div className="flex items-center gap-3 text-amber-600">
+                      <ShieldAlert size={24} />
+                      <h4 className="text-xs font-black uppercase tracking-widest">Verification Required</h4>
+                    </div>
+                    <p className="text-[10px] text-amber-700 font-bold uppercase leading-loose">
+                      Your identity tier is restricted. You must verify a mobile number in your profile settings to host marketplace activities.
+                    </p>
+                    <Link 
+                      to="/profile" 
+                      className="block w-full text-center py-3 bg-amber-600 text-white rounded-lg font-black uppercase tracking-widest text-[10px] shadow-lg shadow-amber-200"
+                    >
+                      Verify Identity
+                    </Link>
+                  </div>
+                )}
+
                 <div className="space-y-4">
                    <div className="flex gap-4 p-5 bg-gray-50 rounded-lg border border-gray-100">
                      <Info size={20} className="text-trust-blue shrink-0" />
@@ -203,8 +225,8 @@ export default function CreateActivity() {
 
                 <button 
                   type="submit"
-                  disabled={loading}
-                  className="w-full bg-trust-green text-white py-5 rounded-lg font-black shadow-2xl shadow-trust-green/20 hover:opacity-90 active:scale-[0.98] transition-all text-xl uppercase tracking-widest disabled:opacity-50"
+                  disabled={loading || isTier0}
+                  className="w-full bg-trust-green text-white py-5 rounded-lg font-black shadow-2xl shadow-trust-green/20 hover:opacity-90 active:scale-[0.98] transition-all text-xl uppercase tracking-widest disabled:opacity-50 disabled:bg-gray-300"
                 >
                   {loading ? 'Processing...' : 'Launch Marketplace Entry'}
                 </button>
