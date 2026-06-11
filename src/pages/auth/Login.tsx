@@ -16,7 +16,11 @@ export default function Login() {
       await api.post('/auth/request-otp', { phone });
       navigate(`/auth/verify?phone=${encodeURIComponent(phone)}`);
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to request OTP');
+      const errorData = err.response?.data?.error;
+      const errorMessage = typeof errorData === 'string' 
+        ? errorData 
+        : errorData?.message || 'Failed to request OTP';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
