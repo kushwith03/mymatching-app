@@ -169,7 +169,6 @@ export default function ActivityDetail() {
           isHost={isHost}
           status={status}
           hasRestriction={hasRestriction}
-          participationData={participationData}
           onRequestAccess={() => {
             if (!hasRestriction) setIsCommitModalOpen(true);
           }}

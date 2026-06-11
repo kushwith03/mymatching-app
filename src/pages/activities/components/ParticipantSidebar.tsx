@@ -6,7 +6,6 @@ interface ParticipantSidebarProps {
   isHost: boolean;
   status?: string;
   hasRestriction: boolean;
-  participationData?: any;
   onRequestAccess: () => void;
   onCancelRequest: () => void;
   onAbortActivity?: () => void;
@@ -18,7 +17,6 @@ export default function ParticipantSidebar({
   isHost,
   status,
   hasRestriction,
-  participationData,
   onRequestAccess,
   onCancelRequest,
   onAbortActivity,
