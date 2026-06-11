@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { useAuthStore } from '@/store/authStore';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:4000/v1',
@@ -25,6 +26,7 @@ api.interceptors.response.use(
         return api(originalRequest);
       } catch (refreshError) {
         // Clear auth state and redirect to login if refresh fails
+        useAuthStore.getState().logout();
         return Promise.reject(refreshError);
       }
     }
