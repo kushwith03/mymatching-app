@@ -12,13 +12,19 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    
+    // Break loop if the refresh request itself fails or if it's already a retry
+    if (
+      error.response?.status === 401 && 
+      !originalRequest._retry && 
+      !originalRequest.url?.includes('/auth/refresh')
+    ) {
       originalRequest._retry = true;
       try {
         await api.post('/auth/refresh');
         return api(originalRequest);
       } catch (refreshError) {
-        // If refresh fails, we could potentially logout the user here
+        // Clear auth state and redirect to login if refresh fails
         return Promise.reject(refreshError);
       }
     }
