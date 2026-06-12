@@ -170,21 +170,14 @@ export default function ProfileSettings() {
                  <div className="flex items-center justify-between border-b border-purple-200/50 pb-4">
                    <div className="flex items-center gap-2 text-purple-600">
                      <ShieldCheck size={24} />
-                     <h3 className="text-lg font-black tracking-tight text-purple-900">Identity Verification Details</h3>
+                     <h3 className="text-lg font-black tracking-tight text-purple-900">Verified Identity Information</h3>
                    </div>
                  </div>
                  
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
-                   <div className="space-y-1">
-                     <p className="text-[10px] font-bold text-purple-600/70 uppercase tracking-widest">Verification Status</p>
-                     <p className="text-sm font-black text-gray-900 uppercase tracking-tight flex items-center gap-1.5">
-                       <Check size={16} className="text-trust-green" /> Government Identity Verified
-                     </p>
-                   </div>
-                   
                    {user.verification_details.verified_name && (
                      <div className="space-y-1">
-                       <p className="text-[10px] font-bold text-purple-600/70 uppercase tracking-widest">Verified Name</p>
+                       <p className="text-[10px] font-bold text-purple-600/70 uppercase tracking-widest">Verified Full Name</p>
                        <p className="text-sm font-black text-gray-900 uppercase tracking-tight">{user.verification_details.verified_name}</p>
                      </div>
                    )}
@@ -203,12 +196,27 @@ export default function ProfileSettings() {
                      </div>
                    )}
 
+                   {user.verification_details.verified_gender && (
+                     <div className="space-y-1">
+                       <p className="text-[10px] font-bold text-purple-600/70 uppercase tracking-widest">Gender</p>
+                       <p className="text-sm font-black text-gray-900 uppercase tracking-tight">{user.verification_details.verified_gender}</p>
+                     </div>
+                   )}
+
+                   <div className="space-y-1">
+                     <p className="text-[10px] font-bold text-purple-600/70 uppercase tracking-widest">Verification Status</p>
+                     <p className="text-sm font-black text-gray-900 uppercase tracking-tight flex items-center gap-1.5">
+                       <Check size={16} className="text-trust-green" /> Verified
+                     </p>
+                   </div>
+
                    <div className="space-y-1">
                      <p className="text-[10px] font-bold text-purple-600/70 uppercase tracking-widest">Verification Method</p>
                      <p className="text-sm font-black text-gray-900 uppercase tracking-tight">Government ID</p>
                    </div>
+                   
                    <div className="space-y-1">
-                     <p className="text-[10px] font-bold text-purple-600/70 uppercase tracking-widest">Verified On</p>
+                     <p className="text-[10px] font-bold text-purple-600/70 uppercase tracking-widest">Verification Date</p>
                      <p className="text-sm font-black text-gray-900 uppercase tracking-tight">
                        {new Date(user.verification_details.verified_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                      </p>
@@ -218,7 +226,7 @@ export default function ProfileSettings() {
                  <div className="pt-4 border-t border-purple-200/50 flex items-start gap-2 text-purple-700/70">
                    <Info size={16} className="shrink-0 mt-0.5" />
                    <p className="text-xs font-bold leading-relaxed">
-                     This information is private and visible only to you. Other users can only see that your identity has been verified.
+                     Only you can see this information. Other users only see that your identity has been verified.
                    </p>
                  </div>
                </div>

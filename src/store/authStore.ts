@@ -18,6 +18,7 @@ interface User {
     verified_name?: string;
     verified_age?: number;
     verified_dob?: string;
+    verified_gender?: string;
   } | null;
 }
 
