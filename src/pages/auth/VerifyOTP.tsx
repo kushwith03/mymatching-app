@@ -7,6 +7,7 @@ export default function VerifyOTP() {
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [agreed, setAgreed] = useState(false);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const setUser = useAuthStore((state) => state.setUser);
@@ -58,10 +59,27 @@ export default function VerifyOTP() {
             </div>
           )}
 
+          <div className="space-y-4">
+            <label className="flex items-start gap-3 cursor-pointer group">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="mt-1 h-4 w-4 rounded border-gray-300 text-trust-green focus:ring-trust-green transition-all"
+              />
+              <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest leading-relaxed select-none group-hover:text-gray-700 transition-colors text-left">
+                I agree to the{' '}
+                <a href="/legal/terms_of_service" target="_blank" rel="noopener noreferrer" className="text-trust-green hover:underline">Terms of Service</a>,{' '}
+                <a href="/legal/privacy_policy" target="_blank" rel="noopener noreferrer" className="text-trust-green hover:underline">Privacy Policy</a>, and{' '}
+                <a href="/legal/community_guidelines" target="_blank" rel="noopener noreferrer" className="text-trust-green hover:underline">Community Guidelines</a>.
+              </span>
+            </label>
+          </div>
+
           <button
             type="submit"
-            disabled={loading}
-            className="w-full bg-trust-green text-white py-5 rounded-lg font-black uppercase tracking-widest shadow-xl shadow-trust-green/20 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 text-sm"
+            disabled={loading || !agreed}
+            className="w-full bg-trust-green text-white py-5 rounded-lg font-black uppercase tracking-widest shadow-xl shadow-trust-green/20 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm"
           >
             {loading ? 'Verifying...' : 'Unlock Marketplace'}
           </button>

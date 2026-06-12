@@ -56,7 +56,6 @@ function App() {
             </Route>
 
             <Route path="/legal">
-              <Route path="review" element={<PolicyReview />} />
               <Route path=":slug" element={<LegalPage />} />
             </Route>
 

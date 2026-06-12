@@ -6,6 +6,7 @@ export default function Login() {
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [agreed, setAgreed] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -50,7 +51,8 @@ export default function Login() {
         <div className="space-y-6">
           <button
             onClick={handleGoogleLogin}
-            className="w-full flex items-center justify-center gap-3 bg-white border-2 border-gray-100 py-4 rounded-lg font-black uppercase tracking-widest text-xs hover:bg-gray-50 transition-all active:scale-[0.98]"
+            disabled={!agreed}
+            className="w-full flex items-center justify-center gap-3 bg-white border-2 border-gray-100 py-4 rounded-lg font-black uppercase tracking-widest text-xs hover:bg-gray-50 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <svg width="18" height="18" viewBox="0 0 18 18">
               <path d="M17.64 9.2c0-.63-.06-1.25-.16-1.84H9v3.49h4.84c-.21 1.12-.84 2.07-1.79 2.7l2.86 2.22c1.67-1.54 2.63-3.81 2.63-6.57z" fill="#4285F4"/>
@@ -91,17 +93,34 @@ export default function Login() {
 
             <button
               type="submit"
-              disabled={loading}
-              className="w-full bg-trust-green text-white py-5 rounded-lg font-black uppercase tracking-widest shadow-xl shadow-trust-green/20 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 text-sm"
+              disabled={loading || !agreed}
+              className="w-full bg-trust-green text-white py-5 rounded-lg font-black uppercase tracking-widest shadow-xl shadow-trust-green/20 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm"
             >
               {loading ? 'Authenticating...' : 'Get Access Code'}
             </button>
           </form>
         </div>
 
-        <p className="text-[10px] text-center text-gray-400 font-bold uppercase tracking-widest leading-loose">
-          By continuing, you agree to the marketplace integrity protocols.
-        </p>
+        <div className="space-y-4">
+          <label className="flex items-start gap-3 cursor-pointer group">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="mt-1 h-4 w-4 rounded border-gray-300 text-trust-green focus:ring-trust-green transition-all"
+            />
+            <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest leading-relaxed select-none group-hover:text-gray-700 transition-colors">
+              I agree to the{' '}
+              <a href="/legal/terms_of_service" target="_blank" rel="noopener noreferrer" className="text-trust-green hover:underline">Terms of Service</a>,{' '}
+              <a href="/legal/privacy_policy" target="_blank" rel="noopener noreferrer" className="text-trust-green hover:underline">Privacy Policy</a>, and{' '}
+              <a href="/legal/community_guidelines" target="_blank" rel="noopener noreferrer" className="text-trust-green hover:underline">Community Guidelines</a>.
+            </span>
+          </label>
+
+          <p className="text-[10px] text-center text-gray-400 font-bold uppercase tracking-widest leading-loose">
+            By continuing, you agree to the marketplace integrity protocols.
+          </p>
+        </div>
       </div>
     </div>
   );
