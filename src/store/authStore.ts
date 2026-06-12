@@ -11,6 +11,13 @@ interface User {
   reliability_score: number | null;
   completed_activities_count: number;
   identity_tier: number;
+  verification_details?: {
+    status: string;
+    provider: string;
+    verified_at: string;
+    verified_name?: string;
+    verified_age?: number;
+  } | null;
 }
 
 interface AuthState {

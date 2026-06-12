@@ -1,4 +1,4 @@
-import { ShieldCheck, Mail, Phone, Info } from 'lucide-react';
+import { ShieldCheck, Mail, Phone, Info, Check } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useTrustProfile } from '@/hooks/useTrustProfile';
 import { useNavigate } from 'react-router-dom';
@@ -141,9 +141,9 @@ export default function ProfileSettings() {
                     <ShieldCheck className={(user?.identity_tier ?? 0) >= 2 ? "text-purple-600" : "text-gray-400 group-hover:text-purple-400"} size={20} />
                   </div>
                   <div className="space-y-0.5">
-                    <p className="text-xs font-black text-foreground uppercase tracking-tight">Government Identity</p>
+                    <p className="text-xs font-black text-foreground uppercase tracking-tight">Verified Identity</p>
                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                      {(user?.identity_tier ?? 0) >= 2 ? 'Identity Verified' : 'Not Verified'}
+                      {(user?.identity_tier ?? 0) >= 2 ? 'Status: Verified' : 'Not Verified'}
                     </p>
                   </div>
                 </div>
@@ -165,6 +165,53 @@ export default function ProfileSettings() {
 
           {/* Verification Tier Prompt */}
           <section className="space-y-8">
+             {user?.verification_details?.status === 'VERIFIED' && (
+               <div className="bg-purple-50 border border-purple-100 rounded-lg p-6 space-y-4">
+                 <div className="flex items-center gap-2 text-purple-600 mb-2">
+                   <ShieldCheck size={20} />
+                   <h3 className="text-sm font-black uppercase tracking-widest leading-none">Identity Verification Details</h3>
+                 </div>
+                 
+                 <div className="grid grid-cols-2 gap-4">
+                   <div className="space-y-1">
+                     <p className="text-[9px] font-bold text-gray-500 uppercase tracking-widest">Verification Status</p>
+                     <p className="text-xs font-black text-foreground uppercase tracking-tight flex items-center gap-1">
+                       <Check size={14} className="text-trust-green" /> Verified
+                     </p>
+                   </div>
+                   <div className="space-y-1">
+                     <p className="text-[9px] font-bold text-gray-500 uppercase tracking-widest">Verification Method</p>
+                     <p className="text-xs font-black text-foreground uppercase tracking-tight">Government ID</p>
+                   </div>
+                   <div className="space-y-1">
+                     <p className="text-[9px] font-bold text-gray-500 uppercase tracking-widest">Verification Date</p>
+                     <p className="text-xs font-black text-foreground uppercase tracking-tight">
+                       {new Date(user.verification_details.verified_at).toLocaleDateString()}
+                     </p>
+                   </div>
+                   {user.verification_details.verified_name && (
+                     <div className="space-y-1">
+                       <p className="text-[9px] font-bold text-gray-500 uppercase tracking-widest">Verified Full Name</p>
+                       <p className="text-xs font-black text-foreground uppercase tracking-tight">{user.verification_details.verified_name}</p>
+                     </div>
+                   )}
+                   {user.verification_details.verified_age !== undefined && user.verification_details.verified_age !== null && (
+                     <div className="space-y-1">
+                       <p className="text-[9px] font-bold text-gray-500 uppercase tracking-widest">Verified Age</p>
+                       <p className="text-xs font-black text-foreground uppercase tracking-tight">{user.verification_details.verified_age} Years</p>
+                     </div>
+                   )}
+                 </div>
+
+                 <div className="pt-4 border-t border-purple-200/50 flex items-start gap-2 text-purple-700/70">
+                   <Info size={14} className="shrink-0 mt-0.5" />
+                   <p className="text-[10px] font-bold tracking-wide">
+                     This information is only visible to you and is never displayed on your public profile.
+                   </p>
+                 </div>
+               </div>
+             )}
+
              <div className="space-y-1">
                 <h2 className="text-lg font-black text-foreground uppercase tracking-tight">Identity Tiers</h2>
                 <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Level-up your marketplace trust</p>
