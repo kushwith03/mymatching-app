@@ -101,25 +101,47 @@ export default function Login() {
           </form>
         </div>
 
-        <div className="space-y-4">
-          <label className="flex items-start gap-3 cursor-pointer group">
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-              className="mt-1 h-4 w-4 rounded border-gray-300 text-trust-green focus:ring-trust-green transition-all"
-            />
-            <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest leading-relaxed select-none group-hover:text-gray-700 transition-colors">
-              I agree to the{' '}
-              <a href="/legal/terms_of_service" className="text-trust-green hover:underline">Terms of Service</a>,{' '}
-              <a href="/legal/privacy_policy" className="text-trust-green hover:underline">Privacy Policy</a>, and{' '}
-              <a href="/legal/community_guidelines" className="text-trust-green hover:underline">Community Guidelines</a>.
-            </span>
-          </label>
-
-          <p className="text-[10px] text-center text-gray-400 font-bold uppercase tracking-widest leading-loose">
-            By continuing, you agree to the marketplace integrity protocols.
+        <div className="space-y-4 pt-6 border-t border-gray-100">
+          <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest leading-loose text-center">
+            By creating an account or signing in, you agree to our Terms of Service and acknowledge our Privacy Policy and Community Guidelines.
           </p>
+
+          <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+            <p className="text-[10px] font-black text-foreground uppercase tracking-widest">Required Documents:</p>
+            <ul className="space-y-2">
+              <li>
+                <a href="/legal/terms_of_service" target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-trust-green hover:text-trust-green/80 underline decoration-trust-green/30 hover:decoration-trust-green transition-all flex items-center gap-1 w-max focus:outline-none focus:ring-2 focus:ring-trust-green/50 rounded-sm">
+                  Terms of Service
+                  <svg className="w-3 h-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                </a>
+              </li>
+              <li>
+                <a href="/legal/privacy_policy" target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-trust-green hover:text-trust-green/80 underline decoration-trust-green/30 hover:decoration-trust-green transition-all flex items-center gap-1 w-max focus:outline-none focus:ring-2 focus:ring-trust-green/50 rounded-sm">
+                  Privacy Policy
+                  <svg className="w-3 h-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                </a>
+              </li>
+              <li>
+                <a href="/legal/community_guidelines" target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-trust-green hover:text-trust-green/80 underline decoration-trust-green/30 hover:decoration-trust-green transition-all flex items-center gap-1 w-max focus:outline-none focus:ring-2 focus:ring-trust-green/50 rounded-sm">
+                  Community Guidelines
+                  <svg className="w-3 h-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                </a>
+              </li>
+            </ul>
+            <div className="pt-2 border-t border-gray-200">
+              <label className="flex items-start gap-3 cursor-pointer group">
+                <input
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(e) => setAgreed(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-gray-300 text-trust-green focus:ring-trust-green transition-all cursor-pointer"
+                />
+                <span className="text-[11px] text-foreground font-black uppercase tracking-widest leading-relaxed select-none group-hover:text-trust-green transition-colors">
+                  I have read and agree to these documents
+                </span>
+              </label>
+            </div>
+          </div>
         </div>
       </div>
     </div>
