@@ -4,6 +4,12 @@ import { useTrustProfile } from '@/hooks/useTrustProfile';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import api from '@/lib/api';
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
 
 export default function ProfileSettings() {
   const { user } = useAuthStore();
@@ -119,11 +125,76 @@ export default function ProfileSettings() {
                   <span className="text-[10px] font-black text-amber-500 uppercase tracking-widest bg-amber-50 px-2 py-1 rounded">Missing</span>
                 )}
               </div>
+
+              {/* Identity Verification (Tier 2) */}
+              <div className={cn(
+                "p-6 bg-white border border-gray-100 rounded-lg flex items-center justify-between shadow-sm group",
+                user?.identity_tier >= 2 ? "border-l-4 border-l-purple-500" : ""
+              )}>
+                <div className="flex items-center gap-4">
+                  <div className={cn(
+                    "p-3 rounded-lg",
+                    user?.identity_tier >= 2 ? "bg-purple-50" : "bg-gray-50 group-hover:bg-purple-50/50"
+                  )}>
+                    <ShieldCheck className={user?.identity_tier >= 2 ? "text-purple-600" : "text-gray-400 group-hover:text-purple-400"} size={20} />
+                  </div>
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-black text-foreground uppercase tracking-tight">Government Identity</p>
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                      {user?.identity_tier >= 2 ? 'Identity Verified' : 'Not Verified'}
+                    </p>
+                  </div>
+                </div>
+                {user?.identity_tier >= 2 ? (
+                  <div className="flex items-center gap-1.5 text-purple-600 font-black text-[10px] uppercase tracking-widest">
+                    <ShieldCheck size={14} /> Tier 2
+                  </div>
+                ) : (
+                  <button 
+                    onClick={() => alert('Identity Verification is coming soon as an optional trust enhancement.')}
+                    className="px-4 py-2 bg-purple-600 text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-lg shadow-purple-200 hover:opacity-90 transition-all"
+                  >
+                    Learn More
+                  </button>
+                )}
+              </div>
             </div>
           </section>
 
           {/* Verification Tier Prompt */}
           <section className="space-y-8">
+             <div className="space-y-1">
+                <h2 className="text-lg font-black text-foreground uppercase tracking-tight">Identity Tiers</h2>
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Level-up your marketplace trust</p>
+             </div>
+
+             <div className="space-y-6">
+                {[
+                  { level: 0, label: 'Tier 0: Google Verified', status: user?.primary_email ? 'COMPLETE' : 'PENDING', desc: 'Baseline accountability for standard activities.' },
+                  { level: 1, label: 'Tier 1: Phone Verified', status: user?.phone_number ? 'COMPLETE' : (user?.primary_email ? 'AVAILABLE' : 'LOCKED'), desc: 'Unlocks activity hosting and community access.' },
+                  { level: 2, label: 'Tier 2: Identity Verified', status: user?.identity_tier >= 2 ? 'COMPLETE' : (user?.phone_number ? 'AVAILABLE' : 'LOCKED'), desc: 'Premium trust for high-stakes and travel groups.' }
+                ].map((tier, idx) => (
+                  <div key={idx} className={cn(
+                    "p-6 rounded-lg border flex items-start gap-4 transition-all",
+                    tier.status === 'COMPLETE' ? "bg-trust-green/5 border-trust-green/10" : "bg-white border-gray-100 grayscale-[0.8] opacity-60"
+                  )}>
+                    <div className={cn(
+                      "w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs shrink-0",
+                      tier.status === 'COMPLETE' ? "bg-trust-green text-white shadow-lg shadow-trust-green/20" : "bg-gray-100 text-gray-400"
+                    )}>
+                      {tier.level}
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <p className="text-xs font-black text-foreground uppercase tracking-tight">{tier.label}</p>
+                        {tier.status === 'COMPLETE' && <ShieldCheck size={14} className="text-trust-green" />}
+                      </div>
+                      <p className="text-[10px] font-medium text-gray-500 leading-relaxed">{tier.desc}</p>
+                    </div>
+                  </div>
+                ))}
+             </div>
+
              {!user?.phone_number && (
                <div className="p-8 bg-amber-50 border border-amber-100 rounded-lg space-y-6">
                  <div className="flex items-center gap-3 text-amber-600">
@@ -151,17 +222,6 @@ export default function ProfileSettings() {
                       {loading ? 'Processing...' : 'Verify Phone & Upgrade'}
                     </button>
                  </form>
-               </div>
-             )}
-             {user?.phone_number && (
-               <div className="p-8 bg-trust-green/5 border border-trust-green/10 rounded-lg space-y-4">
-                 <div className="flex items-center gap-3 text-trust-green">
-                    <ShieldCheck size={24} />
-                    <h3 className="text-sm font-black uppercase tracking-widest">Trust Status: Optimal</h3>
-                 </div>
-                 <p className="text-xs text-trust-blue font-medium leading-relaxed">
-                    Your account is fully verified. You have maximum platform permissions and can host any activity type.
-                 </p>
                </div>
              )}
           </section>

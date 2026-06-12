@@ -10,6 +10,7 @@ interface User {
   city: string | null;
   reliability_score: number | null;
   completed_activities_count: number;
+  identity_tier: number;
 }
 
 interface AuthState {

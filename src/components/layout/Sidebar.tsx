@@ -101,9 +101,15 @@ export const Sidebar = () => {
             <p className="text-xs font-black text-foreground truncate uppercase tracking-tight">
               {user?.display_name || 'Guest User'}
             </p>
-            <p className="text-[10px] font-black text-trust-green uppercase tracking-tighter opacity-70">
-              {trustProfile ? getTierLabel(trustProfile.tier) : 'New Member'}
-            </p>
+            <div className="flex items-center gap-1.5 leading-none">
+              <p className="text-[10px] font-black text-trust-green uppercase tracking-tighter opacity-70">
+                {trustProfile ? getTierLabel(trustProfile.tier) : 'New Member'}
+              </p>
+              <span className="text-[8px] opacity-20 text-foreground">•</span>
+              <p className="text-[10px] font-black text-trust-blue uppercase tracking-tighter opacity-70">
+                Tier {user?.identity_tier || 0}
+              </p>
+            </div>
           </div>
         </div>
       </div>

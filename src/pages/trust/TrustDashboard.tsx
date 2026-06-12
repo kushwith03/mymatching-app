@@ -29,7 +29,7 @@ export default function TrustDashboard() {
 
   if (isTrustLoading || isHistoryLoading) return <div className="p-12 animate-pulse text-trust-blue font-medium">Loading reputation data...</div>;
 
-  const { reliability_score, tier, completed_activities_count, no_show_count, attendance_rate } = trustData;
+  const { reliability_score, tier, completed_activities_count, no_show_count, attendance_rate, identity_tier } = trustData;
 
   const getTierConfig = (tier: string) => {
     switch (tier) {
@@ -100,13 +100,43 @@ export default function TrustDashboard() {
             <ShieldCheck className="absolute -right-16 -bottom-16 text-black/[0.02] rotate-12" size={400} />
           </div>
 
-          <div className="col-span-4 p-10 bg-white border border-gray-100 rounded-lg shadow-sm flex flex-col justify-center text-center space-y-4">
-            <p className="text-xs font-black text-trust-blue uppercase tracking-[0.3em]">Market Attendance</p>
-            <p className="text-8xl font-black text-trust-green tracking-tighter">{attendance_rate}%</p>
-            <div className="pt-6">
-               <div className="flex items-center justify-center gap-2 text-trust-green bg-trust-green/5 py-2 px-4 rounded-lg text-xs font-black uppercase tracking-widest mx-auto w-fit">
-                 <TrendingUp size={16} /> Verified Reliable
-               </div>
+          {/* Identity Trust Column */}
+          <div className="col-span-4 p-10 bg-white border border-gray-100 rounded-lg shadow-sm space-y-8">
+            <div className="space-y-1">
+              <p className="text-[10px] font-black text-trust-blue uppercase tracking-[0.3em]">Identity Trust</p>
+              <p className="text-xl font-black text-foreground uppercase tracking-tight">Tier {identity_tier} Verified</p>
+            </div>
+            
+            <div className="space-y-4">
+              {[
+                { label: 'Google Identity', level: 0, checked: true },
+                { label: 'Phone Number', level: 1, checked: trustData.phone_number || identity_tier >= 1 },
+                { label: 'Government ID', level: 2, checked: identity_tier >= 2, upcoming: true },
+              ].map((step, idx) => (
+                <div key={idx} className="flex items-center justify-between group">
+                   <div className="flex items-center gap-3">
+                     <div className={`w-5 h-5 rounded-full flex items-center justify-center border transition-all ${
+                       step.checked ? 'bg-trust-green border-trust-green text-white' : 'bg-white border-gray-200 text-gray-300'
+                     }`}>
+                       {step.checked ? <ShieldCheck size={12} strokeWidth={4} /> : <div className="w-1.5 h-1.5 rounded-full bg-current" />}
+                     </div>
+                     <span className={`text-xs font-black uppercase tracking-widest ${step.checked ? 'text-foreground' : 'text-gray-400'}`}>
+                        {step.label}
+                     </span>
+                   </div>
+                   {step.upcoming && !step.checked && (
+                     <span className="text-[8px] font-black bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full border border-purple-100 opacity-0 group-hover:opacity-100 transition-opacity">
+                        Coming Soon
+                     </span>
+                   )}
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-4 border-t border-gray-50">
+               <p className="text-[9px] font-bold text-gray-400 leading-relaxed uppercase tracking-tighter">
+                  Tier 2 verification will be available for high-stakes activities in a future update.
+               </p>
             </div>
           </div>
         </div>
