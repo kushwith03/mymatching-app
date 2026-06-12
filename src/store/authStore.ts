@@ -17,6 +17,7 @@ interface User {
     verified_at: string;
     verified_name?: string;
     verified_age?: number;
+    verified_dob?: string;
   } | null;
 }
 
