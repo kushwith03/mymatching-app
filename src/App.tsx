@@ -9,6 +9,8 @@ import ActivityDetail from '@/pages/activities/ActivityDetail';
 import CreateActivity from '@/pages/activities/CreateActivity';
 import TrustDashboard from '@/pages/trust/TrustDashboard';
 import ProfileSettings from '@/pages/auth/ProfileSettings';
+import LegalPage from '@/pages/legal/LegalPage';
+import PolicyReview from '@/pages/legal/PolicyReview';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { Bell, Calendar } from 'lucide-react';
 
@@ -51,6 +53,11 @@ function App() {
               <Route path="login" element={<Login />} />
               <Route path="verify" element={<VerifyOTP />} />
               <Route index element={<Navigate to="/auth/login" replace />} />
+            </Route>
+
+            <Route path="/legal">
+              <Route path="review" element={<PolicyReview />} />
+              <Route path=":slug" element={<LegalPage />} />
             </Route>
 
             <Route element={<ProtectedRoute />}>

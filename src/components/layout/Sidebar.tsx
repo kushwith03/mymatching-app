@@ -113,6 +113,14 @@ export const Sidebar = () => {
           </div>
         </div>
       </div>
+
+      <div className="px-6 py-4 flex flex-wrap gap-x-3 gap-y-1 text-[8px] font-black uppercase tracking-widest text-gray-300">
+        <Link to="/legal/terms_of_service" className="hover:text-trust-green transition-colors">Terms</Link>
+        <Link to="/legal/privacy_policy" className="hover:text-trust-green transition-colors">Privacy</Link>
+        <Link to="/legal/community_guidelines" className="hover:text-trust-green transition-colors">Community</Link>
+        <Link to="/legal/safety_guidelines" className="hover:text-trust-green transition-colors">Safety</Link>
+        <Link to="/legal/cookie_policy" className="hover:text-trust-green transition-colors">Cookies</Link>
+      </div>
     </aside>
   );
 };

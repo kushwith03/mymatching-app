@@ -1,10 +1,11 @@
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { useUser } from '@/hooks/useUser';
 
 export default function ProtectedRoute() {
   const { isLoading } = useUser();
-  const user = useAuthStore((state) => state.user);
+  const user = (useAuthStore((state) => state.user) as any);
+  const location = useLocation();
 
   if (isLoading) {
     return (
@@ -19,6 +20,11 @@ export default function ProtectedRoute() {
 
   if (!user) {
     return <Navigate to="/auth/login" replace />;
+  }
+
+  // Check if user needs to accept mandatory legal documents
+  if (user.needs_consent && location.pathname !== '/legal/review') {
+    return <Navigate to="/legal/review" replace />;
   }
 
   return <Outlet />;

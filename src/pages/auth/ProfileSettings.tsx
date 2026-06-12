@@ -6,6 +6,7 @@ import { useState } from 'react';
 import api from '@/lib/api';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import AadhaarVerificationModal from './components/AadhaarVerificationModal';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -18,6 +19,7 @@ export default function ProfileSettings() {
   const [loading, setLoading] = useState(false);
   const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
+  const [isAadhaarModalOpen, setIsAadhaarModalOpen] = useState(false);
 
   const handleConnectGoogle = () => {
     const apiUrl = import.meta.env.VITE_API_URL || '/v1';
@@ -151,7 +153,7 @@ export default function ProfileSettings() {
                   </div>
                 ) : (
                   <button 
-                    onClick={() => alert('Identity Verification is coming soon as an optional trust enhancement.')}
+                    onClick={() => setIsAadhaarModalOpen(true)}
                     className="px-4 py-2 bg-purple-600 text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-lg shadow-purple-200 hover:opacity-90 transition-all"
                   >
                     Learn More
@@ -233,6 +235,11 @@ export default function ProfileSettings() {
           </p>
         </div>
       </div>
+      
+      <AadhaarVerificationModal 
+        isOpen={isAadhaarModalOpen} 
+        onClose={() => setIsAadhaarModalOpen(false)} 
+      />
     </div>
   );
 }
