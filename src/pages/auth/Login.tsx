@@ -111,9 +111,9 @@ export default function Login() {
             />
             <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest leading-relaxed select-none group-hover:text-gray-700 transition-colors">
               I agree to the{' '}
-              <a href="/legal/terms_of_service" target="_blank" rel="noopener noreferrer" className="text-trust-green hover:underline">Terms of Service</a>,{' '}
-              <a href="/legal/privacy_policy" target="_blank" rel="noopener noreferrer" className="text-trust-green hover:underline">Privacy Policy</a>, and{' '}
-              <a href="/legal/community_guidelines" target="_blank" rel="noopener noreferrer" className="text-trust-green hover:underline">Community Guidelines</a>.
+              <a href="/legal/terms_of_service" className="text-trust-green hover:underline">Terms of Service</a>,{' '}
+              <a href="/legal/privacy_policy" className="text-trust-green hover:underline">Privacy Policy</a>, and{' '}
+              <a href="/legal/community_guidelines" className="text-trust-green hover:underline">Community Guidelines</a>.
             </span>
           </label>
 
