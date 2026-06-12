@@ -1,38 +1,53 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import api from '@/lib/api';
 import { ChevronLeft } from 'lucide-react';
 
-interface Policy {
-  slug: string;
+// Import markdown files as raw strings
+import termsOfService from '@/content/legal/TERMS_OF_SERVICE.md?raw';
+import privacyPolicy from '@/content/legal/PRIVACY_POLICY.md?raw';
+import communityGuidelines from '@/content/legal/COMMUNITY_GUIDELINES.md?raw';
+import cookiePolicy from '@/content/legal/COOKIE_POLICY.md?raw';
+import safetyGuidelines from '@/content/legal/SAFETY_GUIDELINES.md?raw';
+
+interface PolicyData {
   title: string;
   version: string;
   content: string;
 }
 
+const policies: Record<string, PolicyData> = {
+  'terms_of_service': {
+    title: 'Terms of Service',
+    version: '2.0',
+    content: termsOfService,
+  },
+  'privacy_policy': {
+    title: 'Privacy Policy',
+    version: '2.0',
+    content: privacyPolicy,
+  },
+  'community_guidelines': {
+    title: 'Community Guidelines',
+    version: '2.0',
+    content: communityGuidelines,
+  },
+  'cookie_policy': {
+    title: 'Cookie Policy',
+    version: '2.0',
+    content: cookiePolicy,
+  },
+  'safety_guidelines': {
+    title: 'Safety Guidelines',
+    version: '1.0',
+    content: safetyGuidelines,
+  },
+};
+
 const LegalPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
+  const policy = slug ? policies[slug] : undefined;
 
-  const { data: policies, isLoading, error } = useQuery<Policy[]>({
-    queryKey: ['policies', 'active'],
-    queryFn: async () => {
-      const response = await api.get('/legal/active');
-      return response.data;
-    },
-  });
-
-  const policy = policies?.find((p) => p.slug === slug);
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-trust-green"></div>
-      </div>
-    );
-  }
-
-  if (error || !policy) {
+  if (!policy) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen space-y-4">
         <h1 className="text-2xl font-bold text-gray-800">Policy Not Found</h1>
