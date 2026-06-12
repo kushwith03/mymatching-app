@@ -37,62 +37,6 @@ export default function VerifyOTP() {
           <p className="text-xs font-bold text-trust-blue uppercase tracking-widest opacity-60">Verification sent to {phone}</p>
         </div>
         
-        <div className="bg-gray-50 rounded-lg p-5 space-y-5 border border-gray-100">
-          <p className="text-[10px] font-black text-foreground uppercase tracking-widest text-center">Before You Continue</p>
-          
-          <div className="space-y-4">
-            <div>
-              <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2">Required Documents</p>
-              <ul className="space-y-2">
-                <li>
-                  <a href="/legal/terms_of_service" target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-trust-green hover:text-trust-green/80 underline decoration-trust-green/30 hover:decoration-trust-green transition-all flex items-center gap-1 w-max focus:outline-none focus:ring-2 focus:ring-trust-green/50 rounded-sm">
-                    Terms of Service
-                    <svg className="w-3 h-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                  </a>
-                </li>
-                <li>
-                  <a href="/legal/privacy_policy" target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-trust-green hover:text-trust-green/80 underline decoration-trust-green/30 hover:decoration-trust-green transition-all flex items-center gap-1 w-max focus:outline-none focus:ring-2 focus:ring-trust-green/50 rounded-sm">
-                    Privacy Policy
-                    <svg className="w-3 h-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                  </a>
-                </li>
-                <li>
-                  <a href="/legal/community_guidelines" target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-trust-green hover:text-trust-green/80 underline decoration-trust-green/30 hover:decoration-trust-green transition-all flex items-center gap-1 w-max focus:outline-none focus:ring-2 focus:ring-trust-green/50 rounded-sm">
-                    Community Guidelines
-                    <svg className="w-3 h-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2">Recommended</p>
-              <ul className="space-y-2">
-                <li>
-                  <a href="/legal/safety_guidelines" target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-trust-green hover:text-trust-green/80 underline decoration-trust-green/30 hover:decoration-trust-green transition-all flex items-center gap-1 w-max focus:outline-none focus:ring-2 focus:ring-trust-green/50 rounded-sm">
-                    Safety Guidelines
-                    <svg className="w-3 h-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="pt-2 border-t border-gray-200">
-            <label className="flex items-start gap-3 cursor-pointer group">
-              <input
-                type="checkbox"
-                checked={agreed}
-                onChange={(e) => setAgreed(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-trust-green focus:ring-trust-green transition-all cursor-pointer shrink-0"
-              />
-              <span className="text-[10px] text-foreground font-bold uppercase tracking-widest leading-relaxed select-none group-hover:text-trust-green transition-colors">
-                I agree to the Terms of Service, Privacy Policy, and Community Guidelines.
-              </span>
-            </label>
-          </div>
-        </div>
-
         <form onSubmit={handleSubmit} className="space-y-8">
           <div className="space-y-2">
             <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-center">
@@ -114,6 +58,29 @@ export default function VerifyOTP() {
               {error}
             </div>
           )}
+
+          <div className="space-y-3 pt-4 border-t border-gray-100">
+            <label className="flex items-start gap-3 cursor-pointer group">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-trust-green focus:ring-trust-green transition-all cursor-pointer shrink-0"
+              />
+              <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest leading-relaxed select-none group-hover:text-gray-700 transition-colors">
+                I agree to the{' '}
+                <a href="/legal/terms_of_service" target="_blank" rel="noopener noreferrer" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Terms of Service</a>,{' '}
+                <a href="/legal/privacy_policy" target="_blank" rel="noopener noreferrer" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Privacy Policy</a>, and{' '}
+                <a href="/legal/community_guidelines" target="_blank" rel="noopener noreferrer" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Community Guidelines</a>.
+              </span>
+            </label>
+            <div className="pl-7">
+              <a href="/legal/safety_guidelines" target="_blank" rel="noopener noreferrer" className="text-[10px] font-bold text-gray-400 hover:text-trust-green uppercase tracking-widest transition-colors flex items-center gap-1 w-max">
+                Safety Guidelines
+                <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+              </a>
+            </div>
+          </div>
 
           <button
             type="submit"
