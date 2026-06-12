@@ -129,23 +129,23 @@ export default function ProfileSettings() {
               {/* Identity Verification (Tier 2) */}
               <div className={cn(
                 "p-6 bg-white border border-gray-100 rounded-lg flex items-center justify-between shadow-sm group",
-                user?.identity_tier >= 2 ? "border-l-4 border-l-purple-500" : ""
+                (user?.identity_tier ?? 0) >= 2 ? "border-l-4 border-l-purple-500" : ""
               )}>
                 <div className="flex items-center gap-4">
                   <div className={cn(
                     "p-3 rounded-lg",
-                    user?.identity_tier >= 2 ? "bg-purple-50" : "bg-gray-50 group-hover:bg-purple-50/50"
+                    (user?.identity_tier ?? 0) >= 2 ? "bg-purple-50" : "bg-gray-50 group-hover:bg-purple-50/50"
                   )}>
-                    <ShieldCheck className={user?.identity_tier >= 2 ? "text-purple-600" : "text-gray-400 group-hover:text-purple-400"} size={20} />
+                    <ShieldCheck className={(user?.identity_tier ?? 0) >= 2 ? "text-purple-600" : "text-gray-400 group-hover:text-purple-400"} size={20} />
                   </div>
                   <div className="space-y-0.5">
                     <p className="text-xs font-black text-foreground uppercase tracking-tight">Government Identity</p>
                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                      {user?.identity_tier >= 2 ? 'Identity Verified' : 'Not Verified'}
+                      {(user?.identity_tier ?? 0) >= 2 ? 'Identity Verified' : 'Not Verified'}
                     </p>
                   </div>
                 </div>
-                {user?.identity_tier >= 2 ? (
+                {(user?.identity_tier ?? 0) >= 2 ? (
                   <div className="flex items-center gap-1.5 text-purple-600 font-black text-[10px] uppercase tracking-widest">
                     <ShieldCheck size={14} /> Tier 2
                   </div>
@@ -172,7 +172,7 @@ export default function ProfileSettings() {
                 {[
                   { level: 0, label: 'Tier 0: Google Verified', status: user?.primary_email ? 'COMPLETE' : 'PENDING', desc: 'Baseline accountability for standard activities.' },
                   { level: 1, label: 'Tier 1: Phone Verified', status: user?.phone_number ? 'COMPLETE' : (user?.primary_email ? 'AVAILABLE' : 'LOCKED'), desc: 'Unlocks activity hosting and community access.' },
-                  { level: 2, label: 'Tier 2: Identity Verified', status: user?.identity_tier >= 2 ? 'COMPLETE' : (user?.phone_number ? 'AVAILABLE' : 'LOCKED'), desc: 'Premium trust for high-stakes and travel groups.' }
+                  { level: 2, label: 'Tier 2: Identity Verified', status: (user?.identity_tier ?? 0) >= 2 ? 'COMPLETE' : (user?.phone_number ? 'AVAILABLE' : 'LOCKED'), desc: 'Premium trust for high-stakes and travel groups.' }
                 ].map((tier, idx) => (
                   <div key={idx} className={cn(
                     "p-6 rounded-lg border flex items-start gap-4 transition-all",

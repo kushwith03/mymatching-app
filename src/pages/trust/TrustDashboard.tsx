@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { 
-  ShieldCheck, History, TrendingUp, 
+  ShieldCheck, History, 
   CheckCircle2, ShieldAlert, Star 
 } from 'lucide-react';
 import { useTrustOutcomes, useTrustRestrictions } from '@/hooks/useTrustInsights';
@@ -29,7 +29,7 @@ export default function TrustDashboard() {
 
   if (isTrustLoading || isHistoryLoading) return <div className="p-12 animate-pulse text-trust-blue font-medium">Loading reputation data...</div>;
 
-  const { reliability_score, tier, completed_activities_count, no_show_count, attendance_rate, identity_tier } = trustData;
+  const { reliability_score, tier, completed_activities_count, no_show_count, identity_tier } = trustData;
 
   const getTierConfig = (tier: string) => {
     switch (tier) {
