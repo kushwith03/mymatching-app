@@ -10,7 +10,6 @@ import CreateActivity from '@/pages/activities/CreateActivity';
 import TrustDashboard from '@/pages/trust/TrustDashboard';
 import ProfileSettings from '@/pages/auth/ProfileSettings';
 import LegalPage from '@/pages/legal/LegalPage';
-import PolicyReview from '@/pages/legal/PolicyReview';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { Bell, Calendar } from 'lucide-react';
 
