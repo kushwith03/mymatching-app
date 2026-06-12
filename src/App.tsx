@@ -9,7 +9,12 @@ import ActivityDetail from '@/pages/activities/ActivityDetail';
 import CreateActivity from '@/pages/activities/CreateActivity';
 import TrustDashboard from '@/pages/trust/TrustDashboard';
 import ProfileSettings from '@/pages/auth/ProfileSettings';
-import LegalPage from '@/pages/legal/LegalPage';
+import LegalCenter from '@/pages/legal/LegalCenter';
+import TermsOfService from '@/pages/legal/content/TermsOfService';
+import PrivacyPolicy from '@/pages/legal/content/PrivacyPolicy';
+import CommunityGuidelines from '@/pages/legal/content/CommunityGuidelines';
+import CookiePolicy from '@/pages/legal/content/CookiePolicy';
+import SafetyGuidelines from '@/pages/legal/content/SafetyGuidelines';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { Bell, Calendar } from 'lucide-react';
 
@@ -55,7 +60,12 @@ function App() {
             </Route>
 
             <Route path="/legal">
-              <Route path=":slug" element={<LegalPage />} />
+              <Route index element={<LegalCenter />} />
+              <Route path="terms_of_service" element={<TermsOfService />} />
+              <Route path="privacy_policy" element={<PrivacyPolicy />} />
+              <Route path="community_guidelines" element={<CommunityGuidelines />} />
+              <Route path="cookie_policy" element={<CookiePolicy />} />
+              <Route path="safety_guidelines" element={<SafetyGuidelines />} />
             </Route>
 
             <Route element={<ProtectedRoute />}>
