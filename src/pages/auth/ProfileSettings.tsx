@@ -1,7 +1,6 @@
-import { ShieldCheck, Mail, Phone, Info, Check } from 'lucide-react';
+import { ShieldCheck, Mail, Phone, Info, Check, Lock, ExternalLink } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
-import { useTrustProfile } from '@/hooks/useTrustProfile';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useState } from 'react';
 import api from '@/lib/api';
 import { clsx, type ClassValue } from 'clsx';
@@ -14,7 +13,6 @@ function cn(...inputs: ClassValue[]) {
 
 export default function ProfileSettings() {
   const { user } = useAuthStore();
-  const { data: trustProfile } = useTrustProfile();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [phone, setPhone] = useState('');
@@ -40,86 +38,110 @@ export default function ProfileSettings() {
     }
   };
 
-  return (
-    <div className="w-full min-h-screen">
-      <header className="px-12 py-8 bg-white border-b border-gray-100 flex items-center justify-between">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-black text-foreground tracking-tight uppercase">Identity Settings</h1>
-          <p className="text-trust-blue font-bold text-xs uppercase tracking-widest opacity-60">Security & Account Linking</p>
-        </div>
-      </header>
+  // Logic for Trust Tier progression
+  const isGovVerified = user?.verification_details?.status === 'VERIFIED';
+  const isPhoneVerified = !!user?.phone_number;
+  const isGoogleVerified = !!user?.primary_email;
+  
+  // A user is fully Tier 2 ONLY if Gov Verified AND Phone Verified
+  const isFullyTier2 = isGovVerified && isPhoneVerified;
+  const showProgressionWarning = isGovVerified && !isPhoneVerified;
 
-      <div className="p-12 max-w-4xl space-y-12">
-        {/* Profile Card */}
-        <section className="bg-white border border-gray-100 rounded-lg p-10 shadow-sm flex items-center gap-8">
+  return (
+    <div className="w-full min-h-screen bg-[#fafafa]">
+      <header className="px-12 py-10 bg-white border-b border-gray-100 flex items-center justify-between shadow-sm">
+        <div className="flex items-center gap-8">
           {user?.profile_photo_url ? (
-            <img src={user.profile_photo_url} className="w-24 h-24 rounded-lg object-cover shadow-lg" alt="" />
+            <img src={user.profile_photo_url} className="w-20 h-20 rounded-2xl object-cover shadow-md border-2 border-white ring-1 ring-gray-100" alt="" />
           ) : (
-            <div className="w-24 h-24 rounded-lg bg-trust-green flex items-center justify-center text-white text-3xl font-black shadow-lg">
+            <div className="w-20 h-20 rounded-2xl bg-trust-green flex items-center justify-center text-white text-3xl font-black shadow-md border-2 border-white ring-1 ring-gray-100">
               {user?.display_name?.[0].toUpperCase() || 'U'}
             </div>
           )}
-          <div className="space-y-1">
-            <p className="text-3xl font-black text-foreground tracking-tight uppercase">{user?.display_name || 'Anonymous'}</p>
-            <div className="flex items-center gap-2 text-trust-green">
-              <ShieldCheck size={18} />
-              <span className="text-xs font-black uppercase tracking-widest">
-                {trustProfile?.tier.replace('_', ' ') || 'New Member'}
-              </span>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl font-black text-gray-900 tracking-tight uppercase leading-none">{user?.display_name || 'Anonymous'}</h1>
+              {isFullyTier2 && (
+                <div className="bg-purple-600 text-white px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-widest shadow-lg shadow-purple-200 flex items-center gap-1">
+                  <ShieldCheck size={12} /> Tier 2
+                </div>
+              )}
+            </div>
+            
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              {user?.verification_details?.verified_name && (
+                <p className="text-sm font-bold text-gray-600">{user.verification_details.verified_name}</p>
+              )}
+              {user?.verification_details?.verified_age && (
+                <p className="text-sm font-bold text-gray-400">• {user.verification_details.verified_age} Years</p>
+              )}
+              {isGovVerified && (
+                <div className="flex items-center gap-1.5 text-trust-green font-black text-[10px] uppercase tracking-widest bg-trust-green/5 px-2 py-0.5 rounded border border-trust-green/10">
+                  <Check size={12} /> Government ID Verified
+                </div>
+              )}
             </div>
           </div>
-        </section>
+        </div>
+        <Link to="/legal" className="text-gray-400 hover:text-trust-green transition-colors flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest">
+          Legal Center <ExternalLink size={14} />
+        </Link>
+      </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          {/* Identity Sources */}
-          <section className="space-y-8">
+      <div className="p-8 md:p-12 max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12">
+        
+        {/* Left Column: Providers & Status */}
+        <div className="lg:col-span-5 space-y-10">
+          
+          {/* Connected Providers */}
+          <section className="space-y-6">
             <div className="space-y-1">
-              <h2 className="text-lg font-black text-foreground uppercase tracking-tight">Connected Providers</h2>
+              <h2 className="text-lg font-black text-gray-900 uppercase tracking-tight">Connected Providers</h2>
               <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Multi-Factor Identity Integrity</p>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3">
               {/* Google Connection */}
-              <div className="p-6 bg-white border border-gray-100 rounded-lg flex items-center justify-between shadow-sm group">
+              <div className="p-5 bg-white border border-gray-100 rounded-xl flex items-center justify-between shadow-sm group hover:border-trust-green/30 transition-all">
                 <div className="flex items-center gap-4">
-                  <div className="p-3 bg-gray-50 rounded-lg group-hover:bg-trust-green/5 transition-colors">
-                    <Mail className="text-trust-blue group-hover:text-trust-green transition-colors" size={20} />
+                  <div className="p-2.5 bg-gray-50 rounded-lg group-hover:bg-trust-green/5 transition-colors">
+                    <Mail className="text-trust-blue group-hover:text-trust-green transition-colors" size={18} />
                   </div>
                   <div className="space-y-0.5">
-                    <p className="text-xs font-black text-foreground uppercase tracking-tight">Google Identity</p>
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                    <p className="text-xs font-black text-gray-900 uppercase tracking-tight">Google Identity</p>
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate max-w-[150px]">
                       {user?.primary_email || 'Not Connected'}
                     </p>
                   </div>
                 </div>
-                {!user?.primary_email ? (
-                  <button 
-                    onClick={handleConnectGoogle}
-                    className="px-4 py-2 bg-trust-green text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-lg shadow-trust-green/20 hover:opacity-90 transition-all"
-                  >
-                    Link Account
-                  </button>
-                ) : (
+                {isGoogleVerified ? (
                   <div className="flex items-center gap-1.5 text-trust-green font-black text-[10px] uppercase tracking-widest">
                     <ShieldCheck size={14} /> Active
                   </div>
+                ) : (
+                  <button onClick={handleConnectGoogle} className="px-3 py-1.5 bg-trust-green text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-md shadow-trust-green/10 hover:opacity-90 transition-all">
+                    Link
+                  </button>
                 )}
               </div>
 
               {/* Phone Connection */}
-              <div className="p-6 bg-white border border-gray-100 rounded-lg flex items-center justify-between shadow-sm group border-l-4 border-l-trust-green">
+              <div className={cn(
+                "p-5 bg-white border border-gray-100 rounded-xl flex items-center justify-between shadow-sm group transition-all",
+                isPhoneVerified ? "border-l-4 border-l-trust-green" : "hover:border-trust-green/30"
+              )}>
                 <div className="flex items-center gap-4">
-                  <div className="p-3 bg-trust-green/5 rounded-lg">
-                    <Phone className="text-trust-green" size={20} />
+                  <div className={cn("p-2.5 rounded-lg transition-colors", isPhoneVerified ? "bg-trust-green/5" : "bg-gray-50")}>
+                    <Phone className={cn(isPhoneVerified ? "text-trust-green" : "text-gray-400")} size={18} />
                   </div>
                   <div className="space-y-0.5">
-                    <p className="text-xs font-black text-foreground uppercase tracking-tight">Phone Verification</p>
+                    <p className="text-xs font-black text-gray-900 uppercase tracking-tight">Phone Verification</p>
                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
                       {user?.phone_number || 'Action Required'}
                     </p>
                   </div>
                 </div>
-                {user?.phone_number ? (
+                {isPhoneVerified ? (
                   <div className="flex items-center gap-1.5 text-trust-green font-black text-[10px] uppercase tracking-widest">
                     <ShieldCheck size={14} /> Verified
                   </div>
@@ -128,178 +150,155 @@ export default function ProfileSettings() {
                 )}
               </div>
 
-              {/* Identity Verification (Tier 2) */}
+              {/* Identity Verification Status (Tier 2) */}
               <div className={cn(
-                "p-6 bg-white border border-gray-100 rounded-lg flex items-center justify-between shadow-sm group",
-                (user?.identity_tier ?? 0) >= 2 ? "border-l-4 border-l-purple-500" : ""
+                "p-5 bg-white border border-gray-100 rounded-xl flex items-center justify-between shadow-sm group transition-all",
+                isGovVerified ? "border-l-4 border-l-purple-500" : "hover:border-purple-500/30"
               )}>
                 <div className="flex items-center gap-4">
-                  <div className={cn(
-                    "p-3 rounded-lg",
-                    (user?.identity_tier ?? 0) >= 2 ? "bg-purple-50" : "bg-gray-50 group-hover:bg-purple-50/50"
-                  )}>
-                    <ShieldCheck className={(user?.identity_tier ?? 0) >= 2 ? "text-purple-600" : "text-gray-400 group-hover:text-purple-400"} size={20} />
+                  <div className={cn("p-2.5 rounded-lg transition-colors", isGovVerified ? "bg-purple-50" : "bg-gray-50")}>
+                    <ShieldCheck className={cn(isGovVerified ? "text-purple-600" : "text-gray-400")} size={18} />
                   </div>
                   <div className="space-y-0.5">
-                    <p className="text-xs font-black text-foreground uppercase tracking-tight">Verified Identity</p>
+                    <p className="text-xs font-black text-gray-900 uppercase tracking-tight">Verified Identity</p>
                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                      {(user?.identity_tier ?? 0) >= 2 ? 'Status: Verified' : 'Not Verified'}
+                      {isGovVerified ? 'Status: Verified' : 'Not Verified'}
                     </p>
                   </div>
                 </div>
-                {(user?.identity_tier ?? 0) >= 2 ? (
+                {isGovVerified ? (
                   <div className="flex items-center gap-1.5 text-purple-600 font-black text-[10px] uppercase tracking-widest">
-                    <ShieldCheck size={14} /> Tier 2
+                    <ShieldCheck size={14} /> Verified
                   </div>
                 ) : (
-                  <button 
-                    onClick={() => setIsAadhaarModalOpen(true)}
-                    className="px-4 py-2 bg-purple-600 text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-lg shadow-purple-200 hover:opacity-90 transition-all"
-                  >
-                    Learn More
+                  <button onClick={() => setIsAadhaarModalOpen(true)} className="px-3 py-1.5 bg-purple-600 text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-md shadow-purple-100 hover:opacity-90 transition-all">
+                    Start
                   </button>
                 )}
               </div>
             </div>
           </section>
 
-          {/* Verification Tier Prompt */}
+          {/* Privacy Security Section */}
+          <section className="bg-blue-50/50 border border-blue-100 rounded-2xl p-6 space-y-4 shadow-sm">
+            <div className="flex items-center gap-2 text-blue-700">
+              <Lock size={18} className="shrink-0" />
+              <h3 className="text-sm font-black uppercase tracking-widest leading-none">Private Information</h3>
+            </div>
+            <p className="text-xs text-blue-800/70 font-bold leading-relaxed">
+              This information is only visible to you. It is never shown on public profiles or shared with other participants. 
+              Users only see that your identity has been verified.
+            </p>
+          </section>
+
+        </div>
+
+        {/* Right Column: Verified Details & Tiers */}
+        <div className="lg:col-span-7 space-y-10">
+
+          {/* Verified Identity Information */}
+          {isGovVerified && (
+            <section className="bg-white border border-gray-100 rounded-2xl p-8 shadow-sm space-y-8 relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1.5 bg-purple-500 opacity-20"></div>
+              
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3 text-purple-600">
+                  <ShieldCheck size={28} />
+                  <h3 className="text-xl font-black tracking-tight text-gray-900 uppercase">Verified Identity Information</h3>
+                </div>
+              </div>
+
+              {showProgressionWarning && (
+                <div className="flex items-start gap-3 bg-amber-50 border border-amber-100 p-4 rounded-xl text-amber-800">
+                  <Info size={18} className="shrink-0 mt-0.5" />
+                  <p className="text-[11px] font-bold uppercase tracking-wider leading-relaxed">
+                    Government ID verified. Complete phone verification to unlock the full trust tier progression.
+                  </p>
+                </div>
+              )}
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+                <DetailItem label="Verified Full Name" value={user?.verification_details?.verified_name} />
+                <DetailItem label="Date of Birth" value={user?.verification_details?.verified_dob} />
+                <DetailItem label="Age" value={user?.verification_details?.verified_age} />
+                <DetailItem label="Gender" value={user?.verification_details?.verified_gender === 'M' ? 'Male' : user?.verification_details?.verified_gender === 'F' ? 'Female' : user?.verification_details?.verified_gender} />
+                <DetailItem label="Aadhaar Reference" value={user?.verification_details?.verified_masked_id} />
+                <DetailItem label="Verification Method" value="Government ID" />
+                <DetailItem label="Verified On" value={user?.verification_details?.verified_at ? new Date(user.verification_details.verified_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : null} />
+                <DetailItem label="Status" value="Verified" isSuccess />
+              </div>
+            </section>
+          )}
+
+          {/* Identity Tiers */}
           <section className="space-y-8">
-             {user?.verification_details?.status === 'VERIFIED' && (
-               <div className="bg-purple-50 border border-purple-100 rounded-lg p-6 space-y-6">
-                 <div className="flex items-center justify-between border-b border-purple-200/50 pb-4">
-                   <div className="flex items-center gap-2 text-purple-600">
-                     <ShieldCheck size={24} />
-                     <h3 className="text-lg font-black tracking-tight text-purple-900">Verified Identity Information</h3>
-                   </div>
-                 </div>
-                 
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
-                   {user.verification_details.verified_name && (
-                     <div className="space-y-1">
-                       <p className="text-[10px] font-bold text-purple-600/70 uppercase tracking-widest">Verified Full Name</p>
-                       <p className="text-sm font-black text-gray-900 uppercase tracking-tight">{user.verification_details.verified_name}</p>
-                     </div>
-                   )}
-                   
-                   {user.verification_details.verified_dob && (
-                     <div className="space-y-1">
-                       <p className="text-[10px] font-bold text-purple-600/70 uppercase tracking-widest">Date of Birth</p>
-                       <p className="text-sm font-black text-gray-900 uppercase tracking-tight">{user.verification_details.verified_dob}</p>
-                     </div>
-                   )}
-
-                   {user.verification_details.verified_age !== undefined && user.verification_details.verified_age !== null && (
-                     <div className="space-y-1">
-                       <p className="text-[10px] font-bold text-purple-600/70 uppercase tracking-widest">Age</p>
-                       <p className="text-sm font-black text-gray-900 uppercase tracking-tight">{user.verification_details.verified_age}</p>
-                     </div>
-                   )}
-
-                   {user.verification_details.verified_gender && (
-                     <div className="space-y-1">
-                       <p className="text-[10px] font-bold text-purple-600/70 uppercase tracking-widest">Gender</p>
-                       <p className="text-sm font-black text-gray-900 uppercase tracking-tight">{user.verification_details.verified_gender}</p>
-                     </div>
-                   )}
-
-                   <div className="space-y-1">
-                     <p className="text-[10px] font-bold text-purple-600/70 uppercase tracking-widest">Verification Status</p>
-                     <p className="text-sm font-black text-gray-900 uppercase tracking-tight flex items-center gap-1.5">
-                       <Check size={16} className="text-trust-green" /> Verified
-                     </p>
-                   </div>
-
-                   <div className="space-y-1">
-                     <p className="text-[10px] font-bold text-purple-600/70 uppercase tracking-widest">Verification Method</p>
-                     <p className="text-sm font-black text-gray-900 uppercase tracking-tight">Government ID</p>
-                   </div>
-                   
-                   <div className="space-y-1">
-                     <p className="text-[10px] font-bold text-purple-600/70 uppercase tracking-widest">Verification Date</p>
-                     <p className="text-sm font-black text-gray-900 uppercase tracking-tight">
-                       {new Date(user.verification_details.verified_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
-                     </p>
-                   </div>
-                 </div>
-
-                 <div className="pt-4 border-t border-purple-200/50 flex items-start gap-2 text-purple-700/70">
-                   <Info size={16} className="shrink-0 mt-0.5" />
-                   <p className="text-xs font-bold leading-relaxed">
-                     Only you can see this information. Other users only see that your identity has been verified.
-                   </p>
-                 </div>
-               </div>
-             )}
-
              <div className="space-y-1">
-                <h2 className="text-lg font-black text-foreground uppercase tracking-tight">Identity Tiers</h2>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Level-up your marketplace trust</p>
+                <h2 className="text-lg font-black text-gray-900 uppercase tracking-tight">Identity Tiers</h2>
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Marketplace Trust Progression</p>
              </div>
 
-             <div className="space-y-6">
+             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {[
-                  { level: 0, label: 'Tier 0: Google Verified', status: user?.primary_email ? 'COMPLETE' : 'PENDING', desc: 'Baseline accountability for standard activities.' },
-                  { level: 1, label: 'Tier 1: Phone Verified', status: user?.phone_number ? 'COMPLETE' : (user?.primary_email ? 'AVAILABLE' : 'LOCKED'), desc: 'Unlocks activity hosting and community access.' },
-                  { level: 2, label: 'Tier 2: Identity Verified', status: (user?.identity_tier ?? 0) >= 2 ? 'COMPLETE' : (user?.phone_number ? 'AVAILABLE' : 'LOCKED'), desc: 'Premium trust for high-stakes and travel groups.' }
+                  { level: 0, label: 'Tier 0', title: 'Google', status: isGoogleVerified ? 'COMPLETE' : 'PENDING' },
+                  { level: 1, label: 'Tier 1', title: 'Phone', status: isPhoneVerified ? 'COMPLETE' : (isGoogleVerified ? 'AVAILABLE' : 'LOCKED') },
+                  { level: 2, label: 'Tier 2', title: 'Identity', status: isFullyTier2 ? 'COMPLETE' : (isPhoneVerified ? 'AVAILABLE' : 'LOCKED') }
                 ].map((tier, idx) => (
                   <div key={idx} className={cn(
-                    "p-6 rounded-lg border flex items-start gap-4 transition-all",
-                    tier.status === 'COMPLETE' ? "bg-trust-green/5 border-trust-green/10" : "bg-white border-gray-100 grayscale-[0.8] opacity-60"
+                    "p-5 rounded-xl border flex flex-col items-center text-center gap-3 transition-all shadow-sm",
+                    tier.status === 'COMPLETE' ? "bg-trust-green border-trust-green/20 text-white" : "bg-white border-gray-100 opacity-60 grayscale-[0.5]"
                   )}>
                     <div className={cn(
-                      "w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs shrink-0",
-                      tier.status === 'COMPLETE' ? "bg-trust-green text-white shadow-lg shadow-trust-green/20" : "bg-gray-100 text-gray-400"
+                      "w-10 h-10 rounded-full flex items-center justify-center font-black text-sm shadow-md",
+                      tier.status === 'COMPLETE' ? "bg-white text-trust-green" : "bg-gray-100 text-gray-400"
                     )}>
                       {tier.level}
                     </div>
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <p className="text-xs font-black text-foreground uppercase tracking-tight">{tier.label}</p>
-                        {tier.status === 'COMPLETE' && <ShieldCheck size={14} className="text-trust-green" />}
-                      </div>
-                      <p className="text-[10px] font-medium text-gray-500 leading-relaxed">{tier.desc}</p>
+                    <div className="space-y-0.5">
+                      <p className={cn("text-[10px] font-black uppercase tracking-widest", tier.status === 'COMPLETE' ? "text-white/70" : "text-gray-400")}>{tier.label}</p>
+                      <p className="text-sm font-black uppercase tracking-tight leading-none">{tier.title}</p>
                     </div>
+                    {tier.status === 'COMPLETE' ? (
+                      <div className="mt-2 bg-white/20 px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-tighter">Completed</div>
+                    ) : tier.status === 'AVAILABLE' ? (
+                      <div className="mt-2 bg-amber-500 text-white px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-tighter shadow-sm shadow-amber-200/50">Start Now</div>
+                    ) : (
+                      <div className="mt-2 text-[8px] font-black uppercase tracking-tighter opacity-40 italic">Locked</div>
+                    )}
                   </div>
                 ))}
              </div>
 
-             {!user?.phone_number && (
-               <div className="p-8 bg-amber-50 border border-amber-100 rounded-lg space-y-6">
+             {/* Phone Upgrade Prompt (Conditional) */}
+             {!isPhoneVerified && (
+               <div className="p-8 bg-amber-50/50 border border-amber-100 rounded-2xl space-y-6 shadow-sm">
                  <div className="flex items-center gap-3 text-amber-600">
-                    <Info size={24} />
+                    <Phone size={24} />
                     <h3 className="text-sm font-black uppercase tracking-widest leading-none">Upgrade to Tier 1</h3>
                  </div>
-                 <p className="text-xs text-amber-700 font-medium leading-relaxed">
-                   To unlock the ability to **Host Activities** and participate in high-stakes matches, you must verify a mobile number.
+                 <p className="text-xs text-amber-700/80 font-bold leading-relaxed">
+                   Unlock **Hosting Capabilities** and full community access by linking your mobile number.
                  </p>
-                 <form onSubmit={handleVerifyPhone} className="space-y-4">
+                 <form onSubmit={handleVerifyPhone} className="flex gap-3">
                     <input 
                       type="tel" 
                       placeholder="+91 00000 00000"
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full px-4 py-3 rounded-lg border border-amber-200 focus:outline-none focus:border-amber-400 transition-all font-bold text-sm bg-white"
+                      className="flex-1 px-4 py-3 rounded-xl border border-amber-200 focus:outline-none focus:border-amber-500 transition-all font-bold text-sm bg-white"
                     />
-                    {error && <p className="text-[10px] font-black text-trust-red uppercase">{error}</p>}
                     <button 
                       type="submit"
                       disabled={loading}
-                      className="w-full bg-amber-600 text-white py-3 rounded-lg font-black uppercase tracking-widest text-[10px] shadow-lg shadow-amber-200 transition-all active:scale-[0.98]"
+                      className="px-6 bg-amber-600 text-white py-3 rounded-xl font-black uppercase tracking-widest text-[10px] shadow-lg shadow-amber-200/50 transition-all active:scale-[0.95] disabled:opacity-50"
                     >
-                      {loading ? 'Processing...' : 'Verify Phone & Upgrade'}
+                      {loading ? '...' : 'Verify'}
                     </button>
                  </form>
+                 {error && <p className="text-[10px] font-black text-trust-red uppercase text-center">{error}</p>}
                </div>
              )}
           </section>
-        </div>
-
-        <div className="pt-12 border-t border-gray-100">
-          <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] leading-loose max-w-lg">
-            MyMatching Privacy Protocol: Connected identities are only used for verification and never exposed to other marketplace participants.
-          </p>
         </div>
       </div>
       
@@ -307,6 +306,21 @@ export default function ProfileSettings() {
         isOpen={isAadhaarModalOpen} 
         onClose={() => setIsAadhaarModalOpen(false)} 
       />
+    </div>
+  );
+}
+
+function DetailItem({ label, value, isSuccess }: { label: string, value?: string | number | null, isSuccess?: boolean }) {
+  if (!value) return null;
+  return (
+    <div className="space-y-1.5">
+      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{label}</p>
+      <p className={cn(
+        "text-sm font-black tracking-tight flex items-center gap-1.5",
+        isSuccess ? "text-trust-green uppercase" : "text-gray-900"
+      )}>
+        {isSuccess && <Check size={16} />} {value}
+      </p>
     </div>
   );
 }

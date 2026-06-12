@@ -19,6 +19,7 @@ interface User {
     verified_age?: number;
     verified_dob?: string;
     verified_gender?: string;
+    verified_masked_id?: string;
   } | null;
 }
 
