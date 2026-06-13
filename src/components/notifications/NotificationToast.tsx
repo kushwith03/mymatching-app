@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNotifications } from '@/hooks/useNotifications';
 import { Bell, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -6,22 +6,39 @@ import { useNavigate } from 'react-router-dom';
 export function NotificationToast() {
   const { notifications } = useNotifications();
   const [activeToast, setActiveToast] = useState<any>(null);
-  const [seenIds, setSeenIds] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
+  
+  // Track IDs seen during this browser session
+  const seenIdsRef = useRef<Set<string>>(new Set());
+  const isInitialLoadRef = useRef(true);
 
   useEffect(() => {
-    // Find unread notifications that haven't been shown as toast in this session
-    const newUnread = notifications.find(n => !n.is_read && !seenIds.has(n.id));
+    if (notifications.length === 0) return;
+
+    // 1. On very first load of notifications array
+    if (isInitialLoadRef.current) {
+      // Mark all existing unread notifications as "seen" for this session
+      // so they don't trigger a toast immediately
+      notifications.forEach(n => seenIdsRef.current.add(n.id));
+      isInitialLoadRef.current = false;
+      return;
+    }
+
+    // 2. Identify truly new notifications (not in seenIds)
+    const newUnread = notifications.find(n => !n.is_read && !seenIdsRef.current.has(n.id));
     
     if (newUnread) {
+      // Add to seen set so we don't re-toast it
+      seenIdsRef.current.add(newUnread.id);
+      
+      // Only toast if it arrived after the initial feed population
       setActiveToast(newUnread);
-      setSeenIds(prev => new Set(prev).add(newUnread.id));
       
       // Auto-hide after 5 seconds
       const timer = setTimeout(() => setActiveToast(null), 5000);
       return () => clearTimeout(timer);
     }
-  }, [notifications, seenIds]);
+  }, [notifications]);
 
   if (!activeToast) return null;
 
@@ -33,7 +50,7 @@ export function NotificationToast() {
         setActiveToast(null);
       }}
     >
-      <div className="bg-white border-l-4 border-l-trust-green shadow-2xl rounded-lg p-6 max-w-sm cursor-pointer hover:shadow-trust-green/10 transition-all border border-gray-100 flex items-start gap-4">
+      <div className="bg-white border-l-4 border-l-trust-green shadow-2xl rounded-lg p-6 max-w-sm cursor-pointer hover:shadow-trust-green/10 transition-all border border-gray-100 flex items-start gap-4 text-left">
         <div className="w-10 h-10 rounded-full bg-trust-green/5 flex items-center justify-center shrink-0">
           <Bell className="text-trust-green" size={20} />
         </div>
