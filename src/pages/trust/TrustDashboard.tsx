@@ -115,7 +115,7 @@ export default function TrustDashboard() {
             <div className="space-y-4">
               {[
                 { label: 'Google Identity', level: 0, checked: true },
-                { label: 'Mobile Number', level: 1, checked: !!trustData.phone_number || identity_tier >= 1 },
+                { label: 'Mobile Number', level: 1, checked: !!trustData.phone_number },
                 { label: 'Government ID', level: 2, checked: identity_tier >= 2 },
               ].map((step, idx) => (
                 <div key={idx} className="flex items-center justify-between group">
