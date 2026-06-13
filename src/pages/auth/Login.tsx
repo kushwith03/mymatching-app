@@ -72,21 +72,26 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                Mobile Number
+              <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
+                India Mobile Number
               </label>
-              <input
-                type="tel"
-                inputMode="numeric"
-                value={phone}
-                onChange={(e) => {
-                  const val = e.target.value.replace(/\D/g, '').slice(0, 10);
-                  setPhone(val);
-                }}
-                placeholder="10-digit mobile number"
-                className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-lg"
-                required
-              />
+              <div className="relative flex items-center group">
+                <div className="absolute left-4 text-lg font-black text-trust-green/40 group-focus-within:text-trust-green transition-colors border-r border-gray-100 pr-3 h-6 flex items-center select-none">
+                  +91
+                </div>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  value={phone}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/\D/g, '').slice(0, 10);
+                    setPhone(val);
+                  }}
+                  placeholder="00000 00000"
+                  className="w-full pl-16 pr-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-lg tracking-widest"
+                  required
+                />
+              </div>
             </div>
 
             {error && (
@@ -97,7 +102,7 @@ export default function Login() {
 
             <button
               type="submit"
-              disabled={loading || !agreed}
+              disabled={loading || !agreed || phone.length !== 10}
               className="w-full bg-trust-green text-white py-5 rounded-lg font-black uppercase tracking-widest shadow-xl shadow-trust-green/20 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm"
             >
               {loading ? 'Authenticating...' : 'Get Access Code'}

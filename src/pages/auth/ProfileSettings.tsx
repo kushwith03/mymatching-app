@@ -470,21 +470,26 @@ export default function ProfileSettings() {
                    Unlock **Hosting Capabilities** by linking your mobile number.
                  </p>
                  <form onSubmit={handleVerifyPhone} className="flex gap-2">
-                    <input 
-                      type="tel" 
-                      inputMode="numeric"
-                      placeholder="10-digit number"
-                      required
-                      value={phone}
-                      onChange={(e) => {
-                        const val = e.target.value.replace(/\D/g, '').slice(0, 10);
-                        setPhone(val);
-                      }}
-                      className="flex-1 px-4 py-2.5 rounded-xl border border-amber-200 focus:outline-none focus:border-amber-500 transition-all font-bold text-xs bg-white text-left"
-                    />
+                    <div className="relative flex items-center flex-1 group">
+                      <div className="absolute left-3 text-[10px] font-black text-amber-600/40 group-focus-within:text-amber-600 transition-colors border-r border-amber-100 pr-2 h-4 flex items-center select-none">
+                        +91
+                      </div>
+                      <input 
+                        type="tel" 
+                        inputMode="numeric"
+                        placeholder="00000 00000"
+                        required
+                        value={phone}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/\D/g, '').slice(0, 10);
+                          setPhone(val);
+                        }}
+                        className="w-full pl-11 pr-3 py-2.5 rounded-xl border border-amber-200 focus:outline-none focus:border-amber-500 transition-all font-bold text-xs bg-white text-left tracking-widest"
+                      />
+                    </div>
                     <button 
                       type="submit"
-                      disabled={loading}
+                      disabled={loading || phone.length !== 10}
                       className="px-5 bg-amber-600 text-white py-2.5 rounded-xl font-black uppercase tracking-widest text-[9px] shadow-lg shadow-amber-200/50 transition-all active:scale-[0.95] disabled:opacity-50"
                     >
                       {loading ? '...' : 'Verify'}
