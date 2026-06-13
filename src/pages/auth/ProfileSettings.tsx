@@ -122,14 +122,30 @@ export default function ProfileSettings() {
           <div className="space-y-3 flex-1">
             <div className="flex items-center gap-6">
               {isEditingName ? (
-                <div className="flex items-center gap-2 flex-1 max-w-md">
+                <div className="flex flex-col gap-2 flex-1 max-w-md animate-in slide-in-from-left-2 duration-200">
+                   <p className="text-[10px] font-black text-trust-green uppercase tracking-widest leading-none">Display Name — How people see your name</p>
                    <input 
                      autoFocus
                      value={editName}
                      onChange={(e) => setEditName(e.target.value)}
-                     className="text-3xl font-black text-gray-900 tracking-tight uppercase border-b-2 border-trust-green focus:outline-none w-full bg-transparent"
-                     placeholder="Display Name"
+                     className="text-3xl font-black text-gray-900 tracking-tight uppercase border-b-2 border-trust-green focus:outline-none w-full bg-transparent pb-1"
+                     placeholder="Your Name"
                    />
+                   <div className="flex gap-2">
+                       <button 
+                         onClick={handleUpdateIdentity}
+                         disabled={loading || editName.length < 3}
+                         className="text-[10px] font-black text-trust-green uppercase tracking-widest hover:underline disabled:opacity-30"
+                       >
+                         {loading ? 'Saving...' : 'Save Name'}
+                       </button>
+                       <button 
+                         onClick={() => { setIsEditingName(false); setEditName(user?.display_name || ''); }}
+                         className="text-[10px] font-black text-gray-400 uppercase tracking-widest hover:underline"
+                       >
+                         Cancel
+                       </button>
+                    </div>
                 </div>
               ) : (
                 <div className="flex items-center gap-3 group">
@@ -138,7 +154,7 @@ export default function ProfileSettings() {
                     <Edit2 size={16} />
                   </button>
                   <div className="bg-trust-green text-white px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-widest shadow-lg shadow-trust-green/20 flex items-center gap-1">
-                    Tier {currentTier}
+                    {currentTier === 2 ? 'Government ID Verified' : currentTier === 1 ? 'Phone Verified' : 'Basic Account'}
                   </div>
                 </div>
               )}
@@ -146,35 +162,59 @@ export default function ProfileSettings() {
 
             <div className="flex flex-col gap-1.5">
                {isEditingUsername ? (
-                 <div className="space-y-2 max-w-md">
-                    <div className="relative">
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 text-gray-400 font-black text-sm">@</span>
-                      <input 
-                        value={editUsername}
-                        onChange={(e) => setEditUsername(e.target.value.toLowerCase())}
-                        className="pl-4 py-1 text-sm font-black text-gray-600 uppercase tracking-widest border-b border-gray-200 focus:border-trust-green focus:outline-none w-full bg-transparent"
-                        placeholder="username"
-                      />
-                      <div className="absolute right-0 top-1/2 -translate-y-1/2">
-                        {isCheckingUsername ? <Loader2 size={14} className="animate-spin text-gray-300" /> : 
-                         usernameAvailable === true ? <Check size={14} className="text-trust-green" /> :
-                         usernameAvailable === false ? <AlertCircle size={14} className="text-trust-red" /> : null}
-                      </div>
+                 <div className="space-y-4 max-w-md animate-in slide-in-from-left-2 duration-200">
+                    <div className="space-y-2">
+                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none">Username — Your unique account identity</p>
+                      
+                      {cooldownDays > 0 ? (
+                        <div className="p-3 bg-amber-50 border border-amber-100 rounded-lg space-y-1">
+                          <p className="text-[10px] font-black text-amber-600 uppercase tracking-widest flex items-center gap-2">
+                            <Clock size={12} /> Cooldown Active
+                          </p>
+                          <p className="text-[11px] font-bold text-amber-700 leading-tight uppercase tracking-tight">
+                            You recently changed your username. You can change it again in {cooldownDays} days.
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          <div className="relative">
+                            <span className="absolute left-0 top-1/2 -translate-y-1/2 text-gray-400 font-black text-sm">@</span>
+                            <input 
+                              value={editUsername}
+                              onChange={(e) => setEditUsername(e.target.value.toLowerCase())}
+                              className="pl-4 py-1 text-sm font-black text-gray-600 uppercase tracking-widest border-b border-gray-200 focus:border-trust-green focus:outline-none w-full bg-transparent"
+                              placeholder="new_username"
+                            />
+                            <div className="absolute right-0 top-1/2 -translate-y-1/2">
+                              {isCheckingUsername ? <Loader2 size={14} className="animate-spin text-gray-300" /> : 
+                               usernameAvailable === true ? <Check size={14} className="text-trust-green" /> :
+                               usernameAvailable === false ? <AlertCircle size={14} className="text-trust-red" /> : null}
+                            </div>
+                          </div>
+                          <p className="text-[9px] font-black text-amber-500 uppercase tracking-widest leading-relaxed">
+                            ⚠️ Usernames can only be changed once every 14 days.
+                          </p>
+                        </div>
+                      )}
                     </div>
+
                     {usernameAvailable === false && <p className="text-[8px] font-black text-trust-red uppercase tracking-widest">Username already taken</p>}
+                    
                     <div className="flex gap-2">
+                       {cooldownDays === 0 && (
+                         <button 
+                           onClick={handleUpdateIdentity}
+                           disabled={loading || usernameAvailable === false || editUsername === user?.username}
+                           className="text-[10px] font-black text-trust-green uppercase tracking-widest hover:underline disabled:opacity-30"
+                         >
+                           {loading ? 'Saving...' : 'Update Identity'}
+                         </button>
+                       )}
                        <button 
-                         onClick={handleUpdateIdentity}
-                         disabled={loading || (isEditingUsername && usernameAvailable === false)}
-                         className="text-[10px] font-black text-trust-green uppercase tracking-widest hover:underline disabled:opacity-30"
-                       >
-                         {loading ? 'Saving...' : 'Save Changes'}
-                       </button>
-                       <button 
-                         onClick={() => { setIsEditingName(false); setIsEditingUsername(false); setEditName(user?.display_name || ''); setEditUsername(user?.username || ''); }}
+                         onClick={() => { setIsEditingUsername(false); setEditUsername(user?.username || ''); }}
                          className="text-[10px] font-black text-gray-400 uppercase tracking-widest hover:underline"
                        >
-                         Cancel
+                         {cooldownDays > 0 ? 'Close' : 'Cancel'}
                        </button>
                     </div>
                  </div>
@@ -183,15 +223,9 @@ export default function ProfileSettings() {
                     <p className="text-sm font-black text-gray-400 uppercase tracking-widest">
                       @{user?.username || 'set_username'}
                     </p>
-                    {cooldownDays > 0 ? (
-                      <div className="flex items-center gap-1 text-[8px] font-black text-amber-500 uppercase tracking-widest bg-amber-50 px-2 py-0.5 rounded">
-                        <Clock size={10} /> {cooldownDays}d cooldown
-                      </div>
-                    ) : (
-                      <button onClick={() => setIsEditingUsername(true)} className="p-1 text-gray-300 hover:text-trust-green transition-colors opacity-0 group-hover:opacity-100">
-                        <Edit2 size={12} />
-                      </button>
-                    )}
+                    <button onClick={() => setIsEditingUsername(true)} className="p-1 text-gray-300 hover:text-trust-green transition-colors opacity-0 group-hover:opacity-100">
+                      <Edit2 size={12} />
+                    </button>
                  </div>
                )}
             </div>
@@ -222,69 +256,71 @@ export default function ProfileSettings() {
         
         {/* 2. Full Width Section: Verified Identity Information */}
         {isGovVerified && (
-          <section className="bg-white border border-gray-100 rounded-2xl p-8 shadow-sm space-y-8 relative overflow-hidden text-left">
-            <div className="absolute top-0 left-0 w-full h-1.5 bg-purple-500 opacity-20"></div>
-            
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-              <div className="space-y-4">
-                <div className="flex items-center gap-3 text-purple-600">
-                  <ShieldCheck size={28} />
-                  <h3 className="text-xl font-black tracking-tight text-gray-900 uppercase">Verified Identity Information</h3>
-                </div>
-                
-                <div className="flex flex-wrap items-center gap-4">
-                  <div className="px-3 py-1.5 bg-gray-50 border border-gray-100 rounded-lg space-y-1">
-                    <p className="text-[8px] font-black text-gray-400 uppercase tracking-tighter text-left">Verification Sources</p>
-                    <div className="flex items-center gap-3">
-                      <div className={cn("flex items-center gap-1 text-[9px] font-black uppercase tracking-tight", isGoogleVerified ? "text-trust-green" : "text-gray-300")}>
-                        <Check size={10} /> Google
-                      </div>
-                      <div className={cn("flex items-center gap-1 text-[9px] font-black uppercase tracking-tight", isPhoneVerified ? "text-trust-green" : "text-gray-300")}>
-                        <Check size={10} /> Phone
-                      </div>
-                      <div className={cn("flex items-center gap-1 text-[9px] font-black uppercase tracking-tight", isGovVerified ? "text-trust-green" : "text-gray-300")}>
-                        <Check size={10} /> Gov ID
+          <div className="space-y-4 text-left animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="flex items-center gap-2 text-gray-400 px-4">
+              <Lock size={12} className="text-trust-green" />
+              <p className="text-[9px] font-black uppercase tracking-[0.2em]">🔒 Private Information — Only visible to you</p>
+            </div>
+            <section className="bg-white border border-gray-100 rounded-2xl p-8 shadow-sm space-y-8 relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1.5 bg-trust-green opacity-20"></div>
+              
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3 text-trust-green">
+                    <ShieldCheck size={28} />
+                    <h3 className="text-xl font-black tracking-tight text-gray-900 uppercase">Government Verified Identity</h3>
+                  </div>
+                  
+                  <div className="flex flex-wrap items-center gap-4">
+                    <div className="px-3 py-1.5 bg-gray-50 border border-gray-100 rounded-lg space-y-1">
+                      <p className="text-[8px] font-black text-gray-400 uppercase tracking-tighter text-left">Verified via</p>
+                      <div className="flex items-center gap-3">
+                        <div className={cn("flex items-center gap-1 text-[9px] font-black uppercase tracking-tight", isGoogleVerified ? "text-trust-green" : "text-gray-300")}>
+                          <Check size={10} /> Google
+                        </div>
+                        <div className={cn("flex items-center gap-1 text-[9px] font-black uppercase tracking-tight", isPhoneVerified ? "text-trust-green" : "text-gray-300")}>
+                          <Check size={10} /> Mobile
+                        </div>
+                        <div className={cn("flex items-center gap-1 text-[9px] font-black uppercase tracking-tight", isGovVerified ? "text-trust-green" : "text-gray-300")}>
+                          <Check size={10} /> ID Document
+                        </div>
                       </div>
                     </div>
                   </div>
-                  <div className="px-3 py-1.5 bg-trust-green/5 border border-trust-green/10 rounded-lg space-y-0.5">
-                    <p className="text-[8px] font-black text-trust-green/60 uppercase tracking-tighter text-center">Trust Level</p>
-                    <p className="text-xs font-black text-trust-green uppercase text-center">Tier {currentTier}</p>
-                  </div>
                 </div>
               </div>
-            </div>
 
-            {showProgressionWarning && (
-              <div className="flex items-start gap-3 bg-amber-50 border border-amber-100 p-4 rounded-xl text-amber-800">
-                <Info size={18} className="shrink-0 mt-0.5" />
-                <p className="text-[11px] font-bold uppercase tracking-wider leading-relaxed text-left">
-                  Government ID verified. Complete phone verification to unlock the full trust tier progression.
-                </p>
+              {showProgressionWarning && (
+                <div className="flex items-start gap-3 bg-amber-50 border border-amber-100 p-4 rounded-xl text-amber-800">
+                  <Info size={18} className="shrink-0 mt-0.5" />
+                  <p className="text-[11px] font-bold uppercase tracking-wider leading-relaxed text-left">
+                    Your ID is verified, but your mobile number is missing. Complete mobile verification to reach the highest trust level.
+                  </p>
+                </div>
+              )}
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-12 gap-y-8">
+                <DetailItem label="Legal Name" value={user?.verification_details?.verified_name} />
+                <DetailItem label="Date of Birth" value={user?.verification_details?.verified_dob} />
+                <DetailItem label="Age" value={user?.verification_details?.verified_age} />
+                <DetailItem label="Gender" value={user?.verification_details?.verified_gender === 'M' ? 'Male' : user?.verification_details?.verified_gender === 'F' ? 'Female' : user?.verification_details?.verified_gender} />
+                <DetailItem label="Reference ID" value={user?.verification_details?.verified_masked_id} />
+                <DetailItem label="Verification" value="Official Document" />
+                <DetailItem label="Date Verified" value={user?.verification_details?.verified_at ? new Date(user.verification_details.verified_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : null} />
+                <DetailItem label="Account Status" value="Fully Verified" isSuccess />
               </div>
-            )}
-            
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-12 gap-y-8">
-              <DetailItem label="Verified Full Name" value={user?.verification_details?.verified_name} />
-              <DetailItem label="Date of Birth" value={user?.verification_details?.verified_dob} />
-              <DetailItem label="Age" value={user?.verification_details?.verified_age} />
-              <DetailItem label="Gender" value={user?.verification_details?.verified_gender === 'M' ? 'Male' : user?.verification_details?.verified_gender === 'F' ? 'Female' : user?.verification_details?.verified_gender} />
-              <DetailItem label="Aadhaar Reference" value={user?.verification_details?.verified_masked_id} />
-              <DetailItem label="Verification Method" value="Government ID" />
-              <DetailItem label="Verified On" value={user?.verification_details?.verified_at ? new Date(user.verification_details.verified_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : null} />
-              <DetailItem label="Status" value="Verified" isSuccess />
-            </div>
-          </section>
+            </section>
+          </div>
         )}
 
         {/* 3. Two-Column Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start text-left">
           
-          {/* Left Column: Connected Providers */}
+          {/* Left Column: Verification Sources */}
           <section className="space-y-6">
             <div className="space-y-1">
-              <h2 className="text-lg font-black text-gray-900 uppercase tracking-tight">Connected Providers</h2>
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest text-left">Authentication & Identity Sources</p>
+              <h2 className="text-lg font-black text-gray-900 uppercase tracking-tight">Identity Verification</h2>
+              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest text-left">Secure authentication sources</p>
             </div>
 
             <div className="space-y-3">
@@ -295,7 +331,7 @@ export default function ProfileSettings() {
                     <Mail className="text-trust-blue group-hover:text-trust-green transition-colors" size={18} />
                   </div>
                   <div className="space-y-0.5 text-left">
-                    <p className="text-xs font-black text-gray-900 uppercase tracking-tight">Google Identity</p>
+                    <p className="text-xs font-black text-gray-900 uppercase tracking-tight">Google Account</p>
                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate max-w-[150px]">
                       {user?.primary_email || 'Not Connected'}
                     </p>
@@ -303,11 +339,11 @@ export default function ProfileSettings() {
                 </div>
                 {isGoogleVerified ? (
                   <div className="flex items-center gap-1.5 text-trust-green font-black text-[10px] uppercase tracking-widest">
-                    <ShieldCheck size={14} /> Active
+                    <Check size={14} /> Linked
                   </div>
                 ) : (
                   <button onClick={handleConnectGoogle} className="px-3 py-1.5 bg-trust-green text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-md shadow-trust-green/10 hover:opacity-90 transition-all">
-                    Link
+                    Connect
                   </button>
                 )}
               </div>
@@ -322,7 +358,7 @@ export default function ProfileSettings() {
                     <Phone className={cn(isPhoneVerified ? "text-trust-green" : "text-gray-400")} size={18} />
                   </div>
                   <div className="space-y-0.5 text-left">
-                    <p className="text-xs font-black text-gray-900 uppercase tracking-tight">Phone Verification</p>
+                    <p className="text-xs font-black text-gray-900 uppercase tracking-tight">Mobile Number</p>
                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
                       {user?.phone_number || 'Action Required'}
                     </p>
@@ -330,54 +366,54 @@ export default function ProfileSettings() {
                 </div>
                 {isPhoneVerified ? (
                   <div className="flex items-center gap-1.5 text-trust-green font-black text-[10px] uppercase tracking-widest">
-                    <ShieldCheck size={14} /> Verified
+                    <Check size={14} /> Verified
                   </div>
                 ) : (
-                  <span className="text-[10px] font-black text-amber-500 uppercase tracking-widest bg-amber-50 px-2 py-1 rounded">Missing</span>
+                  <span className="text-[10px] font-black text-amber-500 uppercase tracking-widest bg-amber-50 px-2 py-1 rounded">Pending</span>
                 )}
               </div>
 
               {/* Identity Verification Status */}
               <div className={cn(
                 "p-5 bg-white border border-gray-100 rounded-xl flex items-center justify-between shadow-sm group transition-all",
-                isGovVerified ? "border-l-4 border-l-purple-500" : "hover:border-purple-500/30"
+                isGovVerified ? "border-l-4 border-l-trust-green" : "hover:border-trust-green/30"
               )}>
                 <div className="flex items-center gap-4">
-                  <div className={cn("p-2.5 rounded-lg transition-colors", isGovVerified ? "bg-purple-50" : "bg-gray-50")}>
-                    <ShieldCheck className={cn(isGovVerified ? "text-purple-600" : "text-gray-400")} size={18} />
+                  <div className={cn("p-2.5 rounded-lg transition-colors", isGovVerified ? "bg-trust-green/5" : "bg-gray-50")}>
+                    <ShieldCheck className={cn(isGovVerified ? "text-trust-green" : "text-gray-400")} size={18} />
                   </div>
                   <div className="space-y-0.5 text-left">
-                    <p className="text-xs font-black text-gray-900 uppercase tracking-tight">Verified Identity</p>
+                    <p className="text-xs font-black text-gray-900 uppercase tracking-tight">Official ID</p>
                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                      {isGovVerified ? 'Status: Verified' : 'Not Verified'}
+                      {isGovVerified ? 'Identity Confirmed' : 'Identity Not Verified'}
                     </p>
                   </div>
                 </div>
                 {isGovVerified ? (
-                  <div className="flex items-center gap-1.5 text-purple-600 font-black text-[10px] uppercase tracking-widest">
-                    <ShieldCheck size={14} /> Verified
+                  <div className="flex items-center gap-1.5 text-trust-green font-black text-[10px] uppercase tracking-widest">
+                    <Check size={14} /> Verified
                   </div>
                 ) : (
-                  <button onClick={() => setIsAadhaarModalOpen(true)} className="px-3 py-1.5 bg-purple-600 text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-md shadow-purple-100 hover:opacity-90 transition-all">
-                    Start
+                  <button onClick={() => setIsAadhaarModalOpen(true)} className="px-3 py-1.5 bg-trust-green text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-md shadow-trust-green/10 hover:opacity-90 transition-all">
+                    Verify ID
                   </button>
                 )}
               </div>
             </div>
           </section>
 
-          {/* Right Column: Identity Tiers */}
+          {/* Right Column: Trust Levels */}
           <section className="space-y-8">
              <div className="space-y-1">
-                <h2 className="text-lg font-black text-gray-900 uppercase tracking-tight text-left">Identity Tiers</h2>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest text-left">Trust Progression Hierarchy</p>
+                <h2 className="text-lg font-black text-gray-900 uppercase tracking-tight text-left">Account Trust Level</h2>
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest text-left">Unlock more marketplace features</p>
              </div>
 
              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
-                  { level: 0, label: 'Tier 0', title: 'Google', status: isGoogleVerified ? 'COMPLETE' : 'PENDING' },
-                  { level: 1, label: 'Tier 1', title: 'Phone', status: isPhoneVerified ? 'COMPLETE' : (isGoogleVerified ? 'AVAILABLE' : 'LOCKED') },
-                  { level: 2, label: 'Tier 2', title: 'Identity', status: isFullyTier2 ? 'COMPLETE' : (isPhoneVerified ? 'AVAILABLE' : 'LOCKED') }
+                  { level: 0, label: 'Basic', title: 'Google', status: isGoogleVerified ? 'COMPLETE' : 'PENDING' },
+                  { level: 1, label: 'Verified', title: 'Mobile', status: isPhoneVerified ? 'COMPLETE' : (isGoogleVerified ? 'AVAILABLE' : 'LOCKED') },
+                  { level: 2, label: 'Trusted', title: 'ID Badge', status: isFullyTier2 ? 'COMPLETE' : (isPhoneVerified ? 'AVAILABLE' : 'LOCKED') }
                 ].map((tier, idx) => {
                   const isCurrent = currentTier === tier.level;
                   const isComplete = tier.status === 'COMPLETE';

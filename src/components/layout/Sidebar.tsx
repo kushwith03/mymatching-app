@@ -122,7 +122,7 @@ export const Sidebar = () => {
               </p>
               <span className="text-[8px] opacity-20 text-foreground">•</span>
               <p className="text-[10px] font-black text-trust-blue uppercase tracking-tighter opacity-70">
-                Tier {user?.identity_tier || 0}
+                {user?.identity_tier === 2 ? 'Trusted' : user?.identity_tier === 1 ? 'Verified' : 'Basic'}
               </p>
             </div>
           </div>
