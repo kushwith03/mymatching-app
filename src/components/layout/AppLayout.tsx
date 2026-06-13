@@ -1,5 +1,6 @@
 import { Outlet, Link } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
+import { FeedbackModal } from '../feedback/FeedbackModal';
 
 export const AppLayout = () => {
   return (
@@ -24,6 +25,7 @@ export const AppLayout = () => {
           <Outlet />
         </div>
       </main>
+      <FeedbackModal />
     </div>
   );
 };

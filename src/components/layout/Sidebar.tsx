@@ -1,9 +1,10 @@
-import { LayoutGrid, Calendar, ShieldCheck, User, Bell, LogOut } from 'lucide-react';
+import { LayoutGrid, Calendar, ShieldCheck, User, Bell, LogOut, MessageSquareHeart } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { useAuthStore } from '@/store/authStore';
 import { useTrustProfile } from '@/hooks/useTrustProfile';
+import { useUIStore } from '@/store/uiStore';
 import api from '@/lib/api';
 
 function cn(...inputs: ClassValue[]) {
@@ -23,6 +24,7 @@ export const Sidebar = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
   const { data: trustProfile } = useTrustProfile();
+  const { openFeedbackModal } = useUIStore();
 
   const handleLogout = async () => {
     try {
@@ -81,6 +83,14 @@ export const Sidebar = () => {
         >
           <LogOut size={16} strokeWidth={3} />
           <span>Exit Session</span>
+        </button>
+
+        <button
+          onClick={openFeedbackModal}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-xs font-black uppercase tracking-widest text-trust-green hover:bg-trust-green/5 mt-2"
+        >
+          <MessageSquareHeart size={16} strokeWidth={3} />
+          <span>Share Feedback</span>
         </button>
       </nav>
 
