@@ -265,7 +265,7 @@ export default function ProfileSettings() {
           <div className="space-y-4 text-left animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="flex items-center gap-2 text-gray-400 px-4">
               <Lock size={12} className="text-trust-green" />
-              <p className="text-[9px] font-black uppercase tracking-[0.2em]">🔒 Private Information — Only visible to you</p>
+              <p className="text-[9px] font-black uppercase tracking-[0.2em]">Private Information — Only visible to you</p>
             </div>
             <section className="bg-white border border-gray-100 rounded-2xl p-8 shadow-sm space-y-8 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1.5 bg-trust-green opacity-20"></div>
@@ -276,23 +276,6 @@ export default function ProfileSettings() {
                     <ShieldCheck size={28} />
                     <h3 className="text-xl font-black tracking-tight text-gray-900 uppercase">Government Verified Identity</h3>
                   </div>
-                  
-                  <div className="flex flex-wrap items-center gap-4">
-                    <div className="px-3 py-1.5 bg-gray-50 border border-gray-100 rounded-lg space-y-1">
-                      <p className="text-[8px] font-black text-gray-400 uppercase tracking-tighter text-left">Verified via</p>
-                      <div className="flex items-center gap-3">
-                        <div className={cn("flex items-center gap-1 text-[9px] font-black uppercase tracking-tight", isGoogleVerified ? "text-trust-green" : "text-gray-300")}>
-                          <Check size={10} /> Google
-                        </div>
-                        <div className={cn("flex items-center gap-1 text-[9px] font-black uppercase tracking-tight", isPhoneVerified ? "text-trust-green" : "text-gray-300")}>
-                          <Check size={10} /> Mobile
-                        </div>
-                        <div className={cn("flex items-center gap-1 text-[9px] font-black uppercase tracking-tight", isGovVerified ? "text-trust-green" : "text-gray-300")}>
-                          <Check size={10} /> ID Document
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </div>
 
@@ -300,7 +283,7 @@ export default function ProfileSettings() {
                 <div className="flex items-start gap-3 bg-amber-50 border border-amber-100 p-4 rounded-xl text-amber-800">
                   <Info size={18} className="shrink-0 mt-0.5" />
                   <p className="text-[11px] font-bold uppercase tracking-wider leading-relaxed text-left">
-                    Your ID is verified, but your mobile number is missing. Complete mobile verification to reach the highest trust level.
+                    Mobile verification is required to complete your trust profile. Please link your phone number below.
                   </p>
                 </div>
               )}
@@ -311,9 +294,7 @@ export default function ProfileSettings() {
                 <DetailItem label="Age" value={user?.verification_details?.verified_age} />
                 <DetailItem label="Gender" value={user?.verification_details?.verified_gender === 'M' ? 'Male' : user?.verification_details?.verified_gender === 'F' ? 'Female' : user?.verification_details?.verified_gender} />
                 <DetailItem label="Reference ID" value={user?.verification_details?.verified_masked_id} />
-                <DetailItem label="Verification" value="Official Document" />
                 <DetailItem label="Date Verified" value={user?.verification_details?.verified_at ? new Date(user.verification_details.verified_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : null} />
-                <DetailItem label="Account Status" value="Fully Verified" isSuccess />
               </div>
             </section>
           </div>
@@ -464,10 +445,10 @@ export default function ProfileSettings() {
                <div className="p-6 bg-amber-50/50 border border-amber-100 rounded-2xl space-y-4 shadow-sm">
                  <div className="flex items-center gap-3 text-amber-600 justify-start text-left">
                     <Phone size={20} />
-                    <h3 className="text-xs font-black uppercase tracking-widest leading-none">Upgrade to Tier 1</h3>
+                    <h3 className="text-xs font-black uppercase tracking-widest leading-none">Link Mobile Number</h3>
                  </div>
-                 <p className="text-[11px] text-amber-700/80 font-bold leading-relaxed text-left">
-                   Unlock **Hosting Capabilities** by linking your mobile number.
+                 <p className="text-[11px] text-amber-700/80 font-bold leading-relaxed text-left uppercase tracking-tight">
+                   Required to unlock marketplace hosting and reach high-trust status.
                  </p>
                  <form onSubmit={handleVerifyPhone} className="flex gap-2">
                     <div className="relative flex items-center flex-1 group">
@@ -500,19 +481,6 @@ export default function ProfileSettings() {
              )}
           </section>
         </div>
-
-        {/* 4. Full Width Security Section */}
-        <section className="bg-blue-50/50 border border-blue-100 rounded-2xl p-8 space-y-4 shadow-sm text-left">
-          <div className="flex items-center gap-3 text-blue-700">
-            <Lock size={20} className="shrink-0" />
-            <h3 className="text-sm font-black uppercase tracking-widest leading-none">Private & Secure Information</h3>
-          </div>
-          <p className="text-xs text-blue-800/70 font-bold leading-relaxed max-w-3xl text-left">
-            This information is only visible to you. It is never shown on public profiles or shared with other participants. 
-            Marketplace members can only see your completed trust badges and calculated reliability scores. 
-            All government-issued identifiers are discarded immediately after processing.
-          </p>
-        </section>
       </div>
       
       <AadhaarVerificationModal 
