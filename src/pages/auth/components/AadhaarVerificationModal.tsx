@@ -135,13 +135,14 @@ export default function AadhaarVerificationModal({ isOpen, onClose }: AadhaarVer
                 </label>
 
                 <div>
-                  <label className="block text-xs font-black text-gray-400 uppercase tracking-widest mb-2">4-Digit Share Code</label>
+                  <label className="block text-xs font-black text-gray-400 uppercase tracking-widest mb-2 text-left">4-Digit Share Code</label>
                   <input 
-                    type="text" 
+                    type="tel" 
+                    inputMode="numeric"
                     maxLength={4}
                     value={shareCode}
-                    onChange={(e) => setShareCode(e.target.value.replace(/\D/g, ''))}
-                    placeholder="e.g., 1234"
+                    onChange={(e) => setShareCode(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    placeholder="0000"
                     className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-50 transition-all font-bold text-center tracking-[0.5em] text-lg"
                     required
                   />

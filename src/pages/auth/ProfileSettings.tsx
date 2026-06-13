@@ -182,11 +182,15 @@ export default function ProfileSettings() {
                             <span className="absolute left-0 top-1/2 -translate-y-1/2 text-gray-400 font-black text-sm">@</span>
                             <input 
                               value={editUsername}
+                              onChange={(e) => {
+                                const val = e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 30);
+                                setEditUsername(val);
+                              }}
                               onKeyDown={(e) => e.key === 'Enter' && usernameAvailable === true && editUsername !== user?.username && handleUpdateIdentity()}
-                              onChange={(e) => setEditUsername(e.target.value.toLowerCase())}
                               className="pl-4 py-1 text-sm font-black text-gray-600 uppercase tracking-widest border-b border-gray-200 focus:border-trust-green focus:outline-none w-full bg-transparent"
                               placeholder="new_username"
                             />
+
                             <div className="absolute right-0 top-1/2 -translate-y-1/2">
                               {isCheckingUsername ? <Loader2 size={14} className="animate-spin text-gray-300" /> : 
                                usernameAvailable === true ? <Check size={14} className="text-trust-green" /> :
@@ -468,10 +472,14 @@ export default function ProfileSettings() {
                  <form onSubmit={handleVerifyPhone} className="flex gap-2">
                     <input 
                       type="tel" 
-                      placeholder="+91 00000 0000"
+                      inputMode="numeric"
+                      placeholder="10-digit number"
                       required
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/\D/g, '').slice(0, 10);
+                        setPhone(val);
+                      }}
                       className="flex-1 px-4 py-2.5 rounded-xl border border-amber-200 focus:outline-none focus:border-amber-500 transition-all font-bold text-xs bg-white text-left"
                     />
                     <button 

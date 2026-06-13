@@ -50,15 +50,19 @@ export default function ReviewModal({ isOpen, onClose, onSubmit, isLoading, targ
             ))}
           </div>
 
-          <div className="space-y-3">
-            <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest">Constructive Feedback</label>
+          <div className="space-y-3 text-left">
+            <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest px-1">Constructive Feedback</label>
             <textarea
               rows={4}
+              maxLength={1000}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder={`Document your experience with ${targetName}...`}
               className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all resize-none text-sm font-medium leading-relaxed"
             />
+            <p className="text-[8px] font-bold text-gray-300 uppercase tracking-widest text-right px-1">
+              {comment.length} / 1000 characters
+            </p>
           </div>
 
           <div className="bg-gray-50 p-5 rounded-lg border border-gray-100 flex gap-4 items-center">

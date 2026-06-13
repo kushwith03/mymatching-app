@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 
 export default function VerifyOTP() {
-  const [code, setCode] = useState('');
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [agreed, setAgreed] = useState(false);
@@ -12,10 +12,61 @@ export default function VerifyOTP() {
   const navigate = useNavigate();
   const setUser = useAuthStore((state) => state.setUser);
   
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const phone = searchParams.get('phone') || '';
+
+  useEffect(() => {
+    // Focus first input on mount
+    if (inputRefs.current[0]) {
+      inputRefs.current[0].focus();
+    }
+  }, []);
+
+  const handleChange = (index: number, value: string) => {
+    // Only allow digits
+    const digit = value.replace(/\D/g, '').slice(-1);
+    if (!digit && value !== '') return;
+
+    const newOtp = [...otp];
+    newOtp[index] = digit;
+    setOtp(newOtp);
+
+    // Auto-focus next
+    if (digit && index < 5) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !otp[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handlePaste = (e: React.ClipboardEvent) => {
+    e.preventDefault();
+    const pastedData = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    const newOtp = [...otp];
+    
+    pastedData.split('').forEach((char, idx) => {
+      if (idx < 6) newOtp[idx] = char;
+    });
+    
+    setOtp(newOtp);
+    
+    // Focus last filled or next empty
+    const nextIndex = pastedData.length < 6 ? pastedData.length : 5;
+    inputRefs.current[nextIndex]?.focus();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const code = otp.join('');
+    if (code.length !== 6) {
+      setError('Please enter the full 6-digit code');
+      return;
+    }
+
     setLoading(true);
     setError('');
     try {
@@ -38,19 +89,26 @@ export default function VerifyOTP() {
         </div>
         
         <form onSubmit={handleSubmit} className="space-y-8">
-          <div className="space-y-2">
+          <div className="space-y-4">
             <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-center">
               6-Digit Access Code
             </label>
-            <input
-              type="text"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="000000"
-              maxLength={6}
-              className="w-full px-5 py-4 rounded-lg border border-gray-200 text-center text-4xl font-black tracking-[0.5em] focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all"
-              required
-            />
+            
+            <div className="flex justify-between gap-2" onPaste={handlePaste}>
+              {otp.map((digit, idx) => (
+                <input
+                  key={idx}
+                  ref={(el) => { inputRefs.current[idx] = el; }}
+                  type="text"
+                  inputMode="numeric"
+                  value={digit}
+                  onChange={(e) => handleChange(idx, e.target.value)}
+                  onKeyDown={(e) => handleKeyDown(idx, e)}
+                  className="w-12 h-16 border-2 border-gray-100 rounded-xl text-center text-2xl font-black focus:border-trust-green focus:ring-4 focus:ring-trust-green/5 outline-none transition-all"
+                  maxLength={1}
+                />
+              ))}
+            </div>
           </div>
 
           {error && (

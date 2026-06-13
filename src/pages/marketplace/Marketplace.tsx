@@ -29,6 +29,7 @@ export default function Marketplace() {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
             <input 
               type="text" 
+              maxLength={100}
               placeholder="Search marketplace..."
               className="w-full pl-12 pr-5 py-4 bg-gray-50 border border-transparent rounded-lg focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold"
             />

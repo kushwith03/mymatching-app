@@ -108,6 +108,7 @@ export const FeedbackModal = () => {
                 <label className="text-[10px] font-black text-trust-blue uppercase tracking-widest px-1">Message</label>
                 <textarea
                   value={message}
+                  maxLength={2000}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Describe your issue or suggestion in detail..."
                   className="w-full h-32 bg-gray-50/50 border border-gray-100 rounded-xl p-4 text-xs font-medium focus:ring-2 focus:ring-trust-green/20 focus:border-trust-green outline-none transition-all resize-none"

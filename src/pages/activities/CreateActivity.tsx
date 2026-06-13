@@ -69,19 +69,21 @@ export default function CreateActivity() {
               </div>
               <div className="grid grid-cols-2 gap-6">
                 <div className="col-span-2">
-                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Activity Title</label>
+                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Activity Title</label>
                   <input 
                     type="text" 
                     required
+                    maxLength={100}
                     value={formData.title}
                     onChange={(e) => setFormData({...formData, title: e.target.value})}
                     placeholder="e.g. Saturday Morning Badminton"
                     className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all text-lg font-bold"
                   />
+                  <p className="text-[8px] font-bold text-gray-300 uppercase tracking-widest mt-1 text-right">{formData.title.length} / 100</p>
                 </div>
                 
                 <div>
-                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Category</label>
+                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Category</label>
                   <select 
                     value={formData.category}
                     onChange={(e) => setFormData({...formData, category: e.target.value})}
@@ -94,15 +96,25 @@ export default function CreateActivity() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Max Participants</label>
+                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Max Participants</label>
                   <div className="relative">
                     <Users className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
                     <input 
-                      type="number" 
+                      type="tel" 
+                      inputMode="numeric"
                       min="1"
+                      max="100"
                       required
                       value={formData.max_participants}
-                      onChange={(e) => setFormData({...formData, max_participants: parseInt(e.target.value)})}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/\D/g, '');
+                        const num = parseInt(val);
+                        if (val === '') {
+                           setFormData({...formData, max_participants: 0});
+                        } else if (!isNaN(num)) {
+                           setFormData({...formData, max_participants: Math.min(100, Math.max(1, num))});
+                        }
+                      }}
                       className="w-full pl-12 pr-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold"
                     />
                   </div>
@@ -110,14 +122,16 @@ export default function CreateActivity() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Description</label>
+                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Description</label>
                 <textarea 
                   rows={6}
+                  maxLength={2000}
                   value={formData.description}
                   onChange={(e) => setFormData({...formData, description: e.target.value})}
                   placeholder="Describe the activity, skill level required, and any specific rules..."
                   className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all resize-none font-medium text-trust-blue leading-relaxed"
                 />
+                <p className="text-[8px] font-bold text-gray-300 uppercase tracking-widest mt-1 text-right">{formData.description.length} / 2000</p>
               </div>
             </section>
 
@@ -128,7 +142,7 @@ export default function CreateActivity() {
                   <Clock size={20} />
                   <h2 className="text-sm font-black uppercase tracking-widest">Timing</h2>
                 </div>
-                <div className="space-y-4">
+                <div className="space-y-4 text-left">
                   <div>
                     <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Start</label>
                     <input 
@@ -157,17 +171,19 @@ export default function CreateActivity() {
                   <MapPin size={20} />
                   <h2 className="text-sm font-black uppercase tracking-widest">Location</h2>
                 </div>
-                <div className="space-y-4">
+                <div className="space-y-4 text-left">
                   <div>
-                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Venue Name</label>
+                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Venue Name</label>
                     <input 
                       type="text" 
                       required
+                      maxLength={100}
                       value={formData.venue_name}
                       onChange={(e) => setFormData({...formData, venue_name: e.target.value})}
                       placeholder="e.g. Decathlon Arena"
                       className="w-full px-5 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold"
                     />
+                    <p className="text-[8px] font-bold text-gray-300 uppercase tracking-widest mt-1 text-right">{formData.venue_name.length} / 100</p>
                   </div>
                 </div>
               </section>
