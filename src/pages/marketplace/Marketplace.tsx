@@ -3,12 +3,20 @@ import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { Search, MapPin, Calendar, Clock, Filter, AlertCircle, LayoutGrid } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
 
 export default function Marketplace() {
   const navigate = useNavigate();
-  const [filters] = useState({
+  const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState({
     category: '',
     distance: 10000, // 10km
+    query: '',
   });
 
   const { data, isLoading, error, refetch } = useQuery({
@@ -20,6 +28,18 @@ export default function Marketplace() {
     retry: 1,
   });
 
+  const handleSearch = (val: string) => {
+    setSearch(val);
+    const timer = setTimeout(() => {
+      setFilters(prev => ({ ...prev, query: val }));
+    }, 500);
+    return () => clearTimeout(timer);
+  };
+
+  const handleCategoryChange = (category: string) => {
+    setFilters(prev => ({ ...prev, category: category.toUpperCase() }));
+  };
+
   return (
     <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden">
       {/* Left: Feed */}
@@ -30,18 +50,37 @@ export default function Marketplace() {
             <input 
               type="text" 
               maxLength={100}
+              value={search}
+              onChange={(e) => handleSearch(e.target.value)}
               placeholder="Search marketplace..."
               className="w-full pl-12 pr-5 py-4 bg-gray-50 border border-transparent rounded-lg focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold"
             />
           </div>
           
           <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-hide">
-            <button className="flex items-center gap-2 px-4 py-2 bg-trust-green text-white text-xs font-black rounded-lg shrink-0 uppercase tracking-widest shadow-lg shadow-trust-green/10">
+            <button 
+              onClick={() => setFilters(prev => ({ ...prev, category: '' }))}
+              className={cn(
+                "flex items-center gap-2 px-4 py-2 text-xs font-black rounded-lg shrink-0 uppercase tracking-widest transition-all border",
+                filters.category === '' 
+                  ? "bg-trust-green text-white border-trust-green shadow-lg shadow-trust-green/20" 
+                  : "bg-white text-trust-blue border-gray-100 hover:bg-gray-50"
+              )}
+            >
               <Filter size={14} />
               All Activities
             </button>
             {['Indoor', 'Outdoor', 'Travel'].map(cat => (
-              <button key={cat} className="px-4 py-2 bg-gray-50 text-trust-blue text-xs font-black rounded-lg shrink-0 hover:bg-gray-100 transition-colors uppercase tracking-widest border border-gray-100">
+              <button 
+                key={cat} 
+                onClick={() => handleCategoryChange(cat)}
+                className={cn(
+                  "px-4 py-2 text-xs font-black rounded-lg shrink-0 transition-all uppercase tracking-widest border",
+                  filters.category === cat.toUpperCase()
+                    ? "bg-trust-green text-white border-trust-green shadow-lg shadow-trust-green/20"
+                    : "bg-white text-trust-blue border-gray-100 hover:bg-gray-50"
+                )}
+              >
                 {cat}
               </button>
             ))}
