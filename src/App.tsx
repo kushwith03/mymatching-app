@@ -9,6 +9,7 @@ import ActivityDetail from '@/pages/activities/ActivityDetail';
 import CreateActivity from '@/pages/activities/CreateActivity';
 import TrustDashboard from '@/pages/trust/TrustDashboard';
 import ProfileSettings from '@/pages/auth/ProfileSettings';
+import Notifications from '@/pages/notifications/Notifications';
 import LegalCenter from '@/pages/legal/LegalCenter';
 import TermsOfService from '@/pages/legal/content/TermsOfService';
 import PrivacyPolicy from '@/pages/legal/content/PrivacyPolicy';
@@ -16,7 +17,7 @@ import CommunityGuidelines from '@/pages/legal/content/CommunityGuidelines';
 import CookiePolicy from '@/pages/legal/content/CookiePolicy';
 import SafetyGuidelines from '@/pages/legal/content/SafetyGuidelines';
 import ErrorBoundary from '@/components/ErrorBoundary';
-import { Bell, Calendar } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 
 const queryClient = new QueryClient();
 
@@ -45,7 +46,6 @@ const PageStub = ({ title, subtitle, icon: Icon }: { title: string, subtitle: st
 );
 
 const MyActivities = () => <PageStub title="My Activities" subtitle="Your Participation & Hosting Schedule" icon={Calendar} />;
-const Notifications = () => <PageStub title="Notifications" subtitle="Real-time Alerts & Activity Logs" icon={Bell} />;
 
 function App() {
   return (

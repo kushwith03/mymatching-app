@@ -4,6 +4,7 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { useAuthStore } from '@/store/authStore';
 import { useTrustProfile } from '@/hooks/useTrustProfile';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useUIStore } from '@/store/uiStore';
 import api from '@/lib/api';
 
@@ -11,20 +12,21 @@ function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const navItems = [
-  { icon: LayoutGrid, label: 'Marketplace', path: '/' },
-  { icon: Calendar, label: 'My Activities', path: '/activities' },
-  { icon: ShieldCheck, label: 'Trust Dashboard', path: '/trust' },
-  { icon: User, label: 'Profile', path: '/profile' },
-  { icon: Bell, label: 'Notifications', path: '/notifications' },
-];
-
 export const Sidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
   const { data: trustProfile } = useTrustProfile();
+  const { unreadCount } = useNotifications();
   const { openFeedbackModal } = useUIStore();
+
+  const navItems = [
+    { icon: LayoutGrid, label: 'Marketplace', path: '/' },
+    { icon: Calendar, label: 'My Activities', path: '/activities' },
+    { icon: ShieldCheck, label: 'Trust Dashboard', path: '/trust' },
+    { icon: User, label: 'Profile', path: '/profile' },
+    { icon: Bell, label: 'Notifications', path: '/notifications', badge: unreadCount },
+  ];
 
   const handleLogout = async () => {
     try {
@@ -66,14 +68,24 @@ export const Sidebar = () => {
             key={item.path}
             to={item.path}
             className={cn(
-              "flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-xs font-black uppercase tracking-widest",
+              "flex items-center justify-between px-4 py-3 rounded-lg transition-all text-xs font-black uppercase tracking-widest",
               location.pathname === item.path 
                 ? "bg-trust-green text-white shadow-lg shadow-trust-green/20 scale-[1.02]" 
                 : "text-trust-blue hover:bg-gray-50 hover:text-trust-green"
             )}
           >
-            <item.icon size={16} strokeWidth={3} />
-            <span>{item.label}</span>
+            <div className="flex items-center gap-3">
+              <item.icon size={16} strokeWidth={3} />
+              <span>{item.label}</span>
+            </div>
+            {item.badge !== undefined && item.badge > 0 && (
+              <span className={cn(
+                "px-1.5 py-0.5 rounded-full text-[8px] font-black min-w-[18px] text-center",
+                location.pathname === item.path ? "bg-white text-trust-green" : "bg-trust-red text-white"
+              )}>
+                {item.badge}
+              </span>
+            )}
           </Link>
         ))}
         
