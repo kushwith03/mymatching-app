@@ -103,8 +103,10 @@ export default function TrustDashboard() {
           {/* Identity Trust Column */}
           <div className="col-span-4 p-10 bg-white border border-gray-100 rounded-lg shadow-sm space-y-8">
             <div className="space-y-1">
-              <p className="text-[10px] font-black text-trust-blue uppercase tracking-[0.3em]">Identity Trust</p>
-              <p className="text-xl font-black text-foreground uppercase tracking-tight">Tier {identity_tier} Verified</p>
+              <p className="text-[10px] font-black text-trust-blue uppercase tracking-[0.3em]">Identity Status</p>
+              <p className="text-xl font-black text-foreground uppercase tracking-tight">
+                {identity_tier === 2 ? 'Government Verified' : identity_tier === 1 ? 'Mobile Verified' : 'Basic Account'}
+              </p>
               {trustData.username && (
                 <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none pt-1">@{trustData.username}</p>
               )}
@@ -113,7 +115,7 @@ export default function TrustDashboard() {
             <div className="space-y-4">
               {[
                 { label: 'Google Identity', level: 0, checked: true },
-                { label: 'Phone Number', level: 1, checked: trustData.phone_number || identity_tier >= 1 },
+                { label: 'Mobile Number', level: 1, checked: !!trustData.phone_number || identity_tier >= 1 },
                 { label: 'Government ID', level: 2, checked: identity_tier >= 2 },
               ].map((step, idx) => (
                 <div key={idx} className="flex items-center justify-between group">
