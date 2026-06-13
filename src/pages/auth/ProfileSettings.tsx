@@ -127,21 +127,22 @@ export default function ProfileSettings() {
                    <input 
                      autoFocus
                      value={editName}
+                     onKeyDown={(e) => e.key === 'Enter' && editName.length >= 3 && handleUpdateIdentity()}
                      onChange={(e) => setEditName(e.target.value)}
                      className="text-3xl font-black text-gray-900 tracking-tight uppercase border-b-2 border-trust-green focus:outline-none w-full bg-transparent pb-1"
                      placeholder="Your Name"
                    />
-                   <div className="flex gap-2">
+                   <div className="flex gap-3 mt-1">
                        <button 
                          onClick={handleUpdateIdentity}
                          disabled={loading || editName.length < 3}
-                         className="text-[10px] font-black text-trust-green uppercase tracking-widest hover:underline disabled:opacity-30"
+                         className="px-4 py-1.5 bg-trust-green text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-lg shadow-trust-green/20 hover:opacity-90 transition-all disabled:opacity-30"
                        >
                          {loading ? 'Saving...' : 'Save Name'}
                        </button>
                        <button 
                          onClick={() => { setIsEditingName(false); setEditName(user?.display_name || ''); }}
-                         className="text-[10px] font-black text-gray-400 uppercase tracking-widest hover:underline"
+                         className="px-4 py-1.5 bg-gray-100 text-gray-500 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-gray-200 transition-all"
                        >
                          Cancel
                        </button>
@@ -181,6 +182,7 @@ export default function ProfileSettings() {
                             <span className="absolute left-0 top-1/2 -translate-y-1/2 text-gray-400 font-black text-sm">@</span>
                             <input 
                               value={editUsername}
+                              onKeyDown={(e) => e.key === 'Enter' && usernameAvailable === true && editUsername !== user?.username && handleUpdateIdentity()}
                               onChange={(e) => setEditUsername(e.target.value.toLowerCase())}
                               className="pl-4 py-1 text-sm font-black text-gray-600 uppercase tracking-widest border-b border-gray-200 focus:border-trust-green focus:outline-none w-full bg-transparent"
                               placeholder="new_username"
@@ -200,19 +202,19 @@ export default function ProfileSettings() {
 
                     {usernameAvailable === false && <p className="text-[8px] font-black text-trust-red uppercase tracking-widest">Username already taken</p>}
                     
-                    <div className="flex gap-2">
+                    <div className="flex gap-3">
                        {cooldownDays === 0 && (
                          <button 
                            onClick={handleUpdateIdentity}
                            disabled={loading || usernameAvailable === false || editUsername === user?.username}
-                           className="text-[10px] font-black text-trust-green uppercase tracking-widest hover:underline disabled:opacity-30"
+                           className="px-4 py-1.5 bg-trust-green text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-lg shadow-trust-green/20 hover:opacity-90 transition-all disabled:opacity-30"
                          >
-                           {loading ? 'Saving...' : 'Update Identity'}
+                           {loading ? 'Saving...' : 'Update Handle'}
                          </button>
                        )}
                        <button 
                          onClick={() => { setIsEditingUsername(false); setEditUsername(user?.username || ''); }}
-                         className="text-[10px] font-black text-gray-400 uppercase tracking-widest hover:underline"
+                         className="px-4 py-1.5 bg-gray-100 text-gray-500 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-gray-200 transition-all"
                        >
                          {cooldownDays > 0 ? 'Close' : 'Cancel'}
                        </button>
