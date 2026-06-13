@@ -10,12 +10,20 @@ import TrustInsights from './components/TrustInsights';
 import ActivityHeader from './components/ActivityHeader';
 import HostControls from './components/HostControls';
 import ParticipantSidebar from './components/ParticipantSidebar';
+import MessageBoard from './components/MessageBoard';
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
 
 export default function ActivityDetail() {
   const { id } = useParams();
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const [isCommitModalOpen, setIsCommitModalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<'details' | 'coordination'>('details');
 
   // Queries
   const { data: activityData, isLoading: isActivityLoading, error: activityError } = useQuery({
@@ -150,17 +158,55 @@ export default function ActivityDetail() {
       </div>
 
       <div className="grid grid-cols-12 gap-0 max-w-[1920px] mx-auto">
-        <div className="col-span-12 lg:col-span-8 p-12 space-y-16">
+        <div className="col-span-12 lg:col-span-8 p-12 space-y-12">
           <TrustInsights activityData={activityData} />
-          <ActivityHeader activityData={activityData} />
-          {isHost && (
-            <HostControls 
-              activityData={activityData}
-              participantsData={participantsData || []}
-              attendanceListData={attendanceListData || []}
-              onTransition={(data) => transitionMutation.mutate(data)}
-              onHostConfirm={(attendanceId) => hostConfirmMutation.mutate(attendanceId)}
-            />
+          
+          <div className="flex items-center gap-2 border-b border-gray-100 mb-8">
+            <button
+              onClick={() => setActiveTab('details')}
+              className={cn(
+                "px-8 py-4 text-xs font-black uppercase tracking-[0.2em] transition-all relative",
+                activeTab === 'details' ? "text-trust-green" : "text-gray-400 hover:text-trust-blue"
+              )}
+            >
+              Activity Details
+              {activeTab === 'details' && <div className="absolute bottom-0 left-0 w-full h-1 bg-trust-green" />}
+            </button>
+            {(isHost || status === 'APPROVED') && (
+              <button
+                onClick={() => setActiveTab('coordination')}
+                className={cn(
+                  "px-8 py-4 text-xs font-black uppercase tracking-[0.2em] transition-all relative",
+                  activeTab === 'coordination' ? "text-trust-green" : "text-gray-400 hover:text-trust-blue"
+                )}
+              >
+                Coordination Board
+                {activeTab === 'coordination' && <div className="absolute bottom-0 left-0 w-full h-1 bg-trust-green" />}
+              </button>
+            )}
+          </div>
+
+          {activeTab === 'details' ? (
+            <div className="space-y-16 animate-in fade-in duration-300">
+              <ActivityHeader activityData={activityData} />
+              {isHost && (
+                <HostControls 
+                  activityData={activityData}
+                  participantsData={participantsData || []}
+                  attendanceListData={attendanceListData || []}
+                  onTransition={(data) => transitionMutation.mutate(data)}
+                  onHostConfirm={(attendanceId) => hostConfirmMutation.mutate(attendanceId)}
+                />
+              )}
+            </div>
+          ) : (
+            <div className="animate-in fade-in duration-300">
+              <MessageBoard 
+                activityId={id!} 
+                isHost={isHost} 
+                status={activityData.status} 
+              />
+            </div>
           )}
         </div>
 

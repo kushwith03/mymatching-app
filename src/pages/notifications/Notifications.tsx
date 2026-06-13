@@ -1,5 +1,5 @@
 import { useNotifications } from '@/hooks/useNotifications';
-import { Bell, CheckCircle2, UserPlus, Star, ShieldAlert, Clock, ChevronRight, Inbox } from 'lucide-react';
+import { Bell, CheckCircle2, UserPlus, Star, ShieldAlert, Clock, ChevronRight, Inbox, MessageSquare } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -30,6 +30,7 @@ export default function Notifications() {
       case 'REVIEW_RECEIVED': return <Star size={18} className="text-amber-400" />;
       case 'IDENTITY_VERIFIED': return <ShieldAlert size={18} className="text-trust-green" />;
       case 'ACCOUNT_RESTRICTED': return <ShieldAlert size={18} className="text-trust-red" />;
+      case 'COORDINATION_UPDATE': return <MessageSquare size={18} className="text-trust-green" />;
       default: return <Bell size={18} className="text-gray-400" />;
     }
   };
@@ -38,7 +39,9 @@ export default function Notifications() {
     if (!n.is_read) markRead(n.id);
     
     // Deep linking logic
-    if (n.activity_id) {
+    if (n.type === 'COORDINATION_UPDATE') {
+      navigate(`/activities/${n.activity_id}?tab=coordination`);
+    } else if (n.activity_id) {
       navigate(`/activities/${n.activity_id}`);
     } else if (n.type === 'IDENTITY_VERIFIED' || n.type === 'ACCOUNT_RESTRICTED') {
       navigate('/profile');

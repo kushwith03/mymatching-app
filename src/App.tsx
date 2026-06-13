@@ -7,6 +7,7 @@ import VerifyOTP from '@/pages/auth/VerifyOTP';
 import Marketplace from '@/pages/marketplace/Marketplace';
 import ActivityDetail from '@/pages/activities/ActivityDetail';
 import CreateActivity from '@/pages/activities/CreateActivity';
+import MyActivities from '@/pages/activities/MyActivities';
 import TrustDashboard from '@/pages/trust/TrustDashboard';
 import ProfileSettings from '@/pages/auth/ProfileSettings';
 import Notifications from '@/pages/notifications/Notifications';
@@ -17,35 +18,8 @@ import CommunityGuidelines from '@/pages/legal/content/CommunityGuidelines';
 import CookiePolicy from '@/pages/legal/content/CookiePolicy';
 import SafetyGuidelines from '@/pages/legal/content/SafetyGuidelines';
 import ErrorBoundary from '@/components/ErrorBoundary';
-import { Calendar } from 'lucide-react';
 
 const queryClient = new QueryClient();
-
-// High-Fidelity Page Placeholders
-const PageStub = ({ title, subtitle, icon: Icon }: { title: string, subtitle: string, icon: any }) => (
-  <div className="w-full min-h-screen">
-    <header className="px-12 py-8 bg-white border-b border-gray-100">
-      <h1 className="text-3xl font-black text-foreground tracking-tight uppercase">{title}</h1>
-      <p className="text-trust-blue mt-1 font-bold text-xs uppercase tracking-widest opacity-60">{subtitle}</p>
-    </header>
-    <div className="p-12">
-      <div className="text-center py-32 bg-white rounded-lg border border-gray-100 shadow-sm space-y-6">
-        <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto animate-pulse">
-          <Icon className="text-trust-green/40" size={40} />
-        </div>
-        <div className="space-y-2">
-          <p className="text-lg font-black text-foreground uppercase tracking-tight">Feature Under Development</p>
-          <p className="text-sm text-trust-blue font-medium px-12 max-w-lg mx-auto">
-            Our developers are actively building this module to ensure marketplace integrity. 
-            Check back soon for the full release.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-);
-
-const MyActivities = () => <PageStub title="My Activities" subtitle="Your Participation & Hosting Schedule" icon={Calendar} />;
 
 function App() {
   return (
