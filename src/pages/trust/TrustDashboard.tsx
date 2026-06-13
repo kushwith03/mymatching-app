@@ -105,13 +105,16 @@ export default function TrustDashboard() {
             <div className="space-y-1">
               <p className="text-[10px] font-black text-trust-blue uppercase tracking-[0.3em]">Identity Trust</p>
               <p className="text-xl font-black text-foreground uppercase tracking-tight">Tier {identity_tier} Verified</p>
+              {trustData.username && (
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none pt-1">@{trustData.username}</p>
+              )}
             </div>
             
             <div className="space-y-4">
               {[
                 { label: 'Google Identity', level: 0, checked: true },
                 { label: 'Phone Number', level: 1, checked: trustData.phone_number || identity_tier >= 1 },
-                { label: 'Government ID', level: 2, checked: identity_tier >= 2, upcoming: true },
+                { label: 'Government ID', level: 2, checked: identity_tier >= 2 },
               ].map((step, idx) => (
                 <div key={idx} className="flex items-center justify-between group">
                    <div className="flex items-center gap-3">
@@ -124,18 +127,13 @@ export default function TrustDashboard() {
                         {step.label}
                      </span>
                    </div>
-                   {step.upcoming && !step.checked && (
-                     <span className="text-[8px] font-black bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full border border-purple-100 opacity-0 group-hover:opacity-100 transition-opacity">
-                        Coming Soon
-                     </span>
-                   )}
                 </div>
               ))}
             </div>
 
             <div className="pt-4 border-t border-gray-50">
                <p className="text-[9px] font-bold text-gray-400 leading-relaxed uppercase tracking-tighter">
-                  Tier 2 verification will be available for high-stakes activities in a future update.
+                  Tier 2 Government ID verification prevents duplicate accounts and ensures maximum accountability for high-stakes marketplace activities.
                </p>
             </div>
           </div>

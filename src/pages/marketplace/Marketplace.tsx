@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { Search, MapPin, Calendar, Clock, Filter, AlertCircle, ShieldCheck, LayoutGrid } from 'lucide-react';
+import { Search, MapPin, Calendar, Clock, Filter, AlertCircle, LayoutGrid } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 export default function Marketplace() {
@@ -101,17 +101,16 @@ export default function Marketplace() {
 
                 <div className="pt-5 border-t border-gray-50 flex justify-between items-center">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-trust-green/5 border border-trust-green/10 flex items-center justify-center text-trust-green font-black text-xs shadow-inner">
-                      {activity.host_display_name?.slice(0, 2).toUpperCase() || 'H'}
+                    <div className="w-10 h-10 rounded-lg bg-trust-green/5 border border-trust-green/10 flex items-center justify-center text-trust-green font-black text-xs shadow-inner uppercase">
+                      {activity.host_display_name?.slice(0, 2) || activity.host_username?.slice(0, 2) || 'H'}
                     </div>
                     <div className="space-y-0.5">
-                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none">Organizer</p>
-                       <div className="flex items-center gap-1.5 text-trust-green">
-                          <ShieldCheck size={12} />
-                          <span className="text-[10px] font-black uppercase tracking-tighter">
-                            {activity.host_reliability_score >= 4.5 ? 'Elite Host' : 'Verified Host'}
-                          </span>
-                       </div>
+                       <p className="text-[10px] font-black text-gray-900 uppercase tracking-tight leading-none truncate max-w-[120px]">
+                         {activity.host_display_name || 'Anonymous'}
+                       </p>
+                       <p className="text-[8px] font-black text-gray-400 uppercase tracking-widest leading-none">
+                         @{activity.host_username || 'user'}
+                       </p>
                     </div>
                   </div>
                   <div className="text-right space-y-1">

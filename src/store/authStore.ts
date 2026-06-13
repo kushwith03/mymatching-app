@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 
 interface User {
   id: string;
+  username: string | null;
   phone_number: string | null;
   primary_email: string | null;
   display_name: string | null;
@@ -11,6 +12,7 @@ interface User {
   reliability_score: number | null;
   completed_activities_count: number;
   identity_tier: number;
+  username_changed_at?: string | null;
   verification_details?: {
     status: string;
     provider: string;

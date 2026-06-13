@@ -8,12 +8,15 @@ export default function TrustInsights({ activityData }: TrustInsightsProps) {
   return (
     <section className="flex items-center justify-between p-10 bg-white border border-gray-100 rounded-lg shadow-sm relative overflow-hidden group hover:border-trust-green/20 transition-all">
       <div className="flex items-center gap-8 relative z-10">
-        <div className="w-24 h-24 rounded-lg bg-trust-green flex items-center justify-center text-white text-3xl font-black shadow-2xl shadow-trust-green/20 transform -rotate-3 group-hover:rotate-0 transition-transform">
-          {activityData.host_display_name?.slice(0, 2).toUpperCase() || 'H'}
+        <div className="w-24 h-24 rounded-lg bg-trust-green flex items-center justify-center text-white text-3xl font-black shadow-2xl shadow-trust-green/20 transform -rotate-3 group-hover:rotate-0 transition-transform uppercase">
+          {activityData.host_display_name?.slice(0, 2) || activityData.host_username?.slice(0, 2) || 'H'}
         </div>
         <div className="space-y-1">
           <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] leading-none">Marketplace Organizer</p>
-          <p className="text-3xl font-black text-foreground tracking-tight">{activityData.host_display_name || 'Anonymous Host'}</p>
+          <div className="flex flex-col">
+            <p className="text-3xl font-black text-foreground tracking-tight leading-none uppercase">{activityData.host_display_name || 'Anonymous'}</p>
+            <p className="text-sm font-black text-gray-400 uppercase tracking-[0.2em] mt-1.5">@{activityData.host_username || 'user'}</p>
+          </div>
           <div className="flex items-center gap-2 text-trust-green">
             <ShieldCheck size={20} />
             <span className="text-sm font-black uppercase tracking-widest">

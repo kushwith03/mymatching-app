@@ -1,7 +1,7 @@
-import { ShieldCheck, Mail, Phone, Info, Check, Lock, ExternalLink } from 'lucide-react';
+import { ShieldCheck, Mail, Phone, Info, Check, Lock, ExternalLink, Edit2, Loader2, AlertCircle, Clock } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useNavigate, Link } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -12,12 +12,68 @@ function cn(...inputs: ClassValue[]) {
 }
 
 export default function ProfileSettings() {
-  const { user } = useAuthStore();
+  const { user, setUser } = useAuthStore();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
   const [isAadhaarModalOpen, setIsAadhaarModalOpen] = useState(false);
+
+  // Identity Editing State
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [isEditingUsername, setIsEditingUsername] = useState(false);
+  const [editName, setEditName] = useState(user?.display_name || '');
+  const [editUsername, setEditUsername] = useState(user?.username || '');
+  const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null);
+  const [isCheckingUsername, setIsCheckingUsername] = useState(false);
+
+  // Cooldown Logic
+  const getCooldownDays = () => {
+    if (!user?.username_changed_at) return 0;
+    const lastChanged = new Date(user.username_changed_at);
+    const now = new Date();
+    const diffDays = (now.getTime() - lastChanged.getTime()) / (1000 * 60 * 60 * 24);
+    return Math.max(0, Math.ceil(14 - diffDays));
+  };
+  const cooldownDays = getCooldownDays();
+
+  useEffect(() => {
+    if (isEditingUsername && editUsername !== user?.username) {
+      const timer = setTimeout(async () => {
+        if (editUsername.length < 3) {
+          setUsernameAvailable(null);
+          return;
+        }
+        setIsCheckingUsername(true);
+        try {
+          const { data } = await api.get(`/users/check-username?username=${editUsername}`);
+          setUsernameAvailable(data.available);
+        } catch (e) {
+          setUsernameAvailable(null);
+        } finally {
+          setIsCheckingUsername(false);
+        }
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [editUsername, isEditingUsername, user?.username]);
+
+  const handleUpdateIdentity = async () => {
+    setLoading(true);
+    try {
+      const { data } = await api.patch('/users/me', {
+        display_name: editName,
+        username: editUsername !== user?.username ? editUsername : undefined
+      });
+      setUser(data.user);
+      setIsEditingName(false);
+      setIsEditingUsername(false);
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'Update failed');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleConnectGoogle = () => {
     const apiUrl = import.meta.env.VITE_API_URL || '/v1';
@@ -55,7 +111,7 @@ export default function ProfileSettings() {
       
       {/* 1. Profile Header */}
       <header className="px-12 py-10 bg-white border-b border-gray-100 flex items-center justify-between shadow-sm">
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-8 w-full">
           {user?.profile_photo_url ? (
             <img src={user.profile_photo_url} className="w-20 h-20 rounded-2xl object-cover shadow-md border-2 border-white ring-1 ring-gray-100" alt="" />
           ) : (
@@ -63,15 +119,84 @@ export default function ProfileSettings() {
               {user?.display_name?.[0].toUpperCase() || 'U'}
             </div>
           )}
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-black text-gray-900 tracking-tight uppercase leading-none text-left">{user?.display_name || 'Anonymous'}</h1>
-              <div className="bg-trust-green text-white px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-widest shadow-lg shadow-trust-green/20 flex items-center gap-1">
-                Tier {currentTier}
-              </div>
+          <div className="space-y-3 flex-1">
+            <div className="flex items-center gap-6">
+              {isEditingName ? (
+                <div className="flex items-center gap-2 flex-1 max-w-md">
+                   <input 
+                     autoFocus
+                     value={editName}
+                     onChange={(e) => setEditName(e.target.value)}
+                     className="text-3xl font-black text-gray-900 tracking-tight uppercase border-b-2 border-trust-green focus:outline-none w-full bg-transparent"
+                     placeholder="Display Name"
+                   />
+                </div>
+              ) : (
+                <div className="flex items-center gap-3 group">
+                  <h1 className="text-3xl font-black text-gray-900 tracking-tight uppercase leading-none text-left">{user?.display_name || 'Anonymous'}</h1>
+                  <button onClick={() => setIsEditingName(true)} className="p-1.5 text-gray-300 hover:text-trust-green transition-colors opacity-0 group-hover:opacity-100">
+                    <Edit2 size={16} />
+                  </button>
+                  <div className="bg-trust-green text-white px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-widest shadow-lg shadow-trust-green/20 flex items-center gap-1">
+                    Tier {currentTier}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+               {isEditingUsername ? (
+                 <div className="space-y-2 max-w-md">
+                    <div className="relative">
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 text-gray-400 font-black text-sm">@</span>
+                      <input 
+                        value={editUsername}
+                        onChange={(e) => setEditUsername(e.target.value.toLowerCase())}
+                        className="pl-4 py-1 text-sm font-black text-gray-600 uppercase tracking-widest border-b border-gray-200 focus:border-trust-green focus:outline-none w-full bg-transparent"
+                        placeholder="username"
+                      />
+                      <div className="absolute right-0 top-1/2 -translate-y-1/2">
+                        {isCheckingUsername ? <Loader2 size={14} className="animate-spin text-gray-300" /> : 
+                         usernameAvailable === true ? <Check size={14} className="text-trust-green" /> :
+                         usernameAvailable === false ? <AlertCircle size={14} className="text-trust-red" /> : null}
+                      </div>
+                    </div>
+                    {usernameAvailable === false && <p className="text-[8px] font-black text-trust-red uppercase tracking-widest">Username already taken</p>}
+                    <div className="flex gap-2">
+                       <button 
+                         onClick={handleUpdateIdentity}
+                         disabled={loading || (isEditingUsername && usernameAvailable === false)}
+                         className="text-[10px] font-black text-trust-green uppercase tracking-widest hover:underline disabled:opacity-30"
+                       >
+                         {loading ? 'Saving...' : 'Save Changes'}
+                       </button>
+                       <button 
+                         onClick={() => { setIsEditingName(false); setIsEditingUsername(false); setEditName(user?.display_name || ''); setEditUsername(user?.username || ''); }}
+                         className="text-[10px] font-black text-gray-400 uppercase tracking-widest hover:underline"
+                       >
+                         Cancel
+                       </button>
+                    </div>
+                 </div>
+               ) : (
+                 <div className="flex items-center gap-3 group">
+                    <p className="text-sm font-black text-gray-400 uppercase tracking-widest">
+                      @{user?.username || 'set_username'}
+                    </p>
+                    {cooldownDays > 0 ? (
+                      <div className="flex items-center gap-1 text-[8px] font-black text-amber-500 uppercase tracking-widest bg-amber-50 px-2 py-0.5 rounded">
+                        <Clock size={10} /> {cooldownDays}d cooldown
+                      </div>
+                    ) : (
+                      <button onClick={() => setIsEditingUsername(true)} className="p-1 text-gray-300 hover:text-trust-green transition-colors opacity-0 group-hover:opacity-100">
+                        <Edit2 size={12} />
+                      </button>
+                    )}
+                 </div>
+               )}
             </div>
             
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-left">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-left pt-2">
               {user?.verification_details?.verified_name && (
                 <p className="text-sm font-bold text-gray-600">{user.verification_details.verified_name}</p>
               )}
@@ -86,9 +211,11 @@ export default function ProfileSettings() {
             </div>
           </div>
         </div>
-        <Link to="/legal" className="text-gray-400 hover:text-trust-green transition-colors flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest">
-          Legal Center <ExternalLink size={14} />
-        </Link>
+        {!isEditingName && !isEditingUsername && (
+          <Link to="/legal" className="text-gray-400 hover:text-trust-green transition-colors flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest shrink-0">
+            Legal Center <ExternalLink size={14} />
+          </Link>
+        )}
       </header>
 
       <div className="p-8 md:p-12 max-w-[1200px] mx-auto space-y-12">

@@ -47,13 +47,19 @@ export default function ReviewPrompt() {
         {pendingData.participations.map((activity: any) => (
           <div 
             key={activity.id} 
-            onClick={() => setSelectedReview({ activity_id: activity.id, reviewee_id: activity.host_id, targetName: 'the Host', role: 'Host' })}
+            onClick={() => setSelectedReview({ 
+              activity_id: activity.id, 
+              reviewee_id: activity.host_id, 
+              targetName: activity.host_display_name || `@${activity.host_username}`, 
+              role: 'Host' 
+            })}
             className="p-8 bg-white border border-gray-100 rounded-lg shadow-sm hover:border-trust-green/40 hover:shadow-xl transition-all cursor-pointer group relative overflow-hidden"
           >
             <div className="flex justify-between items-center relative z-10">
               <div className="space-y-1">
                 <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none">Rate Marketplace Host</p>
                 <p className="text-xl font-black text-foreground truncate max-w-[240px] group-hover:text-trust-green transition-colors">{activity.title}</p>
+                <p className="text-[10px] font-black text-trust-green uppercase tracking-widest pt-1">Host: {activity.host_display_name || `@${activity.host_username}`}</p>
               </div>
               <div className="w-12 h-12 rounded-lg bg-gray-50 flex items-center justify-center text-gray-300 group-hover:bg-trust-green group-hover:text-white transition-all">
                 <ChevronRight size={24} />
@@ -66,13 +72,19 @@ export default function ReviewPrompt() {
         {pendingData.hosted.map((p: any) => (
           <div 
             key={`${p.activity_id}-${p.participant_id}`} 
-            onClick={() => setSelectedReview({ activity_id: p.activity_id, reviewee_id: p.participant_id, targetName: 'the Participant', role: 'Participant' })}
+            onClick={() => setSelectedReview({ 
+              activity_id: p.activity_id, 
+              reviewee_id: p.participant_id, 
+              targetName: p.participant_display_name || `@${p.participant_username}`, 
+              role: 'Participant' 
+            })}
             className="p-8 bg-white border border-gray-100 rounded-lg shadow-sm hover:border-trust-green/40 hover:shadow-xl transition-all cursor-pointer group relative overflow-hidden"
           >
              <div className="flex justify-between items-center relative z-10">
               <div className="space-y-1">
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none">Rate Approved Participant</p>
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none">Rate Participant</p>
                 <p className="text-xl font-black text-foreground truncate max-w-[240px] group-hover:text-trust-green transition-colors">{p.activity_title}</p>
+                <p className="text-[10px] font-black text-trust-green uppercase tracking-widest pt-1">User: {p.participant_display_name || `@${p.participant_username}`}</p>
               </div>
               <div className="w-12 h-12 rounded-lg bg-gray-50 flex items-center justify-center text-gray-300 group-hover:bg-trust-green group-hover:text-white transition-all">
                 <ChevronRight size={24} />

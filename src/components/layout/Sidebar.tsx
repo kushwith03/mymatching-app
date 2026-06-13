@@ -50,7 +50,7 @@ export const Sidebar = () => {
     if (user?.display_name) {
       return user.display_name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
     }
-    return user?.phone_number ? user.phone_number.slice(-2) : '??';
+    return user?.username ? user.username.slice(0, 2).toUpperCase() : '??';
   };
 
   return (
@@ -111,7 +111,12 @@ export const Sidebar = () => {
             <p className="text-xs font-black text-foreground truncate uppercase tracking-tight">
               {user?.display_name || 'Guest User'}
             </p>
-            <div className="flex items-center gap-1.5 leading-none">
+            {user?.username && (
+              <p className="text-[9px] font-black text-gray-400 truncate uppercase tracking-widest leading-none mt-0.5">
+                @{user.username}
+              </p>
+            )}
+            <div className="flex items-center gap-1.5 leading-none mt-1.5">
               <p className="text-[10px] font-black text-trust-green uppercase tracking-tighter opacity-70">
                 {trustProfile ? getTierLabel(trustProfile.tier) : 'New Member'}
               </p>

@@ -37,12 +37,13 @@ export default function HostControls({
             participantsData.map((p: any) => (
               <div key={p.id} className="p-8 flex items-center justify-between hover:bg-gray-50/30 transition-colors group">
                 <div className="flex items-center gap-6">
-                  <div className="w-14 h-14 rounded-lg bg-trust-green flex items-center justify-center text-white font-black text-lg shadow-sm transition-transform group-hover:scale-105">
-                    {p.display_name?.slice(0, 2).toUpperCase() || '??'}
+                  <div className="w-14 h-14 rounded-lg bg-trust-green flex items-center justify-center text-white font-black text-lg shadow-sm transition-transform group-hover:scale-105 uppercase">
+                    {p.display_name?.slice(0, 2) || p.username?.slice(0, 2) || '??'}
                   </div>
-                  <div className="space-y-1">
-                    <p className="text-lg font-black text-foreground uppercase tracking-tight">{p.display_name || 'Anonymous Participant'}</p>
-                    <div className="flex items-center gap-3">
+                  <div className="space-y-0.5">
+                    <p className="text-lg font-black text-foreground uppercase tracking-tight leading-none">{p.display_name || 'Anonymous'}</p>
+                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none">@{p.username || 'user'}</p>
+                    <div className="flex items-center gap-3 pt-2">
                       <span className="text-[10px] font-black text-trust-green uppercase tracking-widest bg-trust-green/5 px-2 py-0.5 rounded">RS: {parseFloat(p.reliability_score || 5.0).toFixed(2)}</span>
                       <span className="text-gray-200">/</span>
                       <span className="text-[10px] font-black text-trust-blue uppercase tracking-widest">{p.status}</span>
