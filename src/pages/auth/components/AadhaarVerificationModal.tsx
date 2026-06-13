@@ -15,7 +15,7 @@ export default function AadhaarVerificationModal({ isOpen, onClose }: AadhaarVer
   const [shareCode, setShareCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const { user, setUser } = useAuthStore();
+  const { setUser } = useAuthStore();
   const queryClient = useQueryClient();
 
   if (!isOpen) return null;
@@ -45,10 +45,10 @@ export default function AadhaarVerificationModal({ isOpen, onClose }: AadhaarVer
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       
-      // Update local state and cache
-      if (user) {
-        setUser({ ...user, identity_tier: 2 });
-      }
+      // Fetch fresh user profile to ensure all verification details are updated in the store
+      const { data: userData } = await api.get('/auth/me');
+      setUser(userData.user);
+      
       queryClient.invalidateQueries({ queryKey: ['trust-profile'] });
       
       setStep(4); // Success step
