@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import api from '@/lib/api';
-import { Search, AlertCircle } from 'lucide-react';
+import { Search, AlertCircle, Map as MapIcon, List } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import ActivityCard from '@/components/activities/ActivityCard';
@@ -17,6 +17,7 @@ export default function Marketplace() {
   const queryParam = searchParams.get('q') || '';
   
   const [activeActivityId, setActiveActivityId] = useState<string | null>(null);
+  const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
   
   const [filters, setFilters] = useState({
@@ -58,21 +59,51 @@ export default function Marketplace() {
 
   const handleMarkerClick = (id: string) => {
     setActiveActivityId(id);
+    if (window.innerWidth < 1024) {
+      setMobileView('list');
+    }
     const element = cardRefs.current[id];
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
     }
   };
 
   return (
     <div className="h-full w-full bg-[#F9FAFB] flex flex-col overflow-hidden relative">
+      
+      {/* Mobile View Toggle: Floating Action Button */}
+      <div className="lg:hidden fixed bottom-20 right-6 z-[110] animate-in slide-in-from-bottom-4 duration-500">
+         <button 
+           onClick={() => setMobileView(mobileView === 'list' ? 'map' : 'list')}
+           className="bg-[#064E3B] text-white px-6 py-3.5 rounded-full font-black text-[10px] uppercase tracking-widest shadow-2xl flex items-center gap-3 active:scale-95 transition-all border border-white/20"
+         >
+           {mobileView === 'list' ? (
+             <>
+               <MapIcon size={18} />
+               Show Map
+             </>
+           ) : (
+             <>
+               <List size={18} />
+               Show List
+             </>
+           )}
+         </button>
+      </div>
+
       {/* Page Split-View */}
       <div className="flex-1 flex overflow-hidden min-h-0">
         
-        {/* Left Column: Activity Feed (40%) */}
-        <div className="w-[40%] h-full flex flex-col border-r border-[#E5E7EB] bg-white min-w-[400px]">
+        {/* Left Column: Activity Feed (Stacked on Mobile) */}
+        <div className={cn(
+          "h-full flex flex-col border-r border-[#E5E7EB] bg-white transition-all duration-500",
+          "lg:w-[40%] lg:min-w-[400px]",
+          mobileView === 'list' ? "w-full flex" : "hidden lg:flex"
+        )}>
           {/* Sub-header: Filter Chips */}
-          <div className="p-6 border-b border-[#E5E7EB] shrink-0 overflow-x-auto scrollbar-hide flex gap-2 bg-white z-10 shadow-sm">
+          <div className="p-4 lg:p-6 border-b border-[#E5E7EB] shrink-0 overflow-x-auto scrollbar-hide flex gap-2 bg-white z-10">
             {['All', 'Trekking', 'Sports', 'Study Groups', 'Indoor'].map(cat => {
               const isActive = (cat === 'All' && filters.category === '') || (filters.category === cat.toUpperCase());
               return (
@@ -80,10 +111,10 @@ export default function Marketplace() {
                   key={cat} 
                   onClick={() => handleCategoryChange(cat)}
                   className={cn(
-                    "px-4 py-1.5 text-[11px] font-bold rounded-full border transition-all uppercase tracking-widest shrink-0",
+                    "px-4 py-1.5 text-[10px] font-bold rounded-full border transition-all uppercase tracking-widest shrink-0",
                     isActive
                       ? "bg-[#064E3B] text-white border-[#064E3B] shadow-sm"
-                      : "bg-white text-gray-500 border-[#E5E7EB] hover:border-gray-300"
+                      : "bg-white text-gray-500 border-[#E5E7EB] hover:border-gray-400"
                   )}
                 >
                   {cat}
@@ -93,7 +124,7 @@ export default function Marketplace() {
           </div>
 
           {/* Scrollable Feed */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar bg-[#F9FAFB]/30">
+          <div className="flex-1 overflow-y-auto p-4 lg:p-6 space-y-6 custom-scrollbar bg-[#F9FAFB]/30">
             {isLoading ? (
               <div className="space-y-6">
                 {[1, 2, 3].map(i => (
@@ -106,16 +137,16 @@ export default function Marketplace() {
                    <AlertCircle size={32} />
                 </div>
                 <div className="space-y-1">
-                   <p className="font-bold text-gray-900 uppercase tracking-tight">Sync Failure</p>
-                   <p className="text-xs text-gray-500 leading-relaxed">We could not sync with the activity registry. Please check your connection.</p>
+                   <p className="font-bold text-gray-900 uppercase tracking-tight text-sm">Sync Failure</p>
+                   <p className="text-[10px] text-gray-500 leading-relaxed">We could not sync with the activity registry.</p>
                 </div>
-                <button onClick={() => refetch()} className="px-8 py-3 bg-white text-[#064E3B] border border-[#E5E7EB] rounded-2xl font-bold text-xs uppercase tracking-widest hover:shadow-soft transition-all mt-4">Retry Connection</button>
+                <button onClick={() => refetch()} className="px-8 py-3 bg-white text-[#064E3B] border border-[#E5E7EB] rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:shadow-soft transition-all mt-4">Retry</button>
               </div>
             ) : activities.length > 0 ? (
               <>
                 <div className="flex items-center justify-between px-2">
-                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Verified Results</p>
-                   {queryParam && <p className="text-[10px] font-bold text-[#064E3B] uppercase italic">"{queryParam}"</p>}
+                   <p className="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em]">Verified Results</p>
+                   {queryParam && <p className="text-[9px] font-bold text-[#064E3B] uppercase italic">"{queryParam}"</p>}
                 </div>
                 <div className="grid grid-cols-1 gap-6">
                   {activities.map((activity: any) => (
@@ -133,15 +164,15 @@ export default function Marketplace() {
               </>
             ) : (
               <div className="flex flex-col items-center justify-center py-32 text-center space-y-8 animate-in fade-in duration-700 px-10">
-                <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-soft border border-gray-100">
-                  <Search size={32} className="text-gray-200" />
+                <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-soft border border-gray-100">
+                  <Search size={28} className="text-gray-200" />
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xl font-bold text-gray-900 uppercase tracking-tight">Marketplace Clear</p>
-                  <p className="text-xs text-gray-500 leading-relaxed max-w-[280px] mx-auto">
+                  <p className="text-lg font-bold text-gray-900 uppercase tracking-tight">No results</p>
+                  <p className="text-[10px] text-gray-500 leading-relaxed max-w-[240px] mx-auto uppercase font-bold tracking-widest opacity-60">
                     {queryParam 
-                      ? `No intents match "${queryParam}". Try broadening your search or change categories.` 
-                      : "No active activities in this area. Be the first to launch an intent!"}
+                      ? `No intents match "${queryParam}"` 
+                      : "No active intents nearby"}
                   </p>
                 </div>
                 {queryParam && (
@@ -162,8 +193,12 @@ export default function Marketplace() {
           </div>
         </div>
 
-        {/* Right Column: Interactive Map (60%) */}
-        <div className="w-[60%] h-full bg-gray-50 relative overflow-hidden flex-1">
+        {/* Right Column: Interactive Map (Hidden on mobile unless toggled) */}
+        <div className={cn(
+          "h-full bg-gray-50 relative overflow-hidden transition-all duration-500",
+          "lg:flex-1 lg:flex",
+          mobileView === 'map' ? "w-full flex" : "hidden lg:flex"
+        )}>
           <MarketplaceMap 
             activities={activities} 
             userLocation={filters.lat && filters.lng ? { lat: filters.lat, lng: filters.lng } : undefined}

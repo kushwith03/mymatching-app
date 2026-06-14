@@ -122,57 +122,59 @@ export default function ActivityDetail() {
   return (
     <div className="w-full min-h-screen bg-[#F9FAFB]">
       {/* Sticky Sub-Header */}
-      <div className="px-12 h-16 bg-white border-b border-[#E5E7EB] flex items-center justify-between sticky top-0 z-40">
+      <div className="px-4 lg:px-12 h-16 bg-white border-b border-[#E5E7EB] flex items-center justify-between sticky top-0 z-40">
         <Link to="/" className="flex items-center gap-2 text-gray-500 hover:text-[#064E3B] transition-colors group">
           <ChevronLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
-          <span className="font-bold uppercase tracking-widest text-[10px]">Back to Explore</span>
+          <span className="hidden md:inline font-bold uppercase tracking-widest text-[10px]">Explore</span>
         </Link>
-        <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3 lg:gap-6">
+          <div className="flex items-center gap-1 lg:gap-2">
             <button
               onClick={() => setActiveTab('details')}
               className={cn(
-                "px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all",
+                "px-3 py-1.5 lg:px-4 lg:py-2 rounded-full text-[9px] lg:text-[10px] font-bold uppercase tracking-widest transition-all",
                 activeTab === 'details' ? "bg-[#064E3B]/5 text-[#064E3B]" : "text-gray-400 hover:text-gray-600"
               )}
             >
-              Activity
+              Details
             </button>
             {isRevealed && (
               <button
                 onClick={() => setActiveTab('coordination')}
                 className={cn(
-                  "px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all",
+                  "px-3 py-1.5 lg:px-4 lg:py-2 rounded-full text-[9px] lg:text-[10px] font-bold uppercase tracking-widest transition-all",
                   activeTab === 'coordination' ? "bg-[#064E3B]/5 text-[#064E3B]" : "text-gray-400 hover:text-gray-600"
                 )}
               >
-                Coordination
+                Chat
               </button>
             )}
           </div>
-          <div className="h-6 w-px bg-[#E5E7EB]" />
-          <span className="text-[10px] font-bold text-[#064E3B] uppercase tracking-widest bg-[#064E3B]/5 px-3 py-1 rounded-full border border-[#064E3B]/10">
+          <div className="h-6 w-px bg-[#E5E7EB] hidden md:block" />
+          <span className="text-[9px] lg:text-[10px] font-bold text-[#064E3B] uppercase tracking-widest bg-[#064E3B]/5 px-3 py-1 rounded-full border border-[#064E3B]/10">
             {activityData.category}
           </span>
         </div>
       </div>
 
-      <div className="max-w-[1600px] mx-auto grid grid-cols-12 gap-12 p-12">
-        {/* Left Column: Main Content (70%) */}
-        <div className="col-span-12 lg:col-span-8 space-y-12">
+      <div className="max-w-[1600px] mx-auto flex flex-col lg:grid lg:grid-cols-12 gap-8 lg:gap-12 p-4 lg:p-12">
+        {/* Left Column: Main Content (Stacked on Mobile) */}
+        <div className="order-1 lg:col-span-8 space-y-8 lg:space-y-12">
           {activeTab === 'details' ? (
-            <div className="space-y-12 animate-in fade-in duration-500">
+            <div className="space-y-8 lg:space-y-12 animate-in fade-in duration-500">
               
               {isHost && (
-                <HostControls 
-                  activityData={activityData}
-                  participantsData={participantsData || []}
-                  onTransition={(data) => cancelRequestMutation.mutate(data.participationId)} 
-                />
+                <div className="lg:hidden">
+                   <HostControls 
+                     activityData={activityData}
+                     participantsData={participantsData || []}
+                     onTransition={(data) => cancelRequestMutation.mutate(data.participationId)} 
+                   />
+                </div>
               )}
 
               {/* Hero Image */}
-              <div className="relative aspect-[21/9] w-full rounded-[32px] overflow-hidden shadow-soft-xl bg-gray-200">
+              <div className="relative aspect-video lg:aspect-[21/9] w-full rounded-[24px] lg:rounded-[32px] overflow-hidden shadow-soft-xl bg-gray-200">
                 <ActivityImage 
                   title={activityData.title} 
                   category={activityData.category} 
@@ -182,83 +184,94 @@ export default function ActivityDetail() {
               </div>
 
               {/* Title & Summary */}
-              <div className="space-y-6">
-                <h1 className="text-4xl font-bold text-gray-900 tracking-tight leading-tight uppercase">
+              <div className="space-y-4 lg:space-y-6">
+                <h1 className="text-2xl lg:text-4xl font-bold text-gray-900 tracking-tight leading-tight uppercase">
                   {activityData.title}
                 </h1>
-                <div className="flex flex-wrap items-center gap-6">
-                  <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-2xl border border-[#E5E7EB] shadow-soft">
-                    <Calendar size={18} className="text-[#064E3B]" />
-                    <span className="text-sm font-bold text-gray-700">
-                      {startTime.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
+                <div className="flex flex-wrap items-center gap-3 lg:gap-6">
+                  <div className="flex items-center gap-2 px-3 py-1.5 lg:px-4 lg:py-2 bg-white rounded-xl lg:rounded-2xl border border-[#E5E7EB] shadow-soft">
+                    <Calendar size={16} className="text-[#064E3B]" />
+                    <span className="text-[11px] lg:text-sm font-bold text-gray-700">
+                      {startTime.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-2xl border border-[#E5E7EB] shadow-soft">
-                    <Clock size={18} className="text-[#064E3B]" />
-                    <span className="text-sm font-bold text-gray-700">
+                  <div className="flex items-center gap-2 px-3 py-1.5 lg:px-4 lg:py-2 bg-white rounded-xl lg:rounded-2xl border border-[#E5E7EB] shadow-soft">
+                    <Clock size={16} className="text-[#064E3B]" />
+                    <span className="text-[11px] lg:text-sm font-bold text-gray-700">
                       {startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-2xl border border-[#E5E7EB] shadow-soft">
-                    <MapPin size={18} className="text-[#064E3B]" />
-                    <span className="text-sm font-bold text-gray-700">{activityData.venue_locality || 'Nearby'}</span>
+                  <div className="flex items-center gap-2 px-3 py-1.5 lg:px-4 lg:py-2 bg-white rounded-xl lg:rounded-2xl border border-[#E5E7EB] shadow-soft">
+                    <MapPin size={16} className="text-[#064E3B]" />
+                    <span className="text-[11px] lg:text-sm font-bold text-gray-700">{activityData.venue_locality || 'Nearby'}</span>
                   </div>
                 </div>
               </div>
 
-              {/* "The Plan" Section */}
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 text-gray-400">
-                  <Info size={18} />
-                  <h2 className="text-[10px] font-black uppercase tracking-[0.2em]">The Plan</h2>
+              {/* Desktop Host Controls */}
+              {isHost && (
+                <div className="hidden lg:block">
+                   <HostControls 
+                     activityData={activityData}
+                     participantsData={participantsData || []}
+                     onTransition={(data) => cancelRequestMutation.mutate(data.participationId)} 
+                   />
                 </div>
-                <div className="bg-white border border-[#E5E7EB] rounded-[32px] p-8 shadow-soft">
-                  <div className="prose prose-sm max-w-none text-gray-600 font-medium leading-relaxed whitespace-pre-wrap">
+              )}
+
+              {/* "The Plan" Section */}
+              <div className="space-y-3 lg:space-y-4">
+                <div className="flex items-center gap-2 text-gray-400">
+                  <Info size={16} />
+                  <h2 className="text-[9px] lg:text-[10px] font-black uppercase tracking-[0.2em]">The Plan</h2>
+                </div>
+                <div className="bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-[32px] p-6 lg:p-8 shadow-soft">
+                  <div className="prose prose-sm max-w-none text-gray-600 font-medium leading-relaxed whitespace-pre-wrap text-sm">
                     {activityData.description || "No description provided for this intent."}
                   </div>
                 </div>
               </div>
 
               {/* "Meet Your Host" Section (TRUST CORE) */}
-              <div className="space-y-4">
+              <div className="space-y-3 lg:space-y-4">
                 <div className="flex items-center gap-2 text-gray-400">
-                  <ShieldCheck size={18} />
-                  <h2 className="text-[10px] font-black uppercase tracking-[0.2em]">Meet Your Host</h2>
+                  <ShieldCheck size={16} />
+                  <h2 className="text-[9px] lg:text-[10px] font-black uppercase tracking-[0.2em]">Meet Your Host</h2>
                 </div>
-                <div className="bg-white border border-[#E5E7EB] rounded-[32px] p-10 flex flex-col md:flex-row gap-10 shadow-soft relative overflow-hidden group">
+                <div className="bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-[32px] p-8 lg:p-10 flex flex-col md:flex-row gap-8 lg:gap-10 shadow-soft relative overflow-hidden group">
                   <div className="absolute inset-0 bg-gradient-to-br from-[#064E3B]/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
                   
-                  <div className="relative z-10 flex flex-col items-center text-center space-y-4 shrink-0">
-                    <div className="w-24 h-24 rounded-full bg-[#064E3B] flex items-center justify-center text-white text-3xl font-bold border-4 border-white shadow-xl">
+                  <div className="relative z-10 flex flex-col items-center text-center space-y-3 shrink-0">
+                    <div className="w-20 h-20 lg:w-24 lg:h-24 rounded-full bg-[#064E3B] flex items-center justify-center text-white text-2xl lg:text-3xl font-bold border-4 border-white shadow-xl">
                       {activityData.host_display_name?.slice(0, 1) || 'H'}
                     </div>
                     <div className="space-y-1">
                       <div className="flex items-center justify-center gap-1.5">
-                        <p className="text-lg font-bold text-gray-900 uppercase tracking-tight">{activityData.host_display_name}</p>
-                        <ShieldCheck size={16} className="text-[#064E3B]" />
+                        <p className="text-base lg:text-lg font-bold text-gray-900 uppercase tracking-tight">{activityData.host_display_name}</p>
+                        <ShieldCheck size={14} className="text-[#064E3B]" />
                       </div>
-                      <p className="text-[10px] font-bold text-[#064E3B] uppercase tracking-widest bg-[#064E3B]/5 px-2 py-0.5 rounded-full inline-block">Verified Host</p>
+                      <p className="text-[9px] lg:text-[10px] font-bold text-[#064E3B] uppercase tracking-widest bg-[#064E3B]/5 px-2 py-0.5 rounded-full inline-block border border-[#064E3B]/10">Verified Host</p>
                     </div>
                   </div>
 
-                  <div className="relative z-10 flex-1 space-y-8">
-                    <div className="grid grid-cols-3 gap-6">
-                      <div className="space-y-1">
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Reputation</p>
-                        <p className="text-xl font-bold text-gray-900">{activityData.host_reliability_score || '4.9'} <span className="text-xs text-gray-400 ml-0.5">★</span></p>
+                  <div className="relative z-10 flex-1 space-y-6 lg:space-y-8">
+                    <div className="grid grid-cols-3 gap-4 lg:gap-6 border-b lg:border-none pb-4 lg:pb-0">
+                      <div className="space-y-1 text-center lg:text-left">
+                        <p className="text-[8px] lg:text-[10px] font-black text-gray-400 uppercase tracking-widest">Reputation</p>
+                        <p className="text-base lg:text-xl font-bold text-gray-900">{activityData.host_reliability_score || '4.9'} <span className="text-[10px] text-gray-400 ml-0.5">★</span></p>
                       </div>
-                      <div className="space-y-1">
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Hosted</p>
-                        <p className="text-xl font-bold text-gray-900">12+</p>
+                      <div className="space-y-1 text-center lg:text-left border-x lg:border-none px-2">
+                        <p className="text-[8px] lg:text-[10px] font-black text-gray-400 uppercase tracking-widest">Hosted</p>
+                        <p className="text-base lg:text-xl font-bold text-gray-900">12+</p>
                       </div>
-                      <div className="space-y-1">
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Member Since</p>
-                        <p className="text-xl font-bold text-gray-900">2023</p>
+                      <div className="space-y-1 text-center lg:text-left">
+                        <p className="text-[8px] lg:text-[10px] font-black text-gray-400 uppercase tracking-widest">Since</p>
+                        <p className="text-base lg:text-xl font-bold text-gray-900">2023</p>
                       </div>
                     </div>
                     <div className="space-y-2">
-                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none">About Host</p>
-                       <p className="text-sm text-gray-600 font-medium leading-relaxed">
+                       <p className="text-[9px] lg:text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none">About Host</p>
+                       <p className="text-xs lg:text-sm text-gray-600 font-medium leading-relaxed">
                          Active member of the community focusing on sports and outdoor activities. I value punctuality and clear communication.
                        </p>
                     </div>
@@ -267,25 +280,25 @@ export default function ActivityDetail() {
               </div>
 
               {/* "Who’s Coming" Section */}
-              <div className="space-y-4 pb-12">
-                <div className="flex items-center gap-2 text-gray-400">
-                  <Users size={18} />
-                  <h2 className="text-[10px] font-black uppercase tracking-[0.2em]">Who's Coming</h2>
+              <div className="space-y-3 lg:space-y-4 pb-12">
+                <div className="flex items-center gap-2 text-gray-400 px-1">
+                  <Users size={16} />
+                  <h2 className="text-[9px] lg:text-[10px] font-black uppercase tracking-[0.2em]">Who's Coming</h2>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 lg:gap-6">
                   {approvedParticipants.length > 0 ? approvedParticipants.map((p: any) => (
-                    <div key={p.id} className="bg-white border border-[#E5E7EB] rounded-2xl p-4 flex items-center gap-4 shadow-soft hover:border-[#064E3B]/20 transition-all group">
-                      <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-[#064E3B] font-bold text-xs shadow-inner">
+                    <div key={p.id} className="bg-white border border-[#E5E7EB] rounded-xl lg:rounded-2xl p-4 flex items-center gap-3 lg:gap-4 shadow-soft hover:border-[#064E3B]/20 transition-all group">
+                      <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-gray-50 flex items-center justify-center text-[#064E3B] font-bold text-[10px] shadow-inner border border-gray-100 shrink-0">
                         {p.user_display_name?.slice(0, 1) || 'U'}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-gray-900 truncate uppercase">{p.user_display_name}</p>
-                        <p className="text-[9px] font-bold text-[#064E3B] uppercase tracking-wider mt-0.5">Trusted Member</p>
+                        <p className="text-[10px] lg:text-xs font-bold text-gray-900 truncate uppercase">{p.user_display_name}</p>
+                        <p className="text-[8px] lg:text-[9px] font-bold text-[#064E3B] uppercase tracking-wider mt-0.5">Trusted</p>
                       </div>
                     </div>
                   )) : (
-                    <div className="col-span-full py-12 text-center bg-white border border-[#E5E7EB] rounded-3xl border-dashed">
-                      <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Be the first to join this intent</p>
+                    <div className="col-span-full py-10 lg:py-12 text-center bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-[32px] border-dashed">
+                      <p className="text-[10px] lg:text-xs font-bold text-gray-400 uppercase tracking-widest">Be the first to join</p>
                     </div>
                   )}
                 </div>
@@ -303,23 +316,23 @@ export default function ActivityDetail() {
           )}
         </div>
 
-        {/* Right Column: Action Widget (30% - Sticky) */}
-        <div className="col-span-12 lg:col-span-4">
-          <div className="sticky top-28 space-y-8">
-            <div className="bg-white border border-[#E5E7EB] rounded-[32px] p-10 shadow-soft-xl space-y-8 relative overflow-hidden">
+        {/* Right Column: Action Widget (Sticky) */}
+        <div className="order-2 lg:col-span-4 lg:block">
+          <div className="lg:sticky lg:top-28 space-y-6 lg:space-y-8">
+            <div className="bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-[32px] p-8 lg:p-10 shadow-soft-xl space-y-6 lg:space-y-8 relative overflow-hidden">
                <div className="absolute top-0 left-0 right-0 h-1 bg-[#064E3B]" />
                
                <div className="flex items-center justify-between">
                  <div className="space-y-1">
-                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Participation</p>
-                   <p className="text-2xl font-bold text-gray-900">
+                   <p className="text-[9px] lg:text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Participation</p>
+                   <p className="text-xl lg:text-2xl font-bold text-gray-900">
                      {activityData.is_free ? 'Free' : 'Self-Paid'}
                    </p>
                  </div>
                  <div className="text-right space-y-1">
-                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Availability</p>
+                   <p className="text-[9px] lg:text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Availability</p>
                    <p className={cn(
-                     "text-lg font-bold uppercase",
+                     "text-base lg:text-lg font-bold uppercase",
                      spotsLeft <= 3 ? "text-orange-600" : "text-gray-900"
                    )}>
                      {spotsLeft} spots left
@@ -332,14 +345,14 @@ export default function ActivityDetail() {
                    <button 
                      onClick={() => setIsCommitModalOpen(true)}
                      disabled={hasRestriction || activityData.status !== 'OPEN'}
-                     className="w-full py-4 bg-[#064E3B] text-white rounded-2xl font-bold text-sm uppercase tracking-widest shadow-lg shadow-[#064E3B]/20 transition-all hover:opacity-95 active:scale-95 disabled:opacity-50 disabled:grayscale"
+                     className="w-full py-4 bg-[#064E3B] text-white rounded-xl lg:rounded-2xl font-bold text-sm uppercase tracking-widest shadow-lg shadow-[#064E3B]/20 transition-all hover:opacity-95 active:scale-95 disabled:opacity-50 disabled:grayscale"
                    >
                      {activityData.status === 'FULL' ? 'Activity Full' : 'Request to Join'}
                    </button>
                  ) : (
                    <div className="space-y-4">
                      <div className={cn(
-                       "p-4 rounded-2xl text-center border font-bold uppercase text-[10px] tracking-widest",
+                       "p-4 rounded-xl lg:rounded-2xl text-center border font-bold uppercase text-[9px] lg:text-[10px] tracking-widest",
                        status === 'APPROVED' ? "bg-emerald-50 border-emerald-100 text-emerald-700" :
                        status === 'PENDING' ? "bg-amber-50 border-amber-100 text-amber-700" :
                        "bg-gray-100 border-gray-200 text-gray-500"
@@ -356,23 +369,23 @@ export default function ActivityDetail() {
                      )}
                    </div>
                  )}
-                 <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-2xl">
+                 <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-xl lg:rounded-2xl border border-gray-100">
                    <ShieldCheck size={16} className="text-[#064E3B] shrink-0 mt-0.5" />
-                   <p className="text-[10px] text-gray-500 font-medium leading-relaxed">
-                     Your trust score will be shared with the host upon requesting. Hosts prioritize participants with higher reliability scores.
+                   <p className="text-[10px] text-gray-500 font-medium leading-relaxed uppercase tracking-tighter">
+                     Your trust score will be shared with the host. Higher scores get priority access.
                    </p>
                  </div>
                </div>
             </div>
 
             {/* Small Map View Footer */}
-            <div className="bg-white border border-[#E5E7EB] rounded-[32px] overflow-hidden shadow-soft h-64 relative group">
+            <div className="bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-[32px] overflow-hidden shadow-soft h-56 lg:h-64 relative group">
                <ActivityLocationMap activityData={activityData} isRevealed={isRevealed} />
-               <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-md p-3 rounded-2xl border border-white/50 shadow-lg z-[1000] opacity-0 group-hover:opacity-100 transition-opacity">
+               <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md p-3 rounded-xl lg:rounded-2xl border border-white/50 shadow-lg z-[1000] opacity-100 lg:opacity-0 group-hover:opacity-100 transition-opacity">
                   <div className="flex items-center gap-2">
                     <MapPin size={14} className="text-[#064E3B]" />
-                    <p className="text-[10px] font-bold text-gray-900 uppercase truncate">
-                      {isRevealed ? activityData.venue_name : `${activityData.venue_locality} (Exact location hidden)`}
+                    <p className="text-[9px] lg:text-[10px] font-bold text-gray-900 uppercase truncate">
+                      {isRevealed ? activityData.venue_name : `${activityData.venue_locality} (Protected)`}
                     </p>
                   </div>
                </div>

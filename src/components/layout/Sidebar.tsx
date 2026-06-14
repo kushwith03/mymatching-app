@@ -49,7 +49,7 @@ export const Sidebar = () => {
   };
 
   return (
-    <aside className="w-[240px] bg-white border-r border-[#E5E7EB] h-screen sticky top-0 flex flex-col z-20">
+    <aside className="hidden lg:flex w-[240px] bg-white border-r border-[#E5E7EB] h-screen sticky top-0 flex-col z-20 shrink-0">
       {/* Top Section: Logo */}
       <div className="p-8">
         <h1 className="text-xl font-bold text-[#064E3B] tracking-tight">MyMatching</h1>
