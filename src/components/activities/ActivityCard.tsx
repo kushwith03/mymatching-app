@@ -10,9 +10,11 @@ function cn(...inputs: ClassValue[]) {
 
 interface ActivityCardProps {
   activity: any;
+  isActive?: boolean;
+  onHover?: (id: string | null) => void;
 }
 
-export default function ActivityCard({ activity }: ActivityCardProps) {
+export default function ActivityCard({ activity, isActive, onHover }: ActivityCardProps) {
   const navigate = useNavigate();
   
   const startTime = new Date(activity.start_time);
@@ -24,7 +26,14 @@ export default function ActivityCard({ activity }: ActivityCardProps) {
   return (
     <div 
       onClick={() => navigate(`/activities/${activity.id}`)}
-      className="bg-white border border-gray-100 rounded-xl overflow-hidden hover:border-trust-green/40 hover:shadow-2xl hover:shadow-black/[0.05] transition-all cursor-pointer group"
+      onMouseEnter={() => onHover?.(activity.id)}
+      onMouseLeave={() => onHover?.(null)}
+      className={cn(
+        "bg-white border rounded-xl overflow-hidden transition-all cursor-pointer group",
+        isActive 
+          ? "border-trust-green shadow-2xl shadow-trust-green/10 scale-[1.02] ring-2 ring-trust-green/5" 
+          : "border-gray-100 hover:border-trust-green/40 hover:shadow-2xl hover:shadow-black/[0.05]"
+      )}
     >
       {/* Layer 1: Visual Hook */}
       <div className="relative h-48">
