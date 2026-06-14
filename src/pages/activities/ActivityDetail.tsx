@@ -71,13 +71,15 @@ export default function ActivityDetail() {
     },
   });
 
-  const cancelRequestMutation = useMutation({
-    mutationFn: async (participationId: string) => {
-      const { data } = await api.patch(`/participations/${participationId}/cancel`);
+  const transitionMutation = useMutation({
+    mutationFn: async ({ participationId, status }: { participationId: string, status: string }) => {
+      const endpoint = `/participations/${participationId}/${status.toLowerCase()}`;
+      const { data } = await api.patch(endpoint);
       return data.participation;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['participation', id] });
+      queryClient.invalidateQueries({ queryKey: ['participants', id] });
       queryClient.invalidateQueries({ queryKey: ['activity', id] });
     },
   });
@@ -168,7 +170,7 @@ export default function ActivityDetail() {
                    <HostControls 
                      activityData={activityData}
                      participantsData={participantsData || []}
-                     onTransition={(data) => cancelRequestMutation.mutate(data.participationId)} 
+                     onTransition={(data) => transitionMutation.mutate(data)} 
                    />
                 </div>
               )}
@@ -214,10 +216,11 @@ export default function ActivityDetail() {
                    <HostControls 
                      activityData={activityData}
                      participantsData={participantsData || []}
-                     onTransition={(data) => cancelRequestMutation.mutate(data.participationId)} 
+                     onTransition={(data) => transitionMutation.mutate(data)} 
                    />
                 </div>
               )}
+
 
               {/* "The Plan" Section */}
               <div className="space-y-3 lg:space-y-4">
@@ -361,7 +364,7 @@ export default function ActivityDetail() {
                      </div>
                      {status === 'PENDING' && (
                        <button 
-                         onClick={() => cancelRequestMutation.mutate(participationData.id)}
+                         onClick={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
                          className="w-full py-3 border border-red-100 text-red-600 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-red-50 transition-colors"
                        >
                          Cancel Request
