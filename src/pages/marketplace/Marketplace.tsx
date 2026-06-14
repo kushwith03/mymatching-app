@@ -1,12 +1,11 @@
-import { useState, lazy, Suspense, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { Search, AlertCircle } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import ActivityCard from '@/components/activities/ActivityCard';
-
-const MarketplaceMap = lazy(() => import('./components/MarketplaceMap'));
+import MarketplaceMap from './components/MarketplaceMap';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -128,19 +127,13 @@ export default function Marketplace() {
 
         {/* Right Column: Interactive Map (60%) */}
         <div className="w-[60%] h-full bg-[#F3F4F6] relative">
-          <Suspense fallback={
-            <div className="absolute inset-0 flex items-center justify-center bg-white/80 backdrop-blur-sm z-10">
-              <div className="w-8 h-8 border-4 border-[#064E3B] border-t-transparent rounded-full animate-spin" />
-            </div>
-          }>
-            <MarketplaceMap 
-              activities={data?.activities || []} 
-              userLocation={filters.lat && filters.lng ? { lat: filters.lat, lng: filters.lng } : undefined}
-              activeActivityId={activeActivityId}
-              onActivityHover={setActiveActivityId}
-              onMarkerClick={handleMarkerClick}
-            />
-          </Suspense>
+          <MarketplaceMap 
+            activities={data?.activities || []} 
+            userLocation={filters.lat && filters.lng ? { lat: filters.lat, lng: filters.lng } : undefined}
+            activeActivityId={activeActivityId}
+            onActivityHover={setActiveActivityId}
+            onMarkerClick={handleMarkerClick}
+          />
         </div>
       </div>
     </div>

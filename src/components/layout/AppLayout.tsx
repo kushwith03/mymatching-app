@@ -32,10 +32,8 @@ export const AppLayout = () => {
         </header>
 
         {/* Page Content */}
-        <div className="flex-1 overflow-auto">
-          <div className="max-w-[1920px] mx-auto min-h-full">
-            <Outlet />
-          </div>
+        <div className="flex-1 flex flex-col min-h-0">
+          <Outlet />
         </div>
       </main>
       <FeedbackModal />
