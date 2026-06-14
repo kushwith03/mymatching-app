@@ -18,6 +18,7 @@ export default function CreateActivity() {
     description: '',
     category: 'INDOOR',
     venue_name: '',
+    venue_locality: '',
     latitude: 12.9716, // Default Bangalore
     longitude: 77.5946,
     start_time: '',
@@ -172,16 +173,27 @@ export default function CreateActivity() {
                   <h2 className="text-sm font-black uppercase tracking-widest">Location</h2>
                 </div>
                 <div className="space-y-4 text-left">
-                  <div>
+                  <div className="col-span-2">
                     <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Venue Name</label>
                     <input 
                       type="text" 
                       required
-                      maxLength={100}
                       value={formData.venue_name}
                       onChange={(e) => setFormData({...formData, venue_name: e.target.value})}
-                      placeholder="e.g. Decathlon Arena"
-                      className="w-full px-5 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold"
+                      placeholder="e.g. Starbucks, Indiranagar"
+                      className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold"
+                    />
+                  </div>
+
+                  <div className="col-span-2">
+                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Locality / Area</label>
+                    <input 
+                      type="text" 
+                      required
+                      value={formData.venue_locality}
+                      onChange={(e) => setFormData({...formData, venue_locality: e.target.value})}
+                      placeholder="e.g. Indiranagar, HSR Layout"
+                      className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold"
                     />
                     <p className="text-[8px] font-bold text-gray-300 uppercase tracking-widest mt-1 text-right">{formData.venue_name.length} / 100</p>
                   </div>
