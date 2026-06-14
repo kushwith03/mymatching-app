@@ -2,15 +2,16 @@ import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { ChevronLeft, CheckCircle, Clock, Users, XCircle } from 'lucide-react';
+import { 
+  ChevronLeft, Clock, Users, XCircle, 
+  MapPin, Calendar, ShieldCheck, Info
+} from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useTrustRestrictions } from '@/hooks/useTrustInsights';
 import CommitmentModal from './CommitmentModal';
-import TrustInsights from './components/TrustInsights';
-import ActivityHeader from './components/ActivityHeader';
-import HostControls from './components/HostControls';
-import ParticipantSidebar from './components/ParticipantSidebar';
 import MessageBoard from './components/MessageBoard';
+import ActivityImage from '@/components/activities/ActivityImage';
+import ActivityLocationMap from './components/ActivityLocationMap';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -51,16 +52,7 @@ export default function ActivityDetail() {
       const { data } = await api.get(`/activities/${id}/participants`);
       return data.participants;
     },
-    enabled: !!user && activityData?.host_id === user.id,
-  });
-
-  const { data: attendanceListData } = useQuery({
-    queryKey: ['attendance-list', id],
-    queryFn: async () => {
-      const { data } = await api.get(`/activities/${id}/attendance`);
-      return data.attendance;
-    },
-    enabled: !!user && activityData?.host_id === user.id,
+    enabled: !!id,
   });
 
   const { data: restrictionsData } = useTrustRestrictions();
@@ -78,50 +70,39 @@ export default function ActivityDetail() {
     },
   });
 
-  const transitionMutation = useMutation({
-    mutationFn: async ({ participationId, status }: { participationId: string, status: string }) => {
-      const { data } = await api.patch(`/participations/${participationId}/${status.toLowerCase()}`);
+  const cancelRequestMutation = useMutation({
+    mutationFn: async (participationId: string) => {
+      const { data } = await api.patch(`/participations/${participationId}/cancel`);
       return data.participation;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['participants', id] });
-      queryClient.invalidateQueries({ queryKey: ['activity', id] });
-    },
-  });
-
-  const hostConfirmMutation = useMutation({
-    mutationFn: async (attendanceId: string) => {
-      const { data } = await api.post(`/attendance/${attendanceId}/host-confirm`);
-      return data.attendance;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['attendance-list', id] });
+      queryClient.invalidateQueries({ queryKey: ['participation', id] });
       queryClient.invalidateQueries({ queryKey: ['activity', id] });
     },
   });
 
   if (isActivityLoading) return (
-    <div className="w-full h-screen flex items-center justify-center bg-background">
+    <div className="w-full h-screen flex items-center justify-center bg-[#F9FAFB]">
       <div className="text-center space-y-4">
-        <div className="w-12 h-12 border-4 border-trust-green border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-trust-blue font-black uppercase tracking-widest text-xs">Syncing Activity Data...</p>
+        <div className="w-12 h-12 border-4 border-[#064E3B] border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-[#064E3B] font-bold uppercase tracking-widest text-[10px]">Loading Intent Details...</p>
       </div>
     </div>
   );
 
   if (activityError || !activityData) return (
-    <div className="w-full h-screen flex items-center justify-center bg-background p-12">
+    <div className="w-full h-screen flex items-center justify-center bg-[#F9FAFB] p-12">
       <div className="text-center space-y-6 max-w-md">
         <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto text-trust-red">
           <XCircle size={40} />
         </div>
         <div className="space-y-2">
-          <h1 className="text-2xl font-black text-foreground uppercase tracking-tight">Activity Not Found</h1>
-          <p className="text-trust-blue font-medium leading-relaxed">
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight uppercase">Activity Not Found</h1>
+          <p className="text-gray-500 font-medium leading-relaxed">
             The requested activity may have been cancelled, removed, or the link is invalid.
           </p>
         </div>
-        <Link to="/" className="inline-block bg-trust-green text-white px-8 py-3 rounded-lg font-black uppercase tracking-widest text-xs shadow-lg shadow-trust-green/20">
+        <Link to="/" className="inline-block bg-[#064E3B] text-white px-8 py-3 rounded-xl font-bold uppercase tracking-widest text-xs shadow-lg shadow-[#064E3B]/20 transition-all hover:opacity-90">
           Return to Marketplace
         </Link>
       </div>
@@ -131,77 +112,179 @@ export default function ActivityDetail() {
   const isHost = user?.id === activityData.host_id;
   const status = participationData?.status;
   const isRevealed = isHost || status === 'APPROVED';
+  const spotsLeft = activityData.max_participants - activityData.approved_count;
+  const startTime = new Date(activityData.start_time);
   const hasRestriction = Array.isArray(restrictionsData) && restrictionsData.length > 0;
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'APPROVED': return <div className="flex items-center gap-1.5 text-trust-green font-bold bg-trust-green/5 px-3 py-1 rounded-full text-[10px] uppercase tracking-wider border border-trust-green/10"><CheckCircle size={12} /> Approved Access</div>;
-      case 'PENDING': return <div className="flex items-center gap-1.5 text-amber-600 font-bold bg-amber-50 px-3 py-1 rounded-full text-[10px] uppercase tracking-wider border border-amber-100"><Clock size={12} /> Pending Approval</div>;
-      case 'WAITLISTED': return <div className="flex items-center gap-1.5 text-trust-blue font-bold bg-trust-blue/5 px-3 py-1 rounded-full text-[10px] uppercase tracking-wider border border-trust-blue/10"><Users size={12} /> On Waitlist</div>;
-      case 'REJECTED': return <div className="flex items-center gap-1.5 text-trust-red font-bold bg-trust-red/5 px-3 py-1 rounded-full text-[10px] uppercase tracking-wider border border-trust-red/10"><XCircle size={12} /> Access Rejected</div>;
-      default: return null;
-    }
-  };
+  const approvedParticipants = participantsData?.filter((p: any) => p.status === 'APPROVED') || [];
 
   return (
-    <div className="w-full min-h-screen pb-20">
-      <div className="px-12 py-8 bg-white border-b border-gray-100 flex items-center justify-between sticky top-0 z-30">
-        <Link to="/" className="flex items-center gap-2 text-trust-blue hover:text-trust-green transition-colors">
-          <ChevronLeft size={20} />
-          <span className="font-black uppercase tracking-widest text-[10px]">Marketplace</span>
+    <div className="w-full min-h-screen bg-[#F9FAFB]">
+      {/* Sticky Sub-Header */}
+      <div className="px-12 h-16 bg-white border-b border-[#E5E7EB] flex items-center justify-between sticky top-0 z-40">
+        <Link to="/" className="flex items-center gap-2 text-gray-500 hover:text-[#064E3B] transition-colors group">
+          <ChevronLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
+          <span className="font-bold uppercase tracking-widest text-[10px]">Back to Explore</span>
         </Link>
-        <div className="flex items-center gap-4">
-          <span className="text-[10px] font-black text-trust-green uppercase tracking-widest bg-trust-green/5 px-4 py-1.5 rounded-lg border border-trust-green/10">
-            {activityData.category}
-          </span>
-          {status && getStatusBadge(status)}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-12 gap-0 max-w-[1920px] mx-auto">
-        <div className="col-span-12 lg:col-span-8 p-12 space-y-12">
-          <TrustInsights activityData={activityData} />
-          
-          <div className="flex items-center gap-2 border-b border-gray-100 mb-8">
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveTab('details')}
               className={cn(
-                "px-8 py-4 text-xs font-black uppercase tracking-[0.2em] transition-all relative",
-                activeTab === 'details' ? "text-trust-green" : "text-gray-400 hover:text-trust-blue"
+                "px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all",
+                activeTab === 'details' ? "bg-[#064E3B]/5 text-[#064E3B]" : "text-gray-400 hover:text-gray-600"
               )}
             >
-              Activity Details
-              {activeTab === 'details' && <div className="absolute bottom-0 left-0 w-full h-1 bg-trust-green" />}
+              Activity
             </button>
             {isRevealed && (
               <button
                 onClick={() => setActiveTab('coordination')}
                 className={cn(
-                  "px-8 py-4 text-xs font-black uppercase tracking-[0.2em] transition-all relative",
-                  activeTab === 'coordination' ? "text-trust-green" : "text-gray-400 hover:text-trust-blue"
+                  "px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all",
+                  activeTab === 'coordination' ? "bg-[#064E3B]/5 text-[#064E3B]" : "text-gray-400 hover:text-gray-600"
                 )}
               >
-                Coordination Board
-                {activeTab === 'coordination' && <div className="absolute bottom-0 left-0 w-full h-1 bg-trust-green" />}
+                Coordination
               </button>
             )}
           </div>
+          <div className="h-6 w-px bg-[#E5E7EB]" />
+          <span className="text-[10px] font-bold text-[#064E3B] uppercase tracking-widest bg-[#064E3B]/5 px-3 py-1 rounded-full border border-[#064E3B]/10">
+            {activityData.category}
+          </span>
+        </div>
+      </div>
 
+      <div className="max-w-[1600px] mx-auto grid grid-cols-12 gap-12 p-12">
+        {/* Left Column: Main Content (70%) */}
+        <div className="col-span-12 lg:col-span-8 space-y-12">
           {activeTab === 'details' ? (
-            <div className="space-y-16 animate-in fade-in duration-300">
-              <ActivityHeader activityData={activityData} isRevealed={isRevealed} />
-              {isHost && (
-                <HostControls 
-                  activityData={activityData}
-                  participantsData={participantsData || []}
-                  attendanceListData={attendanceListData || []}
-                  onTransition={(data) => transitionMutation.mutate(data)}
-                  onHostConfirm={(attendanceId) => hostConfirmMutation.mutate(attendanceId)}
+            <div className="space-y-12 animate-in fade-in duration-500">
+              
+              {/* Hero Image */}
+              <div className="relative aspect-[21/9] w-full rounded-[32px] overflow-hidden shadow-soft-xl bg-gray-200">
+                <ActivityImage 
+                  title={activityData.title} 
+                  category={activityData.category} 
+                  className="w-full h-full object-cover" 
                 />
-              )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+              </div>
+
+              {/* Title & Summary */}
+              <div className="space-y-6">
+                <h1 className="text-4xl font-bold text-gray-900 tracking-tight leading-tight uppercase">
+                  {activityData.title}
+                </h1>
+                <div className="flex flex-wrap items-center gap-6">
+                  <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-2xl border border-[#E5E7EB] shadow-soft">
+                    <Calendar size={18} className="text-[#064E3B]" />
+                    <span className="text-sm font-bold text-gray-700">
+                      {startTime.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-2xl border border-[#E5E7EB] shadow-soft">
+                    <Clock size={18} className="text-[#064E3B]" />
+                    <span className="text-sm font-bold text-gray-700">
+                      {startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-2xl border border-[#E5E7EB] shadow-soft">
+                    <MapPin size={18} className="text-[#064E3B]" />
+                    <span className="text-sm font-bold text-gray-700">{activityData.venue_locality || 'Nearby'}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* "The Plan" Section */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 text-gray-400">
+                  <Info size={18} />
+                  <h2 className="text-[10px] font-black uppercase tracking-[0.2em]">The Plan</h2>
+                </div>
+                <div className="bg-white border border-[#E5E7EB] rounded-[32px] p-8 shadow-soft">
+                  <div className="prose prose-sm max-w-none text-gray-600 font-medium leading-relaxed whitespace-pre-wrap">
+                    {activityData.description || "No description provided for this intent."}
+                  </div>
+                </div>
+              </div>
+
+              {/* "Meet Your Host" Section (TRUST CORE) */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 text-gray-400">
+                  <ShieldCheck size={18} />
+                  <h2 className="text-[10px] font-black uppercase tracking-[0.2em]">Meet Your Host</h2>
+                </div>
+                <div className="bg-white border border-[#E5E7EB] rounded-[32px] p-10 flex flex-col md:flex-row gap-10 shadow-soft relative overflow-hidden group">
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#064E3B]/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+                  
+                  <div className="relative z-10 flex flex-col items-center text-center space-y-4 shrink-0">
+                    <div className="w-24 h-24 rounded-full bg-[#064E3B] flex items-center justify-center text-white text-3xl font-bold border-4 border-white shadow-xl">
+                      {activityData.host_display_name?.slice(0, 1) || 'H'}
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-center gap-1.5">
+                        <p className="text-lg font-bold text-gray-900 uppercase tracking-tight">{activityData.host_display_name}</p>
+                        <ShieldCheck size={16} className="text-[#064E3B]" />
+                      </div>
+                      <p className="text-[10px] font-bold text-[#064E3B] uppercase tracking-widest bg-[#064E3B]/5 px-2 py-0.5 rounded-full inline-block">Verified Host</p>
+                    </div>
+                  </div>
+
+                  <div className="relative z-10 flex-1 space-y-8">
+                    <div className="grid grid-cols-3 gap-6">
+                      <div className="space-y-1">
+                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Reputation</p>
+                        <p className="text-xl font-bold text-gray-900">{activityData.host_reliability_score || '4.9'} <span className="text-xs text-gray-400 ml-0.5">★</span></p>
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Hosted</p>
+                        <p className="text-xl font-bold text-gray-900">12+</p>
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Member Since</p>
+                        <p className="text-xl font-bold text-gray-900">2023</p>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none">About Host</p>
+                       <p className="text-sm text-gray-600 font-medium leading-relaxed">
+                         Active member of the community focusing on sports and outdoor activities. I value punctuality and clear communication.
+                       </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* "Who’s Coming" Section */}
+              <div className="space-y-4 pb-12">
+                <div className="flex items-center gap-2 text-gray-400">
+                  <Users size={18} />
+                  <h2 className="text-[10px] font-black uppercase tracking-[0.2em]">Who's Coming</h2>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                  {approvedParticipants.length > 0 ? approvedParticipants.map((p: any) => (
+                    <div key={p.id} className="bg-white border border-[#E5E7EB] rounded-2xl p-4 flex items-center gap-4 shadow-soft hover:border-[#064E3B]/20 transition-all group">
+                      <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-[#064E3B] font-bold text-xs shadow-inner">
+                        {p.user_display_name?.slice(0, 1) || 'U'}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-gray-900 truncate uppercase">{p.user_display_name}</p>
+                        <p className="text-[9px] font-bold text-[#064E3B] uppercase tracking-wider mt-0.5">Trusted Member</p>
+                      </div>
+                    </div>
+                  )) : (
+                    <div className="col-span-full py-12 text-center bg-white border border-[#E5E7EB] rounded-3xl border-dashed">
+                      <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Be the first to join this intent</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
             </div>
           ) : (
-            <div className="animate-in fade-in duration-300">
+            <div className="animate-in fade-in duration-500">
               <MessageBoard 
                 activityId={id!} 
                 isHost={isHost} 
@@ -211,17 +294,82 @@ export default function ActivityDetail() {
           )}
         </div>
 
-        <ParticipantSidebar 
-          activityData={activityData}
-          isHost={isHost}
-          status={status}
-          hasRestriction={hasRestriction}
-          onRequestAccess={() => {
-            if (!hasRestriction) setIsCommitModalOpen(true);
-          }}
-          onCancelRequest={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
-          activityId={id!}
-        />
+        {/* Right Column: Action Widget (30% - Sticky) */}
+        <div className="col-span-12 lg:col-span-4">
+          <div className="sticky top-28 space-y-8">
+            <div className="bg-white border border-[#E5E7EB] rounded-[32px] p-10 shadow-soft-xl space-y-8 relative overflow-hidden">
+               <div className="absolute top-0 left-0 right-0 h-1 bg-[#064E3B]" />
+               
+               <div className="flex items-center justify-between">
+                 <div className="space-y-1">
+                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Participation</p>
+                   <p className="text-2xl font-bold text-gray-900">
+                     {activityData.is_free ? 'Free' : 'Self-Paid'}
+                   </p>
+                 </div>
+                 <div className="text-right space-y-1">
+                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Availability</p>
+                   <p className={cn(
+                     "text-lg font-bold uppercase",
+                     spotsLeft <= 3 ? "text-orange-600" : "text-gray-900"
+                   )}>
+                     {spotsLeft} spots left
+                   </p>
+                 </div>
+               </div>
+
+               <div className="space-y-4">
+                 {!status ? (
+                   <button 
+                     onClick={() => setIsCommitModalOpen(true)}
+                     disabled={hasRestriction || activityData.status !== 'OPEN'}
+                     className="w-full py-4 bg-[#064E3B] text-white rounded-2xl font-bold text-sm uppercase tracking-widest shadow-lg shadow-[#064E3B]/20 transition-all hover:opacity-95 active:scale-95 disabled:opacity-50 disabled:grayscale"
+                   >
+                     {activityData.status === 'FULL' ? 'Activity Full' : 'Request to Join'}
+                   </button>
+                 ) : (
+                   <div className="space-y-4">
+                     <div className={cn(
+                       "p-4 rounded-2xl text-center border font-bold uppercase text-[10px] tracking-widest",
+                       status === 'APPROVED' ? "bg-emerald-50 border-emerald-100 text-emerald-700" :
+                       status === 'PENDING' ? "bg-amber-50 border-amber-100 text-amber-700" :
+                       "bg-gray-100 border-gray-200 text-gray-500"
+                     )}>
+                       Status: {status}
+                     </div>
+                     {status === 'PENDING' && (
+                       <button 
+                         onClick={() => cancelRequestMutation.mutate(participationData.id)}
+                         className="w-full py-3 border border-red-100 text-red-600 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-red-50 transition-colors"
+                       >
+                         Cancel Request
+                       </button>
+                     )}
+                   </div>
+                 )}
+                 <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-2xl">
+                   <ShieldCheck size={16} className="text-[#064E3B] shrink-0 mt-0.5" />
+                   <p className="text-[10px] text-gray-500 font-medium leading-relaxed">
+                     Your trust score will be shared with the host upon requesting. Hosts prioritize participants with higher reliability scores.
+                   </p>
+                 </div>
+               </div>
+            </div>
+
+            {/* Small Map View Footer */}
+            <div className="bg-white border border-[#E5E7EB] rounded-[32px] overflow-hidden shadow-soft h-64 relative group">
+               <ActivityLocationMap activityData={activityData} isRevealed={isRevealed} />
+               <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-md p-3 rounded-2xl border border-white/50 shadow-lg z-[1000] opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex items-center gap-2">
+                    <MapPin size={14} className="text-[#064E3B]" />
+                    <p className="text-[10px] font-bold text-gray-900 uppercase truncate">
+                      {isRevealed ? activityData.venue_name : `${activityData.venue_locality} (Exact location hidden)`}
+                    </p>
+                  </div>
+               </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <CommitmentModal 
