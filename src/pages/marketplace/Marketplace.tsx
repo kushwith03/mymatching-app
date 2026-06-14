@@ -20,7 +20,7 @@ export default function Marketplace() {
   
   const [filters, setFilters] = useState({
     category: '',
-    distance: 10000, // 10km
+    distance: 500000, // 500km for Beta
     query: '',
     lat: undefined as number | undefined,
     lng: undefined as number | undefined,

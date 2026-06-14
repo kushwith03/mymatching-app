@@ -46,10 +46,10 @@ export default function MarketplaceMap({
   useEffect(() => {
     if (userLocation) {
       setMapCenter([userLocation.lat, userLocation.lng]);
-    } else if (activities.length > 0 && activities[0].location_point) {
+    } else if (activities.length > 0 && (activities[0].location_blurred || activities[0].location_point)) {
       // If we have activities but no user location, center on first activity
       // location_point might be a string or object from PostGIS/Knex
-      const point = activities[0].location_point;
+      const point = activities[0].location_blurred || activities[0].location_point;
       if (typeof point === 'object' && point.x && point.y) {
           setMapCenter([point.y, point.x]);
       }
@@ -86,7 +86,7 @@ export default function MarketplaceMap({
         <ChangeView center={mapCenter} />
 
         {activities.map((activity) => {
-          const position = parsePoint(activity.location_point);
+          const position = parsePoint(activity.location_blurred);
           if (!position) return null;
 
           const isActive = activeActivityId === activity.id;
