@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '@/lib/api';
-import { MapPin, Users, Info, ChevronLeft, LayoutGrid, Clock, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { MapPin, Users, Info, ChevronLeft, LayoutGrid, Clock, ShieldCheck, ShieldAlert, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import LocationPicker from '@/components/activities/LocationPicker';
@@ -25,6 +25,8 @@ export default function CreateActivity() {
     start_time: '',
     end_time: '',
     max_participants: 4,
+    min_reliability_score: 0,
+    require_identity_tier: 0,
   });
 
   const handleLocationSelect = (loc: { lat: number; lng: number; address: string; locality: string }) => {
@@ -217,6 +219,52 @@ export default function CreateActivity() {
                   </div>
                 </div>
               </section>
+            </div>
+
+            {/* Host Requirements */}
+            <div className="pt-6 border-t border-gray-100 space-y-6">
+              <div className="flex items-center gap-3 text-[#064E3B]">
+                <ShieldCheck size={20} />
+                <h2 className="text-sm font-black uppercase tracking-widest">Join Requirements</h2>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-8">
+                <div>
+                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Required Identity Tier</label>
+                  <select 
+                    value={formData.require_identity_tier}
+                    onChange={(e) => setFormData({...formData, require_identity_tier: parseInt(e.target.value)})}
+                    className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all bg-white font-bold"
+                  >
+                    <option value="0">Any Member</option>
+                    <option value="1">Mobile Verified</option>
+                    <option value="2">Gov ID Verified</option>
+                  </select>
+                  <p className="text-[8px] font-bold text-gray-400 uppercase tracking-widest mt-2">Minimum verification level to request access.</p>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Min Reliability Score</label>
+                  <div className="relative">
+                    <Star className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
+                    <input 
+                      type="number" 
+                      min="0"
+                      max="1000"
+                      step="50"
+                      required
+                      value={formData.min_reliability_score === 0 ? '' : formData.min_reliability_score}
+                      onChange={(e) => {
+                        const val = parseInt(e.target.value) || 0;
+                        setFormData({...formData, min_reliability_score: Math.min(1000, Math.max(0, val))});
+                      }}
+                      placeholder="e.g. 800"
+                      className="w-full pl-12 pr-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold"
+                    />
+                  </div>
+                  <p className="text-[8px] font-bold text-gray-400 uppercase tracking-widest mt-2">0 - 1000 range. Recommended: 750+ for serious intents.</p>
+                </div>
+              </div>
             </div>
           </div>
 

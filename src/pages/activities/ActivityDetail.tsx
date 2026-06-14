@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { 
   ChevronLeft, Clock, Users, XCircle, 
-  MapPin, Calendar, ShieldCheck, Info
+  MapPin, Calendar, ShieldCheck, Info, Star
 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useTrustRestrictions } from '@/hooks/useTrustInsights';
@@ -120,6 +120,20 @@ export default function ActivityDetail() {
   const hasRestriction = Array.isArray(restrictionsData) && restrictionsData.length > 0;
 
   const approvedParticipants = participantsData?.filter((p: any) => p.status === 'APPROVED') || [];
+
+  const userScore = user ? parseFloat((user as any).reliability_score || '5.0') * 200 : 0;
+  const meetsScoreReq = !activityData.min_reliability_score || userScore >= activityData.min_reliability_score;
+  const meetsTierReq = !activityData.require_identity_tier || (user?.identity_tier || 0) >= activityData.require_identity_tier;
+  const canRequest = meetsScoreReq && meetsTierReq;
+
+  const getRequirementLabel = () => {
+    if (!meetsScoreReq) return `Min Score ${activityData.min_reliability_score} Required`;
+    if (!meetsTierReq) {
+      const tierLabel = activityData.require_identity_tier === 2 ? 'Gov ID' : 'Mobile';
+      return `${tierLabel} Verification Required`;
+    }
+    return null;
+  };
 
   return (
     <div className="w-full min-h-screen bg-[#F9FAFB]">
@@ -344,13 +358,40 @@ export default function ActivityDetail() {
                </div>
 
                <div className="space-y-4">
+                 {/* Join Requirements Display */}
+                 {(activityData.min_reliability_score > 0 || activityData.require_identity_tier > 0) && (
+                   <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 space-y-3">
+                     <p className="text-[8px] font-black text-gray-400 uppercase tracking-widest">Host Requirements</p>
+                     <div className="flex flex-wrap gap-2">
+                        {activityData.min_reliability_score > 0 && (
+                          <div className={cn(
+                            "flex items-center gap-1.5 px-2 py-1 rounded-md text-[9px] font-bold uppercase",
+                            meetsScoreReq ? "bg-[#064E3B]/5 text-[#064E3B]" : "bg-red-50 text-red-600"
+                          )}>
+                            <Star size={10} className={meetsScoreReq ? "fill-[#064E3B]" : "fill-red-600"} />
+                            RS {activityData.min_reliability_score}+
+                          </div>
+                        )}
+                        {activityData.require_identity_tier > 0 && (
+                          <div className={cn(
+                            "flex items-center gap-1.5 px-2 py-1 rounded-md text-[9px] font-bold uppercase",
+                            meetsTierReq ? "bg-[#064E3B]/5 text-[#064E3B]" : "bg-red-50 text-red-600"
+                          )}>
+                            <ShieldCheck size={10} />
+                            {activityData.require_identity_tier === 2 ? 'Gov ID' : 'Phone'} Verified
+                          </div>
+                        )}
+                     </div>
+                   </div>
+                 )}
+
                  {!status ? (
                    <button 
                      onClick={() => setIsCommitModalOpen(true)}
-                     disabled={hasRestriction || activityData.status !== 'OPEN'}
+                     disabled={hasRestriction || activityData.status !== 'OPEN' || !canRequest}
                      className="w-full py-4 bg-[#064E3B] text-white rounded-xl lg:rounded-2xl font-bold text-sm uppercase tracking-widest shadow-lg shadow-[#064E3B]/20 transition-all hover:opacity-95 active:scale-95 disabled:opacity-50 disabled:grayscale"
                    >
-                     {activityData.status === 'FULL' ? 'Activity Full' : 'Request to Join'}
+                     {activityData.status === 'FULL' ? 'Activity Full' : getRequirementLabel() || 'Request to Join'}
                    </button>
                  ) : (
                    <div className="space-y-4">

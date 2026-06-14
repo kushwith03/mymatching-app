@@ -7,6 +7,7 @@ import VerifyOTP from '@/pages/auth/VerifyOTP';
 import Marketplace from '@/pages/marketplace/Marketplace';
 import ActivityDetail from '@/pages/activities/ActivityDetail';
 import CreateActivity from '@/pages/activities/CreateActivity';
+import EditActivity from '@/pages/activities/EditActivity';
 import MyActivities from '@/pages/activities/MyActivities';
 import TrustDashboard from '@/pages/trust/TrustDashboard';
 import TrustProfile from '@/pages/trust/TrustProfile';
@@ -49,6 +50,7 @@ function App() {
                 <Route index element={<Marketplace />} />
                 <Route path="activities/create" element={<CreateActivity />} />
                 <Route path="activities/:id" element={<ActivityDetail />} />
+                <Route path="activities/:id/edit" element={<EditActivity />} />
                 <Route path="activities" element={<MyActivities />} />
                 <Route path="trust" element={<TrustDashboard />} />
                 <Route path="profile" element={<ProfileSettings />} />

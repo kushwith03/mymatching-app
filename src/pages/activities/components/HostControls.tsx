@@ -175,10 +175,13 @@ export default function HostControls({
               </div>
 
               <div className="pt-6 border-t border-gray-100 flex items-center justify-between">
-                 <button className="flex items-center gap-2 text-[9px] font-bold text-gray-400 uppercase tracking-widest hover:text-[#064E3B] transition-colors">
+                 <Link 
+                    to={`/activities/${activityData.id}/edit`}
+                    className="flex items-center gap-2 text-[9px] font-bold text-gray-400 uppercase tracking-widest hover:text-[#064E3B] transition-colors"
+                 >
                     <Edit3 size={14} />
                     Edit
-                 </button>
+                 </Link>
                  <button className="flex items-center gap-2 text-[9px] font-bold text-red-400 uppercase tracking-widest hover:text-red-600 transition-colors">
                     <X size={14} />
                     Cancel
