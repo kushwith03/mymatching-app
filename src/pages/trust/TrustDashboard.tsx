@@ -3,7 +3,7 @@ import api from '@/lib/api';
 import { 
   ShieldCheck, History, 
   CheckCircle2, Star,
-  Smartphone, Mail, GraduationCap, Clock, HelpCircle, ChevronRight
+  Smartphone, Mail, Clock, HelpCircle
 } from 'lucide-react';
 import { useTrustOutcomes } from '@/hooks/useTrustInsights';
 import ReviewPrompt from '@/pages/activities/ReviewPrompt';
@@ -112,7 +112,6 @@ export default function TrustDashboard() {
               { label: 'Gov ID', status: identity_tier >= 2 ? 'Verified' : 'Unverified', icon: ShieldCheck, checked: identity_tier >= 2 },
               { label: 'Mobile', status: trustData.phone_number ? 'Verified' : 'Unverified', icon: Smartphone, checked: !!trustData.phone_number },
               { label: 'Email', status: 'Verified', icon: Mail, checked: true },
-              { label: 'University / Work', status: 'Not Linked', icon: GraduationCap, checked: false, cta: 'Link to Boost Trust' },
             ].map((item, idx) => (
               <div key={idx} className="bg-white border border-[#E5E7EB] rounded-2xl p-6 flex flex-col justify-between shadow-soft hover:shadow-soft-lg hover:border-[#064E3B]/20 transition-all group">
                 <div className="flex items-center justify-between">
@@ -134,12 +133,6 @@ export default function TrustDashboard() {
                     "text-sm font-bold mt-1",
                     item.checked ? "text-gray-900" : "text-gray-500"
                   )}>{item.status}</p>
-                  {item.cta && (
-                    <button className="mt-3 px-3 py-1.5 bg-[#064E3B]/5 text-[#064E3B] text-[10px] font-bold uppercase tracking-wider rounded-lg hover:bg-[#064E3B]/10 transition-colors flex items-center gap-1 group">
-                      {item.cta}
-                      <ChevronRight size={10} className="group-hover:translate-x-0.5 transition-transform" />
-                    </button>
-                  )}
                 </div>
               </div>
             ))}

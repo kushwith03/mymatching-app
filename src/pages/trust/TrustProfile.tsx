@@ -1,13 +1,15 @@
+import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTrustProfile } from '@/hooks/useTrustProfile';
 import { useTrustOutcomes } from '@/hooks/useTrustInsights';
 import { 
   ShieldCheck, History, CheckCircle2, Star, 
-  Mail, Smartphone, Link2, GraduationCap, 
+  Mail, Smartphone, 
   Flag, ChevronLeft, Calendar, Award
 } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import ReportUserModal from '@/components/trust/ReportUserModal';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -16,6 +18,8 @@ function cn(...inputs: ClassValue[]) {
 export default function TrustProfile() {
   const { username } = useParams<{ username: string }>();
   const { data: profile, isLoading, error } = useTrustProfile(username, 'username');
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  
   useTrustOutcomes(profile?.id);
 
   if (isLoading) return (
@@ -131,20 +135,12 @@ export default function TrustProfile() {
                  
                  <div className="pt-6 border-t border-gray-50 flex flex-wrap gap-4">
                     <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 rounded-xl border border-gray-100 text-gray-400 group">
-                       <Mail size={14} className={cn(true && "text-[#064E3B]")} />
+                       <Mail size={14} className="text-[#064E3B]" />
                        <span className="text-[10px] font-bold uppercase tracking-tight">Email Verified</span>
                     </div>
                     <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 rounded-xl border border-gray-100 text-gray-400">
                        <Smartphone size={14} className={cn(profile.phone_number && "text-[#064E3B]")} />
                        <span className="text-[10px] font-bold uppercase tracking-tight">Mobile Linked</span>
-                    </div>
-                    <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 rounded-xl border border-gray-100 text-gray-400">
-                       <Link2 size={14} />
-                       <span className="text-[10px] font-bold uppercase tracking-tight opacity-50">LinkedIn</span>
-                    </div>
-                    <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 rounded-xl border border-gray-100 text-gray-400">
-                       <GraduationCap size={14} />
-                       <span className="text-[10px] font-bold uppercase tracking-tight opacity-50">University</span>
                     </div>
                  </div>
               </div>
@@ -193,7 +189,10 @@ export default function TrustProfile() {
                     <History size={16} className="text-gray-400" />
                     Activity History
                  </button>
-                 <button className="w-full py-4 bg-white border border-red-50 text-red-500 rounded-2xl font-bold text-xs uppercase tracking-widest shadow-soft hover:bg-red-50 transition-all flex items-center justify-center gap-3">
+                 <button 
+                    onClick={() => setIsReportModalOpen(true)}
+                    className="w-full py-4 bg-white border border-red-50 text-red-500 rounded-2xl font-bold text-xs uppercase tracking-widest shadow-soft hover:bg-red-50 transition-all flex items-center justify-center gap-3"
+                 >
                     <Flag size={16} className="text-red-300" />
                     Report Profile
                  </button>
@@ -242,6 +241,14 @@ export default function TrustProfile() {
         </div>
 
       </div>
+
+      {/* 4. Safety Modals */}
+      <ReportUserModal 
+        isOpen={isReportModalOpen}
+        onClose={() => setIsReportModalOpen(false)}
+        reportedUserId={profile.id}
+        reportedUserName={profile.display_name}
+      />
     </div>
   );
 }
