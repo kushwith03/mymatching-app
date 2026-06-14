@@ -122,11 +122,15 @@ export default function ActivityDetail() {
   const approvedParticipants = participantsData?.filter((p: any) => p.status === 'APPROVED') || [];
 
   const userScore = user ? parseFloat((user as any).reliability_score || '5.0') * 200 : 0;
+  const isTier0 = !user?.phone_number;
   const meetsScoreReq = !activityData.min_reliability_score || userScore >= activityData.min_reliability_score;
   const meetsTierReq = !activityData.require_identity_tier || (user?.identity_tier || 0) >= activityData.require_identity_tier;
-  const canRequest = meetsScoreReq && meetsTierReq;
+  
+  // To join ANY activity, you must be at least Tier 1 (Phone)
+  const canRequest = !isTier0 && meetsScoreReq && meetsTierReq;
 
   const getRequirementLabel = () => {
+    if (isTier0) return 'Verify Mobile to Join';
     if (!meetsScoreReq) return `Min Score ${activityData.min_reliability_score} Required`;
     if (!meetsTierReq) {
       const tierLabel = activityData.require_identity_tier === 2 ? 'Gov ID' : 'Mobile';
@@ -403,12 +407,12 @@ export default function ActivityDetail() {
                      )}>
                        Status: {status}
                      </div>
-                     {status === 'PENDING' && (
+                     {(status === 'PENDING' || status === 'APPROVED') && (
                        <button 
                          onClick={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
                          className="w-full py-3 border border-red-100 text-red-600 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-red-50 transition-colors"
                        >
-                         Cancel Request
+                         {status === 'APPROVED' ? 'Withdraw Participation' : 'Cancel Request'}
                        </button>
                      )}
                    </div>

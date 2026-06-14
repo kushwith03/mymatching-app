@@ -12,7 +12,7 @@ export default function CreateActivity() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   
-  const isTier0 = !user?.phone_number;
+  const isBelowTier2 = (user?.identity_tier || 0) < 2;
 
   const [formData, setFormData] = useState({
     title: '',
@@ -282,20 +282,20 @@ export default function CreateActivity() {
                   </p>
                 </div>
 
-                {isTier0 && (
+                {isBelowTier2 && (
                   <div className="p-6 bg-amber-50 border border-amber-100 rounded-lg space-y-4 animate-in zoom-in duration-300">
                     <div className="flex items-center gap-3 text-amber-600">
                       <ShieldAlert size={24} />
-                      <h4 className="text-xs font-black uppercase tracking-widest">Verification Required</h4>
+                      <h4 className="text-xs font-black uppercase tracking-widest">Aadhaar Required to Host</h4>
                     </div>
                     <p className="text-[10px] text-amber-700 font-bold uppercase leading-loose">
-                      Your identity tier is restricted. You must verify a mobile number in your profile settings to host marketplace activities.
+                      To ensure marketplace safety, all hosts must be Government ID verified (Tier 2). Please complete your trust profile to continue.
                     </p>
                     <Link 
                       to="/profile" 
                       className="block w-full text-center py-3 bg-amber-600 text-white rounded-lg font-black uppercase tracking-widest text-[10px] shadow-lg shadow-amber-200"
                     >
-                      Verify Identity
+                      Verify Trust Resume
                     </Link>
                   </div>
                 )}
@@ -319,8 +319,8 @@ export default function CreateActivity() {
 
                 <button 
                   type="submit"
-                  disabled={loading || isTier0}
-                  className="w-full bg-trust-green text-white py-5 rounded-lg font-black shadow-2xl shadow-trust-green/20 hover:opacity-90 active:scale-[0.98] transition-all text-xl uppercase tracking-widest disabled:opacity-50 disabled:bg-gray-300"
+                  disabled={loading || isBelowTier2}
+                  className="w-full bg-[#064E3B] text-white py-5 rounded-lg font-black shadow-2xl shadow-[#064E3B]/20 hover:opacity-90 active:scale-[0.98] transition-all text-xl uppercase tracking-widest disabled:opacity-50 disabled:bg-gray-300"
                 >
                   {loading ? 'Processing...' : 'Launch Marketplace Entry'}
                 </button>
