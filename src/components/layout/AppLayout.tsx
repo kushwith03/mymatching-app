@@ -3,30 +3,46 @@ import { Sidebar } from './Sidebar';
 import { FeedbackModal } from '../feedback/FeedbackModal';
 import { NotificationToast } from '../notifications/NotificationToast';
 import { Search, Plus } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export const AppLayout = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [searchValue, setSearchValue] = useState(searchParams.get('q') || '');
+  const debounceTimerRef = useRef<any>(null);
 
   // Sync internal state with URL params (e.g. if navigated back)
   useEffect(() => {
-    setSearchValue(searchParams.get('q') || '');
+    const q = searchParams.get('q') || '';
+    if (q !== searchValue) {
+      setSearchValue(q);
+    }
   }, [searchParams]);
 
   const handleSearch = (val: string) => {
     setSearchValue(val);
-    // Debounced URL update
-    const timer = setTimeout(() => {
-      if (val) {
-        navigate(`/?q=${encodeURIComponent(val)}`);
+
+    // Clear previous timer if user is still typing
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+
+    // Standard 500ms debounce
+    debounceTimerRef.current = setTimeout(() => {
+      if (val.trim()) {
+        navigate(`/?q=${encodeURIComponent(val.trim())}`);
       } else {
         navigate('/');
       }
-    }, 400);
-    return () => clearTimeout(timer);
+    }, 500);
   };
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    };
+  }, []);
 
   return (
     <div className="flex h-screen bg-[#F9FAFB] w-full font-sans overflow-hidden">
