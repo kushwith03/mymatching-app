@@ -76,7 +76,7 @@ function MapController({ activities, activeActivityId }: {
         const point = parsePoint(active.location_blurred || active.location_point);
         if (point) {
           map.flyTo([point[0], point[1]], 16, {
-            duration: 0.6, // Fast, snappier navigation
+            duration: 0.6,
             easeLinearity: 0.25
           });
         }
@@ -132,12 +132,31 @@ export default function MarketplaceMap({
   const navigate = useNavigate();
   const markerRefs = useRef<Record<string, L.Marker | null>>({});
 
-  // 3. Open popup programmatically when an activity is selected OR hovered
+  // 1. Sync: Clean up stale refs when activities list changes
   useEffect(() => {
-    const id = activeActivityId || hoveredActivityId;
-    if (id && markerRefs.current[id]) {
-      markerRefs.current[id]?.openPopup();
-    }
+    const validIds = new Set(activities.map(a => a.id));
+    Object.keys(markerRefs.current).forEach(id => {
+      if (!validIds.has(id)) {
+        delete markerRefs.current[id];
+      }
+    });
+  }, [activities]);
+
+  // 2. Interaction: Open popup programmatically
+  useEffect(() => {
+    // Prioritize hover for immediate feedback, fallback to selected
+    const id = hoveredActivityId || activeActivityId;
+    if (!id) return;
+
+    // Small delay to ensure marker is mounted and map has processed moves
+    const timer = setTimeout(() => {
+      const marker = markerRefs.current[id];
+      if (marker) {
+        marker.openPopup();
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, [activeActivityId, hoveredActivityId]);
 
   const markers = useMemo(() => {
@@ -207,7 +226,7 @@ export default function MarketplaceMap({
               {/* Content */}
               <div className="p-5 space-y-5">
                 <div className="space-y-1.5">
-                  <h4 className="font-bold text-gray-900 leading-snug text-base line-clamp-2 tracking-tight">
+                  <h4 className="font-bold text-gray-900 leading-snug text-base line-clamp-2 tracking-tight uppercase">
                     {activity.title}
                   </h4>
                   <div className="flex items-center gap-3">
