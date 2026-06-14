@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import ActivityImage from './ActivityImage';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { forwardRef } from 'react';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -12,9 +13,10 @@ interface ActivityCardProps {
   activity: any;
   isActive?: boolean;
   onHover?: (id: string | null) => void;
+  onClick?: (id: string) => void;
 }
 
-export default function ActivityCard({ activity, isActive, onHover }: ActivityCardProps) {
+const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, isActive, onHover, onClick }, ref) => {
   const navigate = useNavigate();
   
   const startTime = new Date(activity.start_time);
@@ -24,9 +26,20 @@ export default function ActivityCard({ activity, isActive, onHover }: ActivityCa
   const spotsLeft = activity.max_participants - activity.approved_count;
   const isNew = activity.approved_count === 0;
 
+  const handleClick = () => {
+    // If onClick is provided (for map centering), call it.
+    // Otherwise, navigate directly.
+    if (onClick) {
+      onClick(activity.id);
+    } else {
+      navigate(`/activities/${activity.id}`);
+    }
+  };
+
   return (
     <div 
-      onClick={() => navigate(`/activities/${activity.id}`)}
+      ref={ref}
+      onClick={handleClick}
       onMouseEnter={() => onHover?.(activity.id)}
       onMouseLeave={() => onHover?.(null)}
       className={cn(
@@ -154,4 +167,6 @@ export default function ActivityCard({ activity, isActive, onHover }: ActivityCa
       </div>
     </div>
   );
-}
+});
+
+export default ActivityCard;

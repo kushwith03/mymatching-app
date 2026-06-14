@@ -30,13 +30,17 @@ interface MarketplaceMapProps {
   userLocation?: { lat: number; lng: number };
   activeActivityId?: string | null;
   onActivityHover?: (id: string | null) => void;
+  onMarkerClick?: (id: string) => void;
 }
 
-function ChangeView({ center }: { center: [number, number] }) {
+function ChangeView({ center, zoom }: { center: [number, number], zoom?: number }) {
   const map = useMap();
   useEffect(() => {
-    map.setView(center);
-  }, [center, map]);
+    map.setView(center, zoom || map.getZoom(), {
+      animate: true,
+      duration: 1
+    });
+  }, [center, zoom, map]);
   return null;
 }
 
@@ -44,23 +48,23 @@ export default function MarketplaceMap({
   activities, 
   userLocation, 
   activeActivityId,
-  onActivityHover 
+  onActivityHover,
+  onMarkerClick
 }: MarketplaceMapProps) {
   const navigate = useNavigate();
   const [mapCenter, setMapCenter] = useState<[number, number]>([12.9716, 77.5946]); // Bangalore default
 
   useEffect(() => {
-    if (userLocation) {
-      setMapCenter([userLocation.lat, userLocation.lng]);
-    } else if (activities.length > 0 && (activities[0].location_blurred || activities[0].location_point)) {
-      // If we have activities but no user location, center on first activity
-      // location_point might be a string or object from PostGIS/Knex
-      const point = activities[0].location_blurred || activities[0].location_point;
-      if (typeof point === 'object' && point.x && point.y) {
-          setMapCenter([point.y, point.x]);
+    if (activeActivityId) {
+      const active = activities.find(a => a.id === activeActivityId);
+      if (active) {
+        const point = parsePoint(active.location_blurred || active.location_point);
+        if (point) setMapCenter(point);
       }
+    } else if (userLocation) {
+      setMapCenter([userLocation.lat, userLocation.lng]);
     }
-  }, [userLocation, activities]);
+  }, [activeActivityId, userLocation, activities]);
 
   const parsePoint = (point: any): [number, number] | null => {
     if (!point) return null;
@@ -106,7 +110,9 @@ export default function MarketplaceMap({
               eventHandlers={{
                 mouseover: () => onActivityHover?.(activity.id),
                 mouseout: () => onActivityHover?.(null),
-                click: () => navigate(`/activities/${activity.id}`)
+                click: () => {
+                  onMarkerClick?.(activity.id);
+                }
               }}
               opacity={isActive ? 1 : 0.8}
             >
