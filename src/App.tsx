@@ -9,6 +9,7 @@ import ActivityDetail from '@/pages/activities/ActivityDetail';
 import CreateActivity from '@/pages/activities/CreateActivity';
 import MyActivities from '@/pages/activities/MyActivities';
 import TrustDashboard from '@/pages/trust/TrustDashboard';
+import TrustProfile from '@/pages/trust/TrustProfile';
 import ProfileSettings from '@/pages/auth/ProfileSettings';
 import Notifications from '@/pages/notifications/Notifications';
 import LegalCenter from '@/pages/legal/LegalCenter';
@@ -50,6 +51,7 @@ function App() {
                 <Route path="activities" element={<MyActivities />} />
                 <Route path="trust" element={<TrustDashboard />} />
                 <Route path="profile" element={<ProfileSettings />} />
+                <Route path="profile/:username" element={<TrustProfile />} />
                 <Route path="notifications" element={<Notifications />} />
               </Route>
             </Route>
