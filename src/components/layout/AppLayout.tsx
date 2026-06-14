@@ -1,10 +1,33 @@
-import { Outlet, Link } from 'react-router-dom';
+import { Outlet, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { FeedbackModal } from '../feedback/FeedbackModal';
 import { NotificationToast } from '../notifications/NotificationToast';
 import { Search, Plus } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 export const AppLayout = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [searchValue, setSearchValue] = useState(searchParams.get('q') || '');
+
+  // Sync internal state with URL params (e.g. if navigated back)
+  useEffect(() => {
+    setSearchValue(searchParams.get('q') || '');
+  }, [searchParams]);
+
+  const handleSearch = (val: string) => {
+    setSearchValue(val);
+    // Debounced URL update
+    const timer = setTimeout(() => {
+      if (val) {
+        navigate(`/?q=${encodeURIComponent(val)}`);
+      } else {
+        navigate('/');
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  };
+
   return (
     <div className="flex h-screen bg-[#F9FAFB] w-full font-sans overflow-hidden">
       <Sidebar />
@@ -15,6 +38,8 @@ export const AppLayout = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
             <input 
               type="text" 
+              value={searchValue}
+              onChange={(e) => handleSearch(e.target.value)}
               placeholder="Search activities, locations, hosts..."
               className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-transparent rounded-full focus:outline-none focus:ring-2 focus:ring-[#064E3B]/10 focus:border-[#064E3B] transition-all text-sm font-medium"
             />

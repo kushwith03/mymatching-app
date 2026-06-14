@@ -1,5 +1,5 @@
 import { Calendar, Clock, MapPin, ShieldCheck, Users } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import ActivityImage from './ActivityImage';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -140,12 +140,16 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
             )}
           </div>
           
-          <div className="flex items-center gap-2.5">
-            <span className="text-[10px] font-bold text-gray-700 uppercase tracking-tight">{activity.host_display_name}</span>
+          <Link 
+            to={`/profile/${activity.host_username || activity.username}`}
+            onClick={(e) => e.stopPropagation()}
+            className="flex items-center gap-2.5 group/host hover:opacity-80 transition-all"
+          >
+            <span className="text-[10px] font-bold text-gray-700 uppercase tracking-tight group-hover/host:text-[#064E3B] transition-colors">{activity.host_display_name}</span>
             <div className="w-7 h-7 rounded-lg bg-[#064E3B]/5 border border-[#064E3B]/10 flex items-center justify-center text-[11px] font-black text-[#064E3B] uppercase shadow-inner">
               {activity.host_display_name?.slice(0, 1) || 'H'}
             </div>
-          </div>
+          </Link>
         </div>
       </div>
     </div>
