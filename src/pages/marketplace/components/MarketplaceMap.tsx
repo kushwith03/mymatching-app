@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import ActivityImage from '@/components/activities/ActivityImage';
-import { Users, ExternalLink } from 'lucide-react';
+import { Users, ExternalLink, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -97,7 +97,10 @@ export default function MarketplaceMap({
 
         {activities.map((activity) => {
           const position = parsePoint(activity.location_blurred);
-          if (!position) return null;
+          if (!position) {
+            console.warn(`[MarketplaceMap] Skipping activity ${activity.id} due to invalid coordinates:`, activity.location_blurred);
+            return null;
+          }
 
           const isActive = activeActivityId === activity.id;
           const spotsLeft = activity.max_participants - activity.approved_count;
@@ -142,10 +145,14 @@ export default function MarketplaceMap({
                         {activity.title}
                       </h4>
                       <div className="flex items-center gap-2">
-                        <p className="text-[10px] font-black text-trust-green uppercase">⭐ {activity.host_reliability_score || '5.0'}</p>
+                        <div className="flex items-center gap-1">
+                           <p className="text-[10px] font-black text-gray-700 uppercase">{activity.host_display_name}</p>
+                           {activity.host_identity_tier >= 2 && <ShieldCheck size={10} className="text-trust-green" />}
+                        </div>
                         <span className="text-[10px] text-gray-300">•</span>
-                        <p className="text-[10px] font-bold text-gray-500 uppercase truncate">{activity.venue_locality}</p>
+                        <p className="text-[10px] font-black text-trust-green uppercase">⭐ {activity.host_reliability_score || '5.0'}</p>
                       </div>
+                      <p className="text-[10px] font-bold text-gray-400 uppercase truncate">{activity.venue_locality}</p>
                     </div>
 
                     <div className="flex items-center justify-between pt-3 border-t border-gray-50">
