@@ -64,14 +64,19 @@ export const Sidebar = () => {
               key={item.path}
               to={item.path}
               className={cn(
-                "flex items-center justify-between px-4 py-2.5 rounded-lg transition-all text-sm font-medium",
+                "flex items-center justify-between px-4 py-2.5 rounded-lg transition-all text-sm font-medium relative group",
                 isActive 
                   ? "bg-[#064E3B]/5 text-[#064E3B]" 
                   : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
               )}
             >
+              {/* Active Indicator Bar */}
+              {isActive && (
+                <div className="absolute left-0 top-1.5 bottom-1.5 w-1 bg-[#064E3B] rounded-r-full" />
+              )}
+              
               <div className="flex items-center gap-3">
-                <item.icon size={18} strokeWidth={isActive ? 2.5 : 2} />
+                <item.icon size={18} strokeWidth={isActive ? 2.5 : 2} className={cn(isActive ? "text-[#064E3B]" : "text-gray-400 group-hover:text-gray-600")} />
                 <span>{item.label}</span>
               </div>
               {item.badge !== undefined && item.badge > 0 && (

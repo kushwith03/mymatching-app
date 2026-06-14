@@ -41,31 +41,31 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
       onMouseEnter={() => onHover?.(activity.id)}
       onMouseLeave={() => onHover?.(null)}
       className={cn(
-        "bg-white border border-[#E5E7EB] rounded-2xl overflow-hidden transition-all duration-300 cursor-pointer group",
+        "bg-white border border-[#E5E7EB] rounded-2xl overflow-hidden transition-all duration-500 cursor-pointer group",
         isActive 
-          ? "ring-2 ring-[#064E3B] shadow-xl shadow-[#064E3B]/5" 
-          : "hover:shadow-lg hover:border-gray-300"
+          ? "ring-2 ring-[#064E3B] shadow-2xl shadow-[#064E3B]/10 translate-y-[-4px]" 
+          : "hover:shadow-xl hover:border-gray-300 hover:translate-y-[-2px]"
       )}
     >
-      {/* Visual Hook: 16:9 Image with Trust Overlays */}
+      {/* Visual Hook: 16:9 Image with Refined Trust Overlays */}
       <div className="relative aspect-video w-full overflow-hidden bg-gray-100">
         <ActivityImage 
           title={activity.title} 
           category={activity.category} 
-          className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" 
+          className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-700" 
         />
         
-        {/* Top-Left: Verified Host Tag */}
-        <div className="absolute top-3 left-3">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white/95 backdrop-blur shadow-sm rounded-lg border border-[#E5E7EB]">
-            <ShieldCheck size={12} className="text-[#064E3B] fill-[#064E3B]/10" />
-            <span className="text-[10px] font-bold text-[#064E3B] uppercase tracking-wide">Verified Host</span>
+        {/* Top-Left: Verified Host Tag with Glassmorphism */}
+        <div className="absolute top-4 left-4">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white/80 backdrop-blur-md shadow-sm rounded-full border border-white/50">
+            <ShieldCheck size={14} className="text-[#064E3B] fill-[#064E3B]/10" />
+            <span className="text-[10px] font-bold text-[#064E3B] uppercase tracking-wider">Verified Host</span>
           </div>
         </div>
 
-        {/* Top-Right: Host Rating */}
-        <div className="absolute top-3 right-3">
-          <div className="px-2.5 py-1 bg-white/95 backdrop-blur shadow-sm rounded-lg border border-[#E5E7EB]">
+        {/* Top-Right: Host Rating with Glassmorphism */}
+        <div className="absolute top-4 right-4">
+          <div className="px-3 py-1.5 bg-white/80 backdrop-blur-md shadow-sm rounded-full border border-white/50">
             <span className="text-[10px] font-black text-gray-900 tracking-tight">
               {activity.host_reliability_score || '4.9'} ★
             </span>
@@ -73,64 +73,65 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
         </div>
       </div>
 
-      <div className="p-5 space-y-4">
-        {/* Content: Title Bold */}
-        <h3 className="text-lg font-bold text-gray-900 line-clamp-1 leading-tight tracking-tight">
+      <div className="p-6 space-y-5">
+        {/* Content: Title Bold & Larger */}
+        <h3 className="text-xl font-bold text-gray-900 line-clamp-1 leading-tight tracking-tight group-hover:text-[#064E3B] transition-colors">
           {activity.title}
         </h3>
 
         {/* Details Row: Icons for Date, Time */}
-        <div className="flex items-center gap-4 text-gray-500">
-          <div className="flex items-center gap-1.5">
-            <Calendar size={14} className="text-gray-400" />
+        <div className="flex flex-wrap items-center gap-y-2 gap-x-5 text-gray-600">
+          <div className="flex items-center gap-2">
+            <Calendar size={15} className="text-gray-400 group-hover:text-[#064E3B] transition-colors" />
             <span className="text-xs font-medium">
               {startTime.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
             </span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <Clock size={14} className="text-gray-400" />
+          <div className="flex items-center gap-2">
+            <Clock size={15} className="text-gray-400 group-hover:text-[#064E3B] transition-colors" />
             <span className="text-xs font-medium">
               {startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </span>
           </div>
-          <div className="flex items-center gap-1.5 min-w-0">
-            <MapPin size={14} className="text-gray-400 shrink-0" />
+          <div className="flex items-center gap-2 min-w-0">
+            <MapPin size={15} className="text-gray-400 shrink-0 group-hover:text-[#064E3B] transition-colors" />
             <span className="text-xs font-medium truncate">
               {activity.venue_locality || 'Nearby'}
             </span>
           </div>
         </div>
 
-        {/* Availability: Small high-contrast pill */}
+        {/* Availability: High-contrast pill */}
         <div className="pt-1">
           {spotsLeft <= 3 && spotsLeft > 0 ? (
-            <div className="inline-flex items-center px-2 py-0.5 bg-orange-600 text-white rounded-full">
-              <span className="text-[9px] font-black uppercase tracking-wider">
-                {spotsLeft} spots left
+            <div className="inline-flex items-center px-3 py-1 bg-orange-50 text-orange-700 rounded-full border border-orange-100">
+              <span className="w-1.5 h-1.5 rounded-full bg-orange-600 mr-2 animate-pulse" />
+              <span className="text-[10px] font-bold uppercase tracking-wider">
+                Only {spotsLeft} spots left
               </span>
             </div>
           ) : (
-            <div className="inline-flex items-center px-2 py-0.5 bg-gray-100 text-gray-500 rounded-full border border-gray-200">
-              <span className="text-[9px] font-black uppercase tracking-wider">
-                {spotsLeft === 0 ? 'Full' : `${spotsLeft} open`}
+            <div className="inline-flex items-center px-3 py-1 bg-gray-50 text-gray-500 rounded-full border border-gray-100">
+              <span className="text-[10px] font-bold uppercase tracking-wider">
+                {spotsLeft === 0 ? 'Fully Booked' : `${spotsLeft} spots open`}
               </span>
             </div>
           )}
         </div>
 
         {/* Footer: Social Proof Face-pile */}
-        <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between">
+        <div className="pt-5 border-t border-[#E5E7EB] flex items-center justify-between">
           <div className="flex items-center -space-x-2">
             {attendeeAvatars.map((_, i) => (
               <div 
                 key={i} 
-                className="w-7 h-7 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-[8px] font-bold text-gray-400 overflow-hidden"
+                className="w-8 h-8 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-[10px] font-bold text-gray-400 overflow-hidden shadow-sm"
               >
-                <Users size={12} className="opacity-50" />
+                <Users size={14} className="opacity-50" />
               </div>
             ))}
             {moreAttendees > 0 && (
-              <div className="w-7 h-7 rounded-full border-2 border-white bg-[#064E3B]/5 flex items-center justify-center text-[8px] font-black text-[#064E3B]">
+              <div className="w-8 h-8 rounded-full border-2 border-white bg-[#064E3B]/5 flex items-center justify-center text-[10px] font-bold text-[#064E3B] shadow-sm">
                 +{moreAttendees}
               </div>
             )}
@@ -139,9 +140,9 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
             )}
           </div>
           
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold text-gray-900 uppercase">{activity.host_display_name}</span>
-            <div className="w-6 h-6 rounded-lg bg-gray-50 border border-[#E5E7EB] flex items-center justify-center text-[10px] font-black text-[#064E3B] uppercase">
+          <div className="flex items-center gap-2.5">
+            <span className="text-[10px] font-bold text-gray-700 uppercase tracking-tight">{activity.host_display_name}</span>
+            <div className="w-7 h-7 rounded-lg bg-[#064E3B]/5 border border-[#064E3B]/10 flex items-center justify-center text-[11px] font-black text-[#064E3B] uppercase shadow-inner">
               {activity.host_display_name?.slice(0, 1) || 'H'}
             </div>
           </div>
