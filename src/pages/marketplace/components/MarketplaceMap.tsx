@@ -5,6 +5,12 @@ import 'leaflet/dist/leaflet.css';
 import ActivityImage from '@/components/activities/ActivityImage';
 import { Users, ExternalLink } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
 
 // Fix for default marker icons in Leaflet + React
 import icon from 'leaflet/dist/images/marker-icon.png';
@@ -91,6 +97,7 @@ export default function MarketplaceMap({
 
           const isActive = activeActivityId === activity.id;
           const spotsLeft = activity.max_participants - activity.approved_count;
+          const isNew = activity.approved_count === 0;
 
           return (
             <Marker 
@@ -104,34 +111,45 @@ export default function MarketplaceMap({
               opacity={isActive ? 1 : 0.8}
             >
               <Popup className="activity-popup">
-                <div className="w-64 overflow-hidden rounded-xl space-y-0">
-                  <ActivityImage 
-                    title={activity.title} 
-                    category={activity.category} 
-                    className="h-32 w-full rounded-t-lg" 
-                  />
-                  <div className="p-4 space-y-3">
+                <div className="w-72 overflow-hidden rounded-2xl space-y-0 shadow-2xl">
+                  <div className="relative">
+                    <ActivityImage 
+                      title={activity.title} 
+                      category={activity.category} 
+                      className="h-36 w-full" 
+                    />
+                    <div className="absolute top-3 left-3 flex gap-2">
+                       {isNew && (
+                         <span className="px-2 py-0.5 bg-trust-blue text-[8px] font-black text-white uppercase tracking-widest rounded shadow-lg">New</span>
+                       )}
+                    </div>
+                    {spotsLeft <= 3 && spotsLeft > 0 && (
+                      <div className="absolute top-3 right-3 bg-orange-500 text-white text-[8px] font-black uppercase px-2 py-0.5 rounded shadow-lg">
+                        {spotsLeft} left
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="p-4 space-y-4 bg-white">
                     <div className="space-y-1">
-                      <h4 className="font-black text-gray-900 leading-tight text-sm line-clamp-1">
+                      <h4 className="font-black text-gray-900 leading-tight text-md line-clamp-2">
                         {activity.title}
                       </h4>
                       <div className="flex items-center gap-2">
                         <p className="text-[10px] font-black text-trust-green uppercase">⭐ {activity.host_reliability_score || '5.0'}</p>
                         <span className="text-[10px] text-gray-300">•</span>
-                        <p className="text-[10px] font-bold text-gray-500 uppercase">{activity.venue_locality}</p>
+                        <p className="text-[10px] font-bold text-gray-500 uppercase truncate">{activity.venue_locality}</p>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-gray-50">
+                    <div className="flex items-center justify-between pt-3 border-t border-gray-50">
                       <div className="flex items-center gap-1.5 text-gray-900 font-black text-[10px]">
-                        <Users size={12} className="text-gray-400" />
-                        {activity.approved_count} Joined
+                        <Users size={12} className={cn(isNew ? "text-gray-300" : "text-trust-blue")} />
+                        {isNew ? 'New Activity' : `${activity.approved_count} Joined`}
                       </div>
-                      {spotsLeft > 0 && (
-                        <div className="text-[10px] font-black text-orange-500">
-                          {spotsLeft} spots left
-                        </div>
-                      )}
+                      <div className="text-[10px] font-black text-gray-400 uppercase tracking-tighter">
+                         {activity.max_participants} Max
+                      </div>
                     </div>
 
                     <button 
@@ -139,10 +157,10 @@ export default function MarketplaceMap({
                         e.stopPropagation();
                         navigate(`/activities/${activity.id}`);
                       }}
-                      className="w-full bg-trust-green text-white py-2 rounded-lg font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-lg shadow-trust-green/20"
+                      className="w-full bg-trust-green text-white py-2.5 rounded-xl font-black text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-xl shadow-trust-green/20"
                     >
-                      Join Now
-                      <ExternalLink size={12} />
+                      View Details
+                      <ExternalLink size={14} />
                     </button>
                   </div>
                 </div>

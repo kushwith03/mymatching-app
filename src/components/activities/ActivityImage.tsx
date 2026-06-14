@@ -7,14 +7,15 @@ interface ActivityImageProps {
 }
 
 const PLACEHOLDER_MAP: Record<string, string> = {
-  trekking: '/assets/placeholders/trekking.jpg',
-  running: '/assets/placeholders/running.jpg',
-  cricket: '/assets/placeholders/cricket.jpg',
-  study: '/assets/placeholders/study-group.jpg',
-  meetup: '/assets/placeholders/meetup.jpg',
-  indoor: '/assets/placeholders/indoor.jpg',
-  outdoor: '/assets/placeholders/outdoor.jpg',
-  travel: '/assets/placeholders/travel.jpg',
+  trekking: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=800',
+  running: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&q=80&w=800',
+  cricket: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&q=80&w=800',
+  badminton: 'https://images.unsplash.com/photo-1626225967045-2c390f5aa396?auto=format&fit=crop&q=80&w=800',
+  study: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=800',
+  meetup: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80&w=800',
+  indoor: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=800',
+  outdoor: 'https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&q=80&w=800',
+  travel: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&q=80&w=800',
 };
 
 export default function ActivityImage({ title, category, className }: ActivityImageProps) {
@@ -24,8 +25,10 @@ export default function ActivityImage({ title, category, className }: ActivityIm
     if (lowerTitle.includes('trek') || lowerTitle.includes('hike')) return PLACEHOLDER_MAP.trekking;
     if (lowerTitle.includes('run') || lowerTitle.includes('jog')) return PLACEHOLDER_MAP.running;
     if (lowerTitle.includes('cricket')) return PLACEHOLDER_MAP.cricket;
+    if (lowerTitle.includes('badminton')) return PLACEHOLDER_MAP.badminton;
     if (lowerTitle.includes('study') || lowerTitle.includes('work') || lowerTitle.includes('code')) return PLACEHOLDER_MAP.study;
     if (lowerTitle.includes('meetup') || lowerTitle.includes('talk') || lowerTitle.includes('startup')) return PLACEHOLDER_MAP.meetup;
+    if (lowerTitle.includes('travel') || lowerTitle.includes('trip')) return PLACEHOLDER_MAP.travel;
     
     const catKey = category.toLowerCase();
     return PLACEHOLDER_MAP[catKey] || PLACEHOLDER_MAP.outdoor;
@@ -36,13 +39,13 @@ export default function ActivityImage({ title, category, className }: ActivityIm
       <img 
         src={imageUrl} 
         alt={title}
-        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         onError={(e) => {
           // Fallback if local image doesn't exist yet
-          (e.target as HTMLImageElement).src = `https://placehold.co/600x400/064E3B/FFFFFF?text=${encodeURIComponent(title)}`;
+          (e.target as HTMLImageElement).src = `https://source.unsplash.com/800x600/?${encodeURIComponent(category + ',' + title)}`;
         }}
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60" />
     </div>
   );
 }
