@@ -17,7 +17,9 @@ export default function Marketplace() {
   const queryParam = searchParams.get('q') || '';
   
   const [activeActivityId, setActiveActivityId] = useState<string | null>(null);
+  const [hoveredActivityId, setHoveredActivityId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
+
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
   
   const [filters, setFilters] = useState({
@@ -154,9 +156,9 @@ export default function Marketplace() {
                       key={activity.id} 
                       ref={el => { cardRefs.current[activity.id] = el; }}
                       activity={activity} 
-                      isActive={activeActivityId === activity.id}
-                      onHover={setActiveActivityId}
-                      onClick={setActiveActivityId}
+                      isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
+                      onHover={setHoveredActivityId}
+                      onClick={handleMarkerClick}
                     />
                   ))}
                 </div>
@@ -203,7 +205,8 @@ export default function Marketplace() {
             activities={activities} 
             userLocation={filters.lat && filters.lng ? { lat: filters.lat, lng: filters.lng } : undefined}
             activeActivityId={activeActivityId}
-            onActivityHover={setActiveActivityId}
+            hoveredActivityId={hoveredActivityId}
+            onActivityHover={setHoveredActivityId}
             onMarkerClick={handleMarkerClick}
           />
         </div>

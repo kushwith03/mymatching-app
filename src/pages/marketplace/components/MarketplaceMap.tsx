@@ -16,6 +16,7 @@ interface MarketplaceMapProps {
   activities: any[];
   userLocation?: { lat: number; lng: number };
   activeActivityId?: string | null;
+  hoveredActivityId?: string | null;
   onActivityHover?: (id: string | null) => void;
   onMarkerClick?: (id: string) => void;
 }
@@ -67,14 +68,17 @@ function MapController({ activities, activeActivityId }: {
     }
   }, [activities, map]);
 
-  // 2. Center on active activity
+  // 2. Center on active activity ONLY when it changes (Explicit Selection)
   useEffect(() => {
     if (activeActivityId) {
       const active = activities.find(a => a.id === activeActivityId);
       if (active) {
         const point = parsePoint(active.location_blurred || active.location_point);
         if (point) {
-          map.setView([point[0], point[1]], 16, { animate: true });
+          map.flyTo([point[0], point[1]], 16, {
+            duration: 1.2,
+            easeLinearity: 0.25
+          });
         }
       }
     }
