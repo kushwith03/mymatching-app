@@ -18,6 +18,9 @@ export default function Marketplace() {
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const [activeActivityId, setActiveActivityId] = useState<string | null>(null);
   
+  // FEATURE FLAG: Set to true to enable the Map View toggle
+  const SHOW_MAP_VIEW = false;
+
   const [filters, setFilters] = useState({
     category: '',
     distance: 500000, // 500km for Beta
@@ -85,28 +88,30 @@ export default function Marketplace() {
               </div>
 
               {/* View Toggle */}
-              <div className="flex bg-gray-100 p-1 rounded-xl shrink-0">
-                <button 
-                  onClick={() => setViewMode('grid')}
-                  className={cn(
-                    "flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition-all",
-                    viewMode === 'grid' ? "bg-white text-trust-green shadow-sm" : "text-gray-400 hover:text-gray-600"
-                  )}
-                >
-                  <Grid size={16} />
-                  Grid
-                </button>
-                <button 
-                  onClick={() => setViewMode('map')}
-                  className={cn(
-                    "flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition-all",
-                    viewMode === 'map' ? "bg-white text-trust-green shadow-sm" : "text-gray-400 hover:text-gray-600"
-                  )}
-                >
-                  <MapIcon size={16} />
-                  Map
-                </button>
-              </div>
+              {SHOW_MAP_VIEW && (
+                <div className="flex bg-gray-100 p-1 rounded-xl shrink-0">
+                  <button 
+                    onClick={() => setViewMode('grid')}
+                    className={cn(
+                      "flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition-all",
+                      viewMode === 'grid' ? "bg-white text-trust-green shadow-sm" : "text-gray-400 hover:text-gray-600"
+                    )}
+                  >
+                    <Grid size={16} />
+                    Grid
+                  </button>
+                  <button 
+                    onClick={() => setViewMode('map')}
+                    className={cn(
+                      "flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition-all",
+                      viewMode === 'map' ? "bg-white text-trust-green shadow-sm" : "text-gray-400 hover:text-gray-600"
+                    )}
+                  >
+                    <MapIcon size={16} />
+                    Map
+                  </button>
+                </div>
+              )}
             </div>
           </div>
           
