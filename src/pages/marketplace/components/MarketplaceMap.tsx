@@ -100,6 +100,27 @@ const parsePoint = (point: any): [number, number] | null => {
   return null;
 };
 
+// Child component to handle zoom logic
+function ZoomControls() {
+  const map = useMap();
+  return (
+    <div className="absolute bottom-10 right-6 z-[400] flex flex-col gap-2">
+       <button 
+         className="w-10 h-10 bg-white rounded-xl shadow-xl flex items-center justify-center text-[#064E3B] font-bold hover:bg-gray-50 border border-gray-100 transition-all active:scale-95" 
+         onClick={() => map.zoomIn()}
+       >
+         +
+       </button>
+       <button 
+         className="w-10 h-10 bg-white rounded-xl shadow-xl flex items-center justify-center text-[#064E3B] font-bold hover:bg-gray-50 border border-gray-100 transition-all active:scale-95" 
+         onClick={() => map.zoomOut()}
+       >
+         -
+       </button>
+    </div>
+  );
+}
+
 export default function MarketplaceMap({ 
   activities, 
   activeActivityId,
@@ -256,12 +277,13 @@ export default function MarketplaceMap({
         </div>
       )}
 
-      <div className="h-full w-full rounded-none overflow-hidden">
+      <div className="h-full w-full rounded-none overflow-hidden relative z-0">
         <MapContainer 
           center={[12.9716, 77.5946]} 
           zoom={13} 
           scrollWheelZoom={true}
-          className="h-full w-full z-0"
+          style={{ height: '100%', width: '100%', position: 'absolute', top: 0, left: 0, bottom: 0, right: 0 }}
+          className="z-0"
           zoomControl={false}
         >
           <TileLayer
@@ -280,13 +302,8 @@ export default function MarketplaceMap({
           >
             {markers}
           </MarkerClusterGroup>
+          <ZoomControls />
         </MapContainer>
-      </div>
-
-      {/* Manual Zoom Controls (UX Refinement) */}
-      <div className="absolute bottom-10 right-6 z-[400] flex flex-col gap-2">
-         <button className="w-10 h-10 bg-white rounded-xl shadow-xl flex items-center justify-center text-trust-blue font-black hover:bg-gray-50 border border-gray-100" onClick={() => (window as any).leafletMap?.zoomIn()}>+</button>
-         <button className="w-10 h-10 bg-white rounded-xl shadow-xl flex items-center justify-center text-trust-blue font-black hover:bg-gray-50 border border-gray-100" onClick={() => (window as any).leafletMap?.zoomOut()}>-</button>
       </div>
     </div>
   );

@@ -57,9 +57,9 @@ export default function Marketplace() {
   };
 
   return (
-    <div className="h-full w-full bg-[#F9FAFB] flex flex-col overflow-hidden">
+    <div className="h-[calc(100vh-64px)] w-full bg-[#F9FAFB] flex flex-col overflow-hidden">
       {/* Page Split-View */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden h-full">
         
         {/* Left Column: Activity Feed (40%) */}
         <div className="w-[40%] h-full flex flex-col border-r border-[#E5E7EB] bg-white">
@@ -126,14 +126,16 @@ export default function Marketplace() {
         </div>
 
         {/* Right Column: Interactive Map (60%) */}
-        <div className="w-[60%] h-full bg-[#F3F4F6] relative">
-          <MarketplaceMap 
-            activities={data?.activities || []} 
-            userLocation={filters.lat && filters.lng ? { lat: filters.lat, lng: filters.lng } : undefined}
-            activeActivityId={activeActivityId}
-            onActivityHover={setActiveActivityId}
-            onMarkerClick={handleMarkerClick}
-          />
+        <div className="w-[60%] h-full bg-gray-200 relative">
+          <div className="absolute inset-0">
+            <MarketplaceMap 
+              activities={data?.activities || []} 
+              userLocation={filters.lat && filters.lng ? { lat: filters.lat, lng: filters.lng } : undefined}
+              activeActivityId={activeActivityId}
+              onActivityHover={setActiveActivityId}
+              onMarkerClick={handleMarkerClick}
+            />
+          </div>
         </div>
       </div>
     </div>
