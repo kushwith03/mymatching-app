@@ -25,7 +25,7 @@ export function useNotifications() {
       return data.notifications as Notification[];
     },
     enabled: isAuthenticated,
-    refetchInterval: isAuthenticated ? 30000 : false, // Poll every 30 seconds only if authed
+    refetchInterval: isAuthenticated ? 30000 : false,
     retry: (failureCount, error: any) => {
       if (error?.response?.status === 401 || error?.response?.status === 403) return false;
       return failureCount < 3;
@@ -50,7 +50,32 @@ export function useNotifications() {
     mutationFn: async (id: string) => {
       await api.patch(`/notifications/${id}/read`);
     },
-    onSuccess: () => {
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ['notifications'] });
+      await queryClient.cancelQueries({ queryKey: ['notifications-unread-count'] });
+
+      const previousNotifications = queryClient.getQueryData<Notification[]>(['notifications']);
+      const previousCount = queryClient.getQueryData<number>(['notifications-unread-count']);
+
+      if (previousNotifications) {
+        queryClient.setQueryData(['notifications'], previousNotifications.map(n => 
+          n.id === id ? { ...n, is_read: true } : n
+        ));
+      }
+
+      if (previousCount !== undefined && previousCount > 0) {
+        queryClient.setQueryData(['notifications-unread-count'], Math.max(0, previousCount - 1));
+      }
+
+      return { previousNotifications, previousCount };
+    },
+    onError: (err, id, context) => {
+      if (context) {
+        queryClient.setQueryData(['notifications'], context.previousNotifications);
+        queryClient.setQueryData(['notifications-unread-count'], context.previousCount);
+      }
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
       queryClient.invalidateQueries({ queryKey: ['notifications-unread-count'] });
     },
@@ -60,7 +85,28 @@ export function useNotifications() {
     mutationFn: async () => {
       await api.post('/notifications/read-all');
     },
-    onSuccess: () => {
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ['notifications'] });
+      await queryClient.cancelQueries({ queryKey: ['notifications-unread-count'] });
+
+      const previousNotifications = queryClient.getQueryData<Notification[]>(['notifications']);
+      const previousCount = queryClient.getQueryData<number>(['notifications-unread-count']);
+
+      if (previousNotifications) {
+        queryClient.setQueryData(['notifications'], previousNotifications.map(n => ({ ...n, is_read: true })));
+      }
+
+      queryClient.setQueryData(['notifications-unread-count'], 0);
+
+      return { previousNotifications, previousCount };
+    },
+    onError: (err, variables, context) => {
+      if (context) {
+        queryClient.setQueryData(['notifications'], context.previousNotifications);
+        queryClient.setQueryData(['notifications-unread-count'], context.previousCount);
+      }
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
       queryClient.invalidateQueries({ queryKey: ['notifications-unread-count'] });
     },

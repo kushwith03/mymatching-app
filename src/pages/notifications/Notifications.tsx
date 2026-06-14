@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useNotifications } from '@/hooks/useNotifications';
 import { Bell, CheckCircle2, UserPlus, Star, ShieldAlert, Clock, ChevronRight, Inbox, MessageSquare } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -20,6 +21,14 @@ function formatRelativeTime(date: Date) {
 export default function Notifications() {
   const { notifications, isLoading, markRead, markAllRead } = useNotifications();
   const navigate = useNavigate();
+
+  // Automatically mark all as read when user visits the page
+  useEffect(() => {
+    const unreadNotifications = notifications.filter(n => !n.is_read);
+    if (unreadNotifications.length > 0) {
+      markAllRead();
+    }
+  }, [notifications.length, markAllRead]); // Trigger on mount and when new notifications arrive
 
   const getIcon = (type: string) => {
     switch (type) {
@@ -81,22 +90,34 @@ export default function Notifications() {
                 className={cn(
                   "p-6 rounded-xl border transition-all cursor-pointer group flex items-start justify-between gap-6 shadow-sm",
                   n.is_read 
-                    ? "bg-white border-gray-100 opacity-60" 
+                    ? "bg-white border-gray-100 opacity-60 shadow-none" 
                     : "bg-white border-trust-green/20 border-l-4 border-l-trust-green hover:shadow-md"
                 )}
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-gray-50 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                  <div className={cn(
+                    "w-10 h-10 rounded-lg flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform",
+                    n.is_read ? "bg-gray-50" : "bg-trust-green/5"
+                  )}>
                     {getIcon(n.type)}
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-sm font-black text-foreground uppercase tracking-tight">{n.title}</h3>
-                    <p className="text-xs text-gray-500 font-medium leading-relaxed">{n.body}</p>
+                    <h3 className={cn(
+                      "text-sm font-black uppercase tracking-tight",
+                      n.is_read ? "text-gray-400" : "text-foreground"
+                    )}>{n.title}</h3>
+                    <p className={cn(
+                      "text-xs font-medium leading-relaxed",
+                      n.is_read ? "text-gray-400" : "text-gray-500"
+                    )}>{n.body}</p>
                     <p className="text-[9px] font-bold text-gray-300 uppercase tracking-widest pt-1">
                       {formatRelativeTime(new Date(n.created_at))}
                     </p>
                   </div>
                 </div>
+                {!n.is_read && (
+                  <div className="w-2 h-2 rounded-full bg-trust-green shrink-0 mt-2" />
+                )}
                 <div className="shrink-0 pt-1 opacity-0 group-hover:opacity-100 transition-opacity">
                   <ChevronRight size={18} className="text-gray-300" />
                 </div>
