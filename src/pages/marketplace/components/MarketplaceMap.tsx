@@ -53,7 +53,7 @@ function MapController({ activities, activeActivityId }: {
   const map = useMap();
   const initialFitDone = useRef(false);
 
-  // 1. Auto-fit activities on initial load
+  // 1. Auto-fit activities on initial load or search change
   useEffect(() => {
     if (activities.length > 0 && !initialFitDone.current) {
       const bounds = L.latLngBounds(activities.map(a => {
@@ -68,7 +68,7 @@ function MapController({ activities, activeActivityId }: {
     }
   }, [activities, map]);
 
-  // 2. Center on active activity ONLY when it changes (Explicit Selection)
+  // 2. Center on active activity ONLY when it changes (Snappy flyTo)
   useEffect(() => {
     if (activeActivityId) {
       const active = activities.find(a => a.id === activeActivityId);
@@ -76,7 +76,7 @@ function MapController({ activities, activeActivityId }: {
         const point = parsePoint(active.location_blurred || active.location_point);
         if (point) {
           map.flyTo([point[0], point[1]], 16, {
-            duration: 1.2,
+            duration: 0.6, // Fast, snappier navigation
             easeLinearity: 0.25
           });
         }
@@ -125,18 +125,20 @@ function ZoomControls() {
 export default function MarketplaceMap({ 
   activities, 
   activeActivityId,
+  hoveredActivityId,
   onActivityHover,
   onMarkerClick
 }: MarketplaceMapProps) {
   const navigate = useNavigate();
   const markerRefs = useRef<Record<string, L.Marker | null>>({});
 
-  // 3. Open popup programmatically when activeActivityId changes
+  // 3. Open popup programmatically when an activity is selected OR hovered
   useEffect(() => {
-    if (activeActivityId && markerRefs.current[activeActivityId]) {
-      markerRefs.current[activeActivityId]?.openPopup();
+    const id = activeActivityId || hoveredActivityId;
+    if (id && markerRefs.current[id]) {
+      markerRefs.current[id]?.openPopup();
     }
-  }, [activeActivityId]);
+  }, [activeActivityId, hoveredActivityId]);
 
   const markers = useMemo(() => {
     return activities.map((activity) => {
@@ -146,14 +148,15 @@ export default function MarketplaceMap({
       const categoryIcon = getCategoryIcon(activity.title, activity.category);
       const spotsLeft = activity.max_participants - activity.approved_count;
       const isNew = activity.approved_count === 0;
+      const isActive = activeActivityId === activity.id || hoveredActivityId === activity.id;
 
       // Custom high-quality DivIcon
       const customIcon = L.divIcon({
         className: 'custom-marker',
         html: `
           <div class="relative group cursor-pointer transition-all duration-300">
-            <div class="flex items-center justify-center w-10 h-10 bg-white rounded-2xl shadow-xl border-2 ${activeActivityId === activity.id ? 'border-[#064E3B] scale-110' : 'border-gray-100 hover:border-[#064E3B]/40 hover:scale-105'} transition-all duration-300 overflow-hidden">
-              <div class="absolute inset-0 ${activeActivityId === activity.id ? 'bg-[#064E3B]/5' : 'bg-transparent group-hover:bg-[#064E3B]/5'} transition-colors"></div>
+            <div class="flex items-center justify-center w-10 h-10 bg-white rounded-2xl shadow-xl border-2 ${isActive ? 'border-[#064E3B] scale-110' : 'border-gray-100 hover:border-[#064E3B]/40 hover:scale-105'} transition-all duration-300 overflow-hidden">
+              <div class="absolute inset-0 ${isActive ? 'bg-[#064E3B]/5' : 'bg-transparent group-hover:bg-[#064E3B]/5'} transition-colors"></div>
               <span class="text-xl relative z-10">${categoryIcon}</span>
             </div>
             ${spotsLeft <= 3 && spotsLeft > 0 ? `
@@ -257,7 +260,7 @@ export default function MarketplaceMap({
         </Marker>
       );
     }).filter(m => m !== null);
-  }, [activities, activeActivityId, navigate, onActivityHover, onMarkerClick]);
+  }, [activities, activeActivityId, hoveredActivityId, navigate, onActivityHover, onMarkerClick]);
 
   return (
     <div className="h-full w-full relative">
