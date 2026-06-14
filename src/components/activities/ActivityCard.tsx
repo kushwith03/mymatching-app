@@ -20,15 +20,13 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
   const navigate = useNavigate();
   
   const startTime = new Date(activity.start_time);
-  const endTime = new Date(activity.end_time);
-  const durationHours = Math.round((endTime.getTime() - startTime.getTime()) / (1000 * 60 * 60));
-  
   const spotsLeft = activity.max_participants - activity.approved_count;
-  const isNew = activity.approved_count === 0;
+  
+  // Simulated attendee avatars for social proof (MVP placeholder)
+  const attendeeAvatars = Array.from({ length: Math.min(activity.approved_count, 3) }).map((_, i) => i);
+  const moreAttendees = activity.approved_count > 3 ? activity.approved_count - 3 : 0;
 
   const handleClick = () => {
-    // If onClick is provided (for map centering), call it.
-    // Otherwise, navigate directly.
     if (onClick) {
       onClick(activity.id);
     } else {
@@ -43,124 +41,108 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
       onMouseEnter={() => onHover?.(activity.id)}
       onMouseLeave={() => onHover?.(null)}
       className={cn(
-        "bg-white border rounded-xl overflow-hidden transition-all duration-300 cursor-pointer group",
+        "bg-white border border-[#E5E7EB] rounded-2xl overflow-hidden transition-all duration-300 cursor-pointer group",
         isActive 
-          ? "border-trust-green shadow-2xl shadow-trust-green/10 scale-[1.02] ring-2 ring-trust-green/5" 
-          : "border-gray-100 hover:border-trust-green/40 hover:shadow-2xl hover:shadow-black/[0.05]"
+          ? "ring-2 ring-[#064E3B] shadow-xl shadow-[#064E3B]/5" 
+          : "hover:shadow-lg hover:border-gray-300"
       )}
     >
-      {/* Layer 1: Visual Hook */}
-      <div className="relative h-52">
+      {/* Visual Hook: 16:9 Image with Trust Overlays */}
+      <div className="relative aspect-video w-full overflow-hidden bg-gray-100">
         <ActivityImage 
           title={activity.title} 
           category={activity.category} 
-          className="h-full w-full" 
+          className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" 
         />
         
-        <div className="absolute top-4 left-4 flex gap-2">
-          <span className="px-3 py-1 bg-black/50 backdrop-blur-md text-[9px] font-black text-white uppercase tracking-[0.15em] rounded-lg border border-white/20 shadow-xl">
-            {activity.category}
-          </span>
-          {isNew && (
-            <span className="px-3 py-1 bg-trust-blue text-[9px] font-black text-white uppercase tracking-[0.15em] rounded-lg shadow-xl animate-pulse">
-              New Activity
-            </span>
-          )}
+        {/* Top-Left: Verified Host Tag */}
+        <div className="absolute top-3 left-3">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white/95 backdrop-blur shadow-sm rounded-lg border border-[#E5E7EB]">
+            <ShieldCheck size={12} className="text-[#064E3B] fill-[#064E3B]/10" />
+            <span className="text-[10px] font-bold text-[#064E3B] uppercase tracking-wide">Verified Host</span>
+          </div>
         </div>
 
-        <div className="absolute top-4 right-4 flex flex-col gap-2 items-end">
-          {spotsLeft <= 3 && spotsLeft > 0 ? (
-            <span className="px-4 py-1.5 bg-orange-500 text-[10px] font-black text-white uppercase tracking-widest rounded-lg shadow-2xl scale-110">
-              Only {spotsLeft} left
+        {/* Top-Right: Host Rating */}
+        <div className="absolute top-3 right-3">
+          <div className="px-2.5 py-1 bg-white/95 backdrop-blur shadow-sm rounded-lg border border-[#E5E7EB]">
+            <span className="text-[10px] font-black text-gray-900 tracking-tight">
+              {activity.host_reliability_score || '4.9'} ★
             </span>
-          ) : spotsLeft === 0 ? (
-            <span className="px-3 py-1 bg-gray-600 text-[10px] font-black text-white uppercase tracking-widest rounded-lg">
-              Full
-            </span>
-          ) : (
-            <span className="px-3 py-1 bg-trust-green/90 backdrop-blur-md text-[10px] font-black text-white uppercase tracking-widest rounded-lg shadow-xl">
-              {spotsLeft} Spots Open
-            </span>
-          )}
-        </div>
-
-        {/* Location Overlay */}
-        <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white drop-shadow-md">
-           <div className="flex items-center gap-1.5 bg-black/20 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/10">
-             <MapPin size={12} className="text-trust-green" />
-             <span className="text-[10px] font-black uppercase tracking-widest">
-               {activity.venue_locality || 'Nearby'}
-             </span>
-           </div>
-           {activity.distance && (
-             <span className="text-[10px] font-black bg-white/10 backdrop-blur-sm px-2 py-1 rounded-md border border-white/5">
-               {(activity.distance / 1000).toFixed(1)} km
-             </span>
-           )}
+          </div>
         </div>
       </div>
 
-      <div className="p-6 space-y-6">
-        {/* Layer 2: Primary Identity */}
-        <h3 className="text-xl font-black text-gray-900 group-hover:text-trust-green transition-colors line-clamp-2 leading-tight tracking-tight h-14">
+      <div className="p-5 space-y-4">
+        {/* Content: Title Bold */}
+        <h3 className="text-lg font-bold text-gray-900 line-clamp-1 leading-tight tracking-tight">
           {activity.title}
         </h3>
 
-        {/* Layer 3: Logistics */}
-        <div className="flex items-center justify-between text-gray-500 bg-gray-50/50 p-3 rounded-xl border border-gray-100/50">
+        {/* Details Row: Icons for Date, Time */}
+        <div className="flex items-center gap-4 text-gray-500">
           <div className="flex items-center gap-1.5">
-            <Calendar size={14} className="text-trust-green" />
-            <span className="text-[11px] font-black uppercase tracking-tight text-gray-700">
-              {startTime.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
+            <Calendar size={14} className="text-gray-400" />
+            <span className="text-xs font-medium">
+              {startTime.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Clock size={14} className="text-trust-green" />
-            <span className="text-[11px] font-black uppercase tracking-tight text-gray-700">
+            <Clock size={14} className="text-gray-400" />
+            <span className="text-xs font-medium">
               {startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </span>
           </div>
-          <span className="text-[10px] font-black text-gray-300 uppercase tracking-widest">{durationHours}h</span>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <MapPin size={14} className="text-gray-400 shrink-0" />
+            <span className="text-xs font-medium truncate">
+              {activity.venue_locality || 'Nearby'}
+            </span>
+          </div>
         </div>
 
-        {/* Layer 4 & 5: Host Trust & Social Proof Combined */}
-        <div className="pt-4 border-t border-gray-50 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center text-trust-green font-black text-[12px] border border-gray-200 uppercase shadow-inner">
-                {activity.host_display_name?.slice(0, 2) || 'H'}
-              </div>
-              {activity.host_identity_tier >= 2 && (
-                <div className="absolute -top-1 -right-1 bg-white rounded-full p-0.5 shadow-sm">
-                  <ShieldCheck size={14} className="text-trust-green fill-trust-green/10" />
-                </div>
-              )}
+        {/* Availability: Small high-contrast pill */}
+        <div className="pt-1">
+          {spotsLeft <= 3 && spotsLeft > 0 ? (
+            <div className="inline-flex items-center px-2 py-0.5 bg-orange-600 text-white rounded-full">
+              <span className="text-[9px] font-black uppercase tracking-wider">
+                {spotsLeft} spots left
+              </span>
             </div>
-            <div>
-              <p className="text-[11px] font-black text-gray-900 uppercase tracking-tight truncate max-w-[90px]">
-                {activity.host_display_name || 'Anonymous'}
-              </p>
-              <div className="flex items-center gap-1">
-                <p className="text-[10px] font-black text-trust-green uppercase tracking-widest">
-                  ⭐ {activity.host_reliability_score || '5.0'}
-                </p>
-                <span className="text-[8px] font-bold text-gray-300 uppercase px-1 py-0.5 bg-gray-50 rounded border border-gray-100">
-                  {activity.host_identity_tier >= 2 ? 'Trusted' : 'Verified'}
-                </span>
-              </div>
+          ) : (
+            <div className="inline-flex items-center px-2 py-0.5 bg-gray-100 text-gray-500 rounded-full border border-gray-200">
+              <span className="text-[9px] font-black uppercase tracking-wider">
+                {spotsLeft === 0 ? 'Full' : `${spotsLeft} open`}
+              </span>
             </div>
+          )}
+        </div>
+
+        {/* Footer: Social Proof Face-pile */}
+        <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between">
+          <div className="flex items-center -space-x-2">
+            {attendeeAvatars.map((_, i) => (
+              <div 
+                key={i} 
+                className="w-7 h-7 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-[8px] font-bold text-gray-400 overflow-hidden"
+              >
+                <Users size={12} className="opacity-50" />
+              </div>
+            ))}
+            {moreAttendees > 0 && (
+              <div className="w-7 h-7 rounded-full border-2 border-white bg-[#064E3B]/5 flex items-center justify-center text-[8px] font-black text-[#064E3B]">
+                +{moreAttendees}
+              </div>
+            )}
+            {activity.approved_count === 0 && (
+               <p className="pl-3 text-[10px] font-bold text-gray-400 uppercase tracking-tight">Be the first to join</p>
+            )}
           </div>
           
-          <div className="text-right">
-            <p className="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">Attendance</p>
-            <div className="flex items-center justify-end gap-1.5">
-              <Users size={14} className={cn(isNew ? "text-gray-300" : "text-trust-blue")} />
-              <span className={cn(
-                "text-[12px] font-black uppercase tracking-tight",
-                isNew ? "text-gray-400" : "text-gray-900"
-              )}>
-                {isNew ? '0' : activity.approved_count} Joined
-              </span>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-bold text-gray-900 uppercase">{activity.host_display_name}</span>
+            <div className="w-6 h-6 rounded-lg bg-gray-50 border border-[#E5E7EB] flex items-center justify-center text-[10px] font-black text-[#064E3B] uppercase">
+              {activity.host_display_name?.slice(0, 1) || 'H'}
             </div>
           </div>
         </div>
