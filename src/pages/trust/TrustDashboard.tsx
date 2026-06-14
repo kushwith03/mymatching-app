@@ -2,10 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { 
   ShieldCheck, History, 
-  CheckCircle2, ShieldAlert, Star,
+  CheckCircle2, Star,
   Smartphone, Mail, GraduationCap, Clock, HelpCircle, ChevronRight
 } from 'lucide-react';
-import { useTrustOutcomes, useTrustRestrictions } from '@/hooks/useTrustInsights';
+import { useTrustOutcomes } from '@/hooks/useTrustInsights';
 import ReviewPrompt from '@/pages/activities/ReviewPrompt';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -23,18 +23,9 @@ export default function TrustDashboard() {
     },
   });
 
-  const { data: historyData, isLoading: isHistoryLoading } = useQuery({
-    queryKey: ['trust-history'],
-    queryFn: async () => {
-      const { data } = await api.get('/trust/me/history');
-      return data.history;
-    },
-  });
-
   const { data: outcomesData } = useTrustOutcomes();
-  const { data: restrictionsData } = useTrustRestrictions();
 
-  if (isTrustLoading || isHistoryLoading) return <div className="p-12 animate-pulse text-trust-blue font-medium">Loading reputation data...</div>;
+  if (isTrustLoading) return <div className="p-12 animate-pulse text-trust-blue font-medium">Loading reputation data...</div>;
 
   const { reliability_score, identity_tier, completed_activities_count } = trustData;
   const scoreBase = Math.round(reliability_score * 200); // Normalize 5.0 to 1000

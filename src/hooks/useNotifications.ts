@@ -69,7 +69,7 @@ export function useNotifications() {
 
       return { previousNotifications, previousCount };
     },
-    onError: (err, id, context) => {
+    onError: (_err, _id, context) => {
       if (context) {
         queryClient.setQueryData(['notifications'], context.previousNotifications);
         queryClient.setQueryData(['notifications-unread-count'], context.previousCount);
@@ -100,7 +100,7 @@ export function useNotifications() {
 
       return { previousNotifications, previousCount };
     },
-    onError: (err, variables, context) => {
+    onError: (_err, _variables, context) => {
       if (context) {
         queryClient.setQueryData(['notifications'], context.previousNotifications);
         queryClient.setQueryData(['notifications-unread-count'], context.previousCount);

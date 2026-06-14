@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import ActivityImage from '@/components/activities/ActivityImage';
-import { Users, ExternalLink, ShieldCheck, Search } from 'lucide-react';
+import { Users, ExternalLink, Search } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -305,5 +305,4 @@ export default function MarketplaceMap({
       </div>
     </div>
   );
-}
 }
