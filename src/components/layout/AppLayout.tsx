@@ -6,11 +6,11 @@ import { Search, Plus } from 'lucide-react';
 
 export const AppLayout = () => {
   return (
-    <div className="flex min-h-screen bg-[#F9FAFB] w-full font-sans">
+    <div className="flex h-screen bg-[#F9FAFB] w-full font-sans overflow-hidden">
       <Sidebar />
-      <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <main className="flex-1 flex flex-col min-w-0">
         {/* Content Header: Global across main area */}
-        <header className="h-16 bg-white border-b border-[#E5E7EB] flex items-center justify-between px-8 sticky top-0 z-10 shrink-0">
+        <header className="h-16 bg-white border-b border-[#E5E7EB] flex items-center justify-between px-8 z-10 shrink-0">
           <div className="flex-1 max-w-2xl relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
             <input 
@@ -31,8 +31,8 @@ export const AppLayout = () => {
           </div>
         </header>
 
-        {/* Page Content */}
-        <div className="flex-1 flex flex-col min-h-0">
+        {/* Page Content: Stretches to fill available space */}
+        <div className="flex-1 min-h-0 relative">
           <Outlet />
         </div>
       </main>
