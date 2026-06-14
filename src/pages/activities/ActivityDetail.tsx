@@ -9,6 +9,7 @@ import {
 import { useAuthStore } from '@/store/authStore';
 import { useTrustRestrictions } from '@/hooks/useTrustInsights';
 import CommitmentModal from './CommitmentModal';
+import HostControls from './components/HostControls';
 import MessageBoard from './components/MessageBoard';
 import ActivityImage from '@/components/activities/ActivityImage';
 import ActivityLocationMap from './components/ActivityLocationMap';
@@ -162,6 +163,14 @@ export default function ActivityDetail() {
           {activeTab === 'details' ? (
             <div className="space-y-12 animate-in fade-in duration-500">
               
+              {isHost && (
+                <HostControls 
+                  activityData={activityData}
+                  participantsData={participantsData || []}
+                  onTransition={(data) => cancelRequestMutation.mutate(data.participationId)} 
+                />
+              )}
+
               {/* Hero Image */}
               <div className="relative aspect-[21/9] w-full rounded-[32px] overflow-hidden shadow-soft-xl bg-gray-200">
                 <ActivityImage 
