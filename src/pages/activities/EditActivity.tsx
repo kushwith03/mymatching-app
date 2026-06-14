@@ -3,11 +3,10 @@ import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { 
-  MapPin, Users, ChevronLeft, LayoutGrid, Clock, 
-  ShieldCheck, ShieldAlert, Loader2, Save, Star 
+  ChevronLeft, ShieldCheck, ShieldAlert, Loader2, Save 
 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
-import LocationPicker from '@/components/activities/LocationPicker';
+import ActivityFormSections from './components/ActivityFormSections';
 
 export default function EditActivity() {
   const { id } = useParams();
@@ -43,7 +42,6 @@ export default function EditActivity() {
 
   useEffect(() => {
     if (activity) {
-      // Security check: Only host can edit
       if (user && activity.host_id !== user.id) {
         navigate(`/activities/${id}`);
         return;
@@ -65,16 +63,6 @@ export default function EditActivity() {
       });
     }
   }, [activity, user, navigate, id]);
-
-  const handleLocationSelect = (loc: { lat: number; lng: number; address: string; locality: string }) => {
-    setFormData(prev => ({
-      ...prev,
-      latitude: loc.lat,
-      longitude: loc.lng,
-      venue_name: loc.address.split(',')[0],
-      venue_locality: loc.locality,
-    }));
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,171 +106,8 @@ export default function EditActivity() {
       <form onSubmit={handleSubmit} className="p-4 lg:p-12 max-w-7xl mx-auto">
         <div className="grid grid-cols-12 gap-8 lg:gap-12">
           {/* Left Column: Form Fields */}
-          <div className="col-span-12 lg:col-span-7 space-y-8 lg:space-y-10">
-            {/* Basic Info */}
-            <section className="space-y-6 bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-[32px] p-6 lg:p-10 shadow-soft">
-              <div className="flex items-center gap-3 text-[#064E3B]">
-                <LayoutGrid size={20} />
-                <h2 className="text-[10px] lg:text-sm font-black uppercase tracking-widest">Core Details</h2>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="sm:col-span-2">
-                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Activity Title</label>
-                  <input 
-                    type="text" 
-                    required
-                    maxLength={100}
-                    value={formData.title}
-                    onChange={(e) => setFormData({...formData, title: e.target.value})}
-                    className="w-full px-5 py-4 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all text-lg font-bold"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Category</label>
-                  <select 
-                    value={formData.category}
-                    onChange={(e) => setFormData({...formData, category: e.target.value})}
-                    className="w-full px-5 py-4 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all bg-white font-bold"
-                  >
-                    <option value="INDOOR">Indoor</option>
-                    <option value="OUTDOOR">Outdoor</option>
-                    <option value="TRAVEL">Travel</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Max Spots</label>
-                  <div className="relative">
-                    <Users className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
-                    <input 
-                      type="number" 
-                      min="1"
-                      max="100"
-                      required
-                      value={formData.max_participants}
-                      onChange={(e) => setFormData({...formData, max_participants: parseInt(e.target.value)})}
-                      className="w-full pl-12 pr-5 py-4 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all font-bold"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">The Plan (Description)</label>
-                <textarea 
-                  rows={6}
-                  maxLength={2000}
-                  value={formData.description}
-                  onChange={(e) => setFormData({...formData, description: e.target.value})}
-                  className="w-full px-5 py-4 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all resize-none font-medium text-gray-600 leading-relaxed"
-                />
-              </div>
-            </section>
-
-            {/* Timing & Location */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-               <section className="space-y-6 bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-[32px] p-6 lg:p-8 shadow-soft">
-                <div className="flex items-center gap-3 text-[#064E3B]">
-                  <Clock size={20} />
-                  <h2 className="text-[10px] lg:text-sm font-black uppercase tracking-widest">Timing</h2>
-                </div>
-                <div className="space-y-4 text-left">
-                  <div>
-                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">New Start Time</label>
-                    <input 
-                      type="datetime-local" 
-                      required
-                      value={formData.start_time}
-                      onChange={(e) => setFormData({...formData, start_time: e.target.value})}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all font-bold text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">New End Time</label>
-                    <input 
-                      type="datetime-local" 
-                      required
-                      value={formData.end_time}
-                      onChange={(e) => setFormData({...formData, end_time: e.target.value})}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all font-bold text-sm"
-                    />
-                  </div>
-                </div>
-              </section>
-
-              <section className="space-y-6 bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-[32px] p-6 lg:p-8 shadow-soft">
-                <div className="flex items-center gap-3 text-[#064E3B]">
-                  <MapPin size={20} />
-                  <h2 className="text-[10px] lg:text-sm font-black uppercase tracking-widest">Location</h2>
-                </div>
-                
-                <LocationPicker 
-                  onLocationSelect={handleLocationSelect} 
-                  initialLat={formData.latitude}
-                  initialLng={formData.longitude}
-                />
-
-                <div className="space-y-4 text-left">
-                  <div>
-                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Venue Name</label>
-                    <input 
-                      type="text" 
-                      required
-                      value={formData.venue_name}
-                      onChange={(e) => setFormData({...formData, venue_name: e.target.value})}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all font-bold text-sm"
-                    />
-                  </div>
-                </div>
-              </section>
-            </div>
-
-            {/* Host Requirements */}
-            <div className="pt-6 border-t border-[#E5E7EB] space-y-6">
-              <div className="flex items-center gap-3 text-[#064E3B]">
-                <ShieldCheck size={20} />
-                <h2 className="text-[10px] lg:text-sm font-black uppercase tracking-widest">Join Requirements</h2>
-              </div>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                <div>
-                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Required Identity Tier</label>
-                  <select 
-                    value={formData.require_identity_tier}
-                    onChange={(e) => setFormData({...formData, require_identity_tier: parseInt(e.target.value)})}
-                    className="w-full px-5 py-4 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all bg-white font-bold"
-                  >
-                    <option value="0">Any Member</option>
-                    <option value="1">Mobile Verified</option>
-                    <option value="2">Gov ID Verified</option>
-                  </select>
-                  <p className="text-[8px] font-bold text-gray-400 uppercase tracking-widest mt-2">Min verification level to request access.</p>
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Min Reliability Score</label>
-                  <div className="relative">
-                    <Star className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
-                    <input 
-                      type="number" 
-                      min="0"
-                      max="1000"
-                      step="50"
-                      required
-                      value={formData.min_reliability_score === 0 ? '' : formData.min_reliability_score}
-                      onChange={(e) => {
-                        const val = parseInt(e.target.value) || 0;
-                        setFormData({...formData, min_reliability_score: Math.min(1000, Math.max(0, val))});
-                      }}
-                      placeholder="e.g. 800"
-                      className="w-full pl-12 pr-5 py-4 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all font-bold"
-                    />
-                  </div>
-                  <p className="text-[8px] font-bold text-gray-400 uppercase tracking-widest mt-2">Recommended: 750+ for high-stakes intents.</p>
-                </div>
-              </div>
-            </div>
+          <div className="col-span-12 lg:col-span-7">
+            <ActivityFormSections formData={formData} setFormData={setFormData} />
           </div>
 
           {/* Right Column: Impact of Change */}
@@ -295,15 +120,15 @@ export default function EditActivity() {
                     <h3 className="text-xl font-bold uppercase tracking-tight">Trust Protocol</h3>
                   </div>
                   <p className="text-sm text-white/70 font-medium leading-relaxed uppercase tracking-wider">
-                    Updating an active intent triggers the following automated protocols:
+                    Updating an active intent triggers automated notification and reminder recalculations.
                   </p>
                 </div>
 
                 <div className="space-y-4 relative z-10">
                    {[
-                     { label: 'Broadcasting', text: 'All approved participants will be notified of the new logistics immediately.' },
-                     { label: 'Reminders', text: 'Countdown alerts (24h, 3h, 1h) will be recalculated for the new start time.' },
-                     { label: 'Withdrawal Window', text: 'Participants may withdraw without penalty if the new time/place is unsuitable.' },
+                     { label: 'Broadcasting', text: 'All approved participants will be notified immediately.' },
+                     { label: 'Reminders', text: 'Countdown alerts will be recalculated for the new time.' },
+                     { label: 'Withdrawal Window', text: 'Participants may withdraw without penalty.' },
                    ].map((item, idx) => (
                      <div key={idx} className="flex gap-4 p-4 bg-white/5 rounded-2xl border border-white/10">
                         <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center font-bold text-xs shrink-0">{idx + 1}</div>
