@@ -4,6 +4,7 @@ import api from '@/lib/api';
 import { MapPin, Users, Info, ChevronLeft, LayoutGrid, Clock, ShieldCheck, ShieldAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
+import LocationPicker from '@/components/activities/LocationPicker';
 
 export default function CreateActivity() {
   const navigate = useNavigate();
@@ -25,6 +26,16 @@ export default function CreateActivity() {
     end_time: '',
     max_participants: 4,
   });
+
+  const handleLocationSelect = (loc: { lat: number; lng: number; address: string; locality: string }) => {
+    setFormData(prev => ({
+      ...prev,
+      latitude: loc.lat,
+      longitude: loc.lng,
+      venue_name: loc.address.split(',')[0], // Use first part of address as venue name suggestion
+      venue_locality: loc.locality,
+    }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -170,11 +181,19 @@ export default function CreateActivity() {
               <section className="space-y-6">
                 <div className="flex items-center gap-3 text-trust-green">
                   <MapPin size={20} />
-                  <h2 className="text-sm font-black uppercase tracking-widest">Location</h2>
+                  <h2 className="text-sm font-black uppercase tracking-widest">Location & Privacy</h2>
                 </div>
+                
+                {/* Interactive Map Picker */}
+                <LocationPicker 
+                  onLocationSelect={handleLocationSelect} 
+                  initialLat={formData.latitude}
+                  initialLng={formData.longitude}
+                />
+
                 <div className="space-y-4 text-left">
                   <div className="col-span-2">
-                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Venue Name</label>
+                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Venue Name (Suggested)</label>
                     <input 
                       type="text" 
                       required
@@ -186,7 +205,7 @@ export default function CreateActivity() {
                   </div>
 
                   <div className="col-span-2">
-                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Locality / Area</label>
+                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Locality / Area (Publicly Visible)</label>
                     <input 
                       type="text" 
                       required
@@ -195,7 +214,6 @@ export default function CreateActivity() {
                       placeholder="e.g. Indiranagar, HSR Layout"
                       className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold"
                     />
-                    <p className="text-[8px] font-bold text-gray-300 uppercase tracking-widest mt-1 text-right">{formData.venue_name.length} / 100</p>
                   </div>
                 </div>
               </section>

@@ -130,6 +130,7 @@ export default function ActivityDetail() {
 
   const isHost = user?.id === activityData.host_id;
   const status = participationData?.status;
+  const isRevealed = isHost || status === 'APPROVED';
   const hasRestriction = Array.isArray(restrictionsData) && restrictionsData.length > 0;
 
   const getStatusBadge = (status: string) => {
@@ -172,7 +173,7 @@ export default function ActivityDetail() {
               Activity Details
               {activeTab === 'details' && <div className="absolute bottom-0 left-0 w-full h-1 bg-trust-green" />}
             </button>
-            {(isHost || status === 'APPROVED') && (
+            {isRevealed && (
               <button
                 onClick={() => setActiveTab('coordination')}
                 className={cn(
@@ -188,7 +189,7 @@ export default function ActivityDetail() {
 
           {activeTab === 'details' ? (
             <div className="space-y-16 animate-in fade-in duration-300">
-              <ActivityHeader activityData={activityData} />
+              <ActivityHeader activityData={activityData} isRevealed={isRevealed} />
               {isHost && (
                 <HostControls 
                   activityData={activityData}

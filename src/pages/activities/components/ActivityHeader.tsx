@@ -1,11 +1,13 @@
-import { MapPin, Calendar, Clock, ShieldCheck } from 'lucide-react';
+import { Calendar, Clock, ShieldCheck } from 'lucide-react';
 import ActivityImage from '@/components/activities/ActivityImage';
+import ActivityLocationMap from './ActivityLocationMap';
 
 interface ActivityHeaderProps {
   activityData: any;
+  isRevealed: boolean;
 }
 
-export default function ActivityHeader({ activityData }: ActivityHeaderProps) {
+export default function ActivityHeader({ activityData, isRevealed }: ActivityHeaderProps) {
   return (
     <div className="space-y-12">
       {/* Hero Section */}
@@ -29,7 +31,7 @@ export default function ActivityHeader({ activityData }: ActivityHeaderProps) {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
         {/* Main Context */}
-        <div className="lg:col-span-2 space-y-8">
+        <div className="lg:col-span-2 space-y-12">
           <div className="flex items-center gap-4 p-6 bg-white border border-gray-100 rounded-2xl shadow-sm">
              <div className="w-14 h-14 rounded-xl bg-gray-50 flex items-center justify-center text-trust-green font-black text-xl border border-gray-100">
                 {activityData.host_display_name?.slice(0, 2) || 'H'}
@@ -48,6 +50,9 @@ export default function ActivityHeader({ activityData }: ActivityHeaderProps) {
               {activityData.description || 'No description provided for this marketplace listing.'}
             </p>
           </div>
+
+          {/* New Interactive Location Section */}
+          <ActivityLocationMap activityData={activityData} isRevealed={isRevealed} />
         </div>
 
         {/* Quick Facts Sidebar */}
@@ -75,17 +80,6 @@ export default function ActivityHeader({ activityData }: ActivityHeaderProps) {
                   {activityData.start_time ? new Date(activityData.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '00:00'}
                 </p>
                 <p className="text-xs font-bold text-trust-blue/60 uppercase">Expected Duration: 2 Hours</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-lg bg-trust-green/5 text-trust-green flex items-center justify-center shrink-0">
-                <MapPin size={20} />
-              </div>
-              <div>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Venue</p>
-                <p className="text-lg font-black text-gray-900 uppercase">{activityData.venue_name || 'Location Restricted'}</p>
-                <p className="text-xs font-bold text-trust-blue/60 uppercase">GPS Check-in Required</p>
               </div>
             </div>
           </section>
