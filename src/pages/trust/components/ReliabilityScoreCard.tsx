@@ -1,0 +1,42 @@
+import { Award, History, Flag } from 'lucide-react';
+
+interface ReliabilityScoreCardProps {
+  scoreBase: number;
+  onReportClick: () => void;
+}
+
+export default function ReliabilityScoreCard({ scoreBase, onReportClick }: ReliabilityScoreCardProps) {
+  return (
+    <div className="order-2 lg:col-span-5 space-y-6 lg:space-y-8">
+      <div className="bg-[#064E3B] rounded-[24px] lg:rounded-[32px] p-8 lg:p-10 text-white shadow-soft-xl space-y-6 relative overflow-hidden">
+        <div className="relative z-10 space-y-6">
+          <div>
+            <p className="text-[9px] lg:text-[10px] font-black text-white/40 uppercase tracking-widest">Reliability Score</p>
+            <p className="text-4xl lg:text-5xl font-black tracking-tighter mt-1">{scoreBase}<span className="text-base opacity-30 ml-2">/ 1000</span></p>
+          </div>
+          <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+            <div className="h-full bg-white rounded-full transition-all duration-1000" style={{ width: `${(scoreBase / 1000) * 100}%` }} />
+          </div>
+          <p className="text-[9px] lg:text-[10px] font-medium text-white/60 leading-relaxed uppercase tracking-wider">
+            Top 10% Reliable Member. This user has never missed a confirmed intent.
+          </p>
+        </div>
+        <Award className="absolute -right-8 -bottom-8 text-white/[0.03] rotate-12" size={160} />
+      </div>
+
+      <div className="flex flex-col gap-3 lg:gap-4">
+        <button className="w-full py-4 bg-white border border-[#E5E7EB] text-gray-900 rounded-2xl font-bold text-[10px] lg:text-xs uppercase tracking-widest shadow-soft hover:bg-gray-50 transition-all flex items-center justify-center gap-3">
+          <History size={16} className="text-gray-400" />
+          History
+        </button>
+        <button 
+          onClick={onReportClick}
+          className="w-full py-4 bg-white border border-red-50 text-red-500 rounded-2xl font-bold text-[10px] lg:text-xs uppercase tracking-widest shadow-soft hover:bg-red-50 transition-all flex items-center justify-center gap-3"
+        >
+          <Flag size={16} className="text-red-300" />
+          Report Profile
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -2,24 +2,19 @@ import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { ChevronLeft, Calendar, MapPin, Clock, XCircle } from 'lucide-react';
+import { XCircle, MapPin } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useTrustRestrictions } from '@/hooks/useTrustInsights';
 import CommitmentModal from './CommitmentModal';
 import HostControls from './components/HostControls';
 import MessageBoard from './components/MessageBoard';
-import ActivityImage from '@/components/activities/ActivityImage';
 import ActivityLocationMap from './components/ActivityLocationMap';
 import ActivityPlan from './components/ActivityPlan';
 import ActivityHostCard from './components/ActivityHostCard';
 import ActivityAttendeeGrid from './components/ActivityAttendeeGrid';
+import ActivitySubHeader from './components/ActivitySubHeader';
+import ActivityDetailHeader from './components/ActivityDetailHeader';
 import JoinWidget from '@/components/activities/JoinWidget';
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
-
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
 
 export default function ActivityDetail() {
   const { id } = useParams();
@@ -28,7 +23,6 @@ export default function ActivityDetail() {
   const [isCommitModalOpen, setIsCommitModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'details' | 'coordination'>('details');
 
-  // Queries
   const { data: activityData, isLoading: isActivityLoading, error: activityError } = useQuery({
     queryKey: ['activity', id],
     queryFn: async () => {
@@ -59,7 +53,6 @@ export default function ActivityDetail() {
 
   const { data: restrictionsData } = useTrustRestrictions();
 
-  // Mutations
   const joinMutation = useMutation({
     mutationFn: async (message: string) => {
       const { data } = await api.post(`/activities/${id}/join`, { message });
@@ -97,18 +90,12 @@ export default function ActivityDetail() {
   if (activityError || !activityData) return (
     <div className="w-full h-screen flex items-center justify-center bg-[#F9FAFB] p-12">
       <div className="text-center space-y-6 max-w-md">
-        <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto text-trust-red">
-          <XCircle size={40} />
-        </div>
+        <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto text-trust-red"><XCircle size={40} /></div>
         <div className="space-y-2">
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight uppercase">Activity Not Found</h1>
-          <p className="text-gray-500 font-medium leading-relaxed">
-            The requested activity may have been cancelled, removed, or the link is invalid.
-          </p>
+          <p className="text-gray-500 font-medium leading-relaxed">The requested activity may have been cancelled, removed, or the link is invalid.</p>
         </div>
-        <Link to="/" className="inline-block bg-[#064E3B] text-white px-8 py-3 rounded-xl font-bold uppercase tracking-widest text-xs shadow-lg shadow-[#064E3B]/20 transition-all hover:opacity-90">
-          Return to Marketplace
-        </Link>
+        <Link to="/" className="inline-block bg-[#064E3B] text-white px-8 py-3 rounded-xl font-bold uppercase tracking-widest text-xs shadow-lg shadow-[#064E3B]/20 transition-all hover:opacity-90">Return to Marketplace</Link>
       </div>
     </div>
   );
@@ -118,122 +105,43 @@ export default function ActivityDetail() {
   const isRevealed = isHost || status === 'APPROVED';
   const startTime = new Date(activityData.start_time);
   const hasRestriction = Array.isArray(restrictionsData) && restrictionsData.length > 0;
-
   const approvedParticipants = participantsData?.filter((p: any) => p.status === 'APPROVED') || [];
 
   const userScore = user ? parseFloat((user as any).reliability_score || '5.0') * 200 : 0;
   const isTier0 = !user?.phone_number;
   const meetsScoreReq = !activityData.min_reliability_score || userScore >= activityData.min_reliability_score;
   const meetsTierReq = !activityData.require_identity_tier || (user?.identity_tier || 0) >= activityData.require_identity_tier;
-  
   const canRequest = !isTier0 && meetsScoreReq && meetsTierReq;
 
   const getRequirementLabel = () => {
     if (isTier0) return 'Verify Mobile to Join';
     if (!meetsScoreReq) return `Min Score ${activityData.min_reliability_score} Required`;
-    if (!meetsTierReq) {
-      const tierLabel = activityData.require_identity_tier === 2 ? 'Gov ID' : 'Mobile';
-      return `${tierLabel} Verification Required`;
-    }
+    if (!meetsTierReq) return `${activityData.require_identity_tier === 2 ? 'Gov ID' : 'Mobile'} Verification Required`;
     return null;
   };
 
   return (
     <div className="w-full min-h-screen bg-[#F9FAFB]">
-      {/* Sticky Sub-Header */}
-      <div className="px-4 lg:px-12 h-16 bg-white border-b border-[#E5E7EB] flex items-center justify-between sticky top-0 z-40">
-        <Link to="/" className="flex items-center gap-2 text-gray-500 hover:text-[#064E3B] transition-colors group">
-          <ChevronLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
-          <span className="hidden md:inline font-bold uppercase tracking-widest text-[10px]">Explore</span>
-        </Link>
-        <div className="flex items-center gap-3 lg:gap-6">
-          <div className="flex items-center gap-1 lg:gap-2">
-            <button
-              onClick={() => setActiveTab('details')}
-              className={cn(
-                "px-3 py-1.5 lg:px-4 lg:py-2 rounded-full text-[9px] lg:text-[10px] font-bold uppercase tracking-widest transition-all",
-                activeTab === 'details' ? "bg-[#064E3B]/5 text-[#064E3B]" : "text-gray-400 hover:text-gray-600"
-              )}
-            >
-              Details
-            </button>
-            {isRevealed && (
-              <button
-                onClick={() => setActiveTab('coordination')}
-                className={cn(
-                  "px-3 py-1.5 lg:px-4 lg:py-2 rounded-full text-[9px] lg:text-[10px] font-bold uppercase tracking-widest transition-all",
-                  activeTab === 'coordination' ? "bg-[#064E3B]/5 text-[#064E3B]" : "text-gray-400 hover:text-gray-600"
-                )}
-              >
-                Chat
-              </button>
-            )}
-          </div>
-          <div className="h-6 w-px bg-[#E5E7EB] hidden md:block" />
-          <span className="text-[9px] lg:text-[10px] font-bold text-[#064E3B] uppercase tracking-widest bg-[#064E3B]/5 px-3 py-1 rounded-full border border-[#064E3B]/10">
-            {activityData.category}
-          </span>
-        </div>
-      </div>
+      <ActivitySubHeader activeTab={activeTab} setActiveTab={setActiveTab} isRevealed={isRevealed} category={activityData.category} />
 
       <div className="max-w-[1600px] mx-auto flex flex-col lg:grid lg:grid-cols-12 gap-8 lg:gap-12 p-4 lg:p-12">
-        {/* Left Column: Main Content (Stacked on Mobile) */}
         <div className="order-1 lg:col-span-8 space-y-8 lg:space-y-12">
           {activeTab === 'details' ? (
             <div className="space-y-8 lg:space-y-12 animate-in fade-in duration-500">
-              
               {isHost && (
                 <div className="lg:hidden">
-                   <HostControls 
-                     activityData={activityData}
-                     participantsData={participantsData || []}
-                     onTransition={(data) => transitionMutation.mutate(data)} 
-                   />
+                   <HostControls activityData={activityData} participantsData={participantsData || []} onTransition={(data) => transitionMutation.mutate(data)} />
                 </div>
               )}
-
-              <div className="relative aspect-video lg:aspect-[21/9] w-full rounded-[24px] lg:rounded-[32px] overflow-hidden shadow-soft-xl bg-gray-200">
-                <ActivityImage title={activityData.title} category={activityData.category} className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-              </div>
-
-              <div className="space-y-4 lg:space-y-6">
-                <h1 className="text-2xl lg:text-4xl font-bold text-gray-900 tracking-tight leading-tight uppercase">{activityData.title}</h1>
-                <div className="flex flex-wrap items-center gap-3 lg:gap-6">
-                  <div className="flex items-center gap-2 px-3 py-1.5 lg:px-4 lg:py-2 bg-white rounded-xl lg:rounded-2xl border border-[#E5E7EB] shadow-soft">
-                    <Calendar size={16} className="text-[#064E3B]" />
-                    <span className="text-[11px] lg:text-sm font-bold text-gray-700">{startTime.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                  </div>
-                  <div className="flex items-center gap-2 px-3 py-1.5 lg:px-4 lg:py-2 bg-white rounded-xl lg:rounded-2xl border border-[#E5E7EB] shadow-soft">
-                    <Clock size={16} className="text-[#064E3B]" />
-                    <span className="text-[11px] lg:text-sm font-bold text-gray-700">{startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                  </div>
-                  <div className="flex items-center gap-2 px-3 py-1.5 lg:px-4 lg:py-2 bg-white rounded-xl lg:rounded-2xl border border-[#E5E7EB] shadow-soft">
-                    <MapPin size={16} className="text-[#064E3B]" />
-                    <span className="text-[11px] lg:text-sm font-bold text-gray-700">{activityData.venue_locality || 'Nearby'}</span>
-                  </div>
-                </div>
-              </div>
-
+              <ActivityDetailHeader title={activityData.title} category={activityData.category} startTime={startTime} venueLocality={activityData.venue_locality} />
               {isHost && (
                 <div className="hidden lg:block">
-                   <HostControls 
-                     activityData={activityData}
-                     participantsData={participantsData || []}
-                     onTransition={(data) => transitionMutation.mutate(data)} 
-                   />
+                   <HostControls activityData={activityData} participantsData={participantsData || []} onTransition={(data) => transitionMutation.mutate(data)} />
                 </div>
               )}
-
               <ActivityPlan description={activityData.description} />
-
-              <ActivityHostCard 
-                hostDisplayName={activityData.host_display_name} 
-                hostReliabilityScore={activityData.host_reliability_score} 
-              />
-
+              <ActivityHostCard hostDisplayName={activityData.host_display_name} hostReliabilityScore={activityData.host_reliability_score} />
               <ActivityAttendeeGrid approvedParticipants={approvedParticipants} />
-
             </div>
           ) : (
             <div className="animate-in fade-in duration-500">
@@ -242,29 +150,19 @@ export default function ActivityDetail() {
           )}
         </div>
 
-        {/* Right Column: Action Widget (Sticky) */}
         <div className="order-2 lg:col-span-4 lg:block">
           <div className="lg:sticky lg:top-28 space-y-6 lg:space-y-8">
             <JoinWidget 
-              activityData={activityData}
-              status={status}
-              hasRestriction={hasRestriction}
-              canRequest={canRequest}
-              meetsScoreReq={meetsScoreReq}
-              meetsTierReq={meetsTierReq}
-              getRequirementLabel={getRequirementLabel}
-              onJoin={() => setIsCommitModalOpen(true)}
-              onWithdraw={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
+              activityData={activityData} status={status} hasRestriction={hasRestriction} canRequest={canRequest}
+              meetsScoreReq={meetsScoreReq} meetsTierReq={meetsTierReq} getRequirementLabel={getRequirementLabel}
+              onJoin={() => setIsCommitModalOpen(true)} onWithdraw={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
             />
-
             <div className="bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-[32px] overflow-hidden shadow-soft h-56 lg:h-64 relative group">
                <ActivityLocationMap activityData={activityData} isRevealed={isRevealed} />
                <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md p-3 rounded-xl lg:rounded-2xl border border-white/50 shadow-lg z-[1000] opacity-100 lg:opacity-0 group-hover:opacity-100 transition-opacity">
                   <div className="flex items-center gap-2">
                     <MapPin size={14} className="text-[#064E3B]" />
-                    <p className="text-[9px] lg:text-[10px] font-bold text-gray-900 uppercase truncate">
-                      {isRevealed ? activityData.venue_name : `${activityData.venue_locality} (Protected)`}
-                    </p>
+                    <p className="text-[9px] lg:text-[10px] font-bold text-gray-900 uppercase truncate">{isRevealed ? activityData.venue_name : `${activityData.venue_locality} (Protected)`}</p>
                   </div>
                </div>
             </div>
@@ -272,12 +170,7 @@ export default function ActivityDetail() {
         </div>
       </div>
 
-      <CommitmentModal 
-        isOpen={isCommitModalOpen}
-        onClose={() => setIsCommitModalOpen(false)}
-        isLoading={joinMutation.isPending}
-        onConfirm={(message) => joinMutation.mutate(message)}
-      />
+      <CommitmentModal isOpen={isCommitModalOpen} onClose={() => setIsCommitModalOpen(false)} isLoading={joinMutation.isPending} onConfirm={(message) => joinMutation.mutate(message)} />
     </div>
   );
 }
