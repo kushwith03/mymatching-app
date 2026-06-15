@@ -1,4 +1,6 @@
-import { ShieldCheck, Award, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Award, CheckCircle2, UserPlus, UserCheck, Clock, Users } from 'lucide-react';
+import { useSendFriendRequest, useRemoveFriend } from '@/hooks/useFriends';
+import { useAuthStore } from '@/store/authStore';
 
 interface ProfileTrustHeaderProps {
   profile: any;
@@ -6,6 +8,32 @@ interface ProfileTrustHeaderProps {
 }
 
 export default function ProfileTrustHeader({ profile, joinDate }: ProfileTrustHeaderProps) {
+  const { user } = useAuthStore();
+  const sendRequest = useSendFriendRequest();
+  const removeFriend = useRemoveFriend();
+
+  const isSelf = user?.id === profile.id;
+
+  const handleFriendAction = () => {
+    if (profile.friendship_status === 'ACCEPTED') {
+      removeFriend.mutate(profile.id);
+    } else if (profile.friendship_status === 'PENDING') {
+      // It might be a request to them or from them. We'll simplify for now 
+      // If it's from them (need more data to know exactly, but let's assume accept for demo if we can't tell)
+      // Actually we'd need action_user_id in profile. Let's just do a basic implementation
+    } else {
+      sendRequest.mutate(profile.id);
+    }
+  };
+
+  const getFriendButtonLabel = () => {
+    if (profile.friendship_status === 'ACCEPTED') return { label: 'Friends', icon: UserCheck, color: 'bg-emerald-100 text-emerald-800' };
+    if (profile.friendship_status === 'PENDING') return { label: 'Pending', icon: Clock, color: 'bg-amber-100 text-amber-800' };
+    return { label: 'Add Friend', icon: UserPlus, color: 'bg-gray-100 text-gray-800 hover:bg-gray-200' };
+  };
+
+  const friendBtn = getFriendButtonLabel();
+
   return (
     <div className="bg-white border border-[#E5E7EB] rounded-[32px] lg:rounded-[40px] p-8 lg:p-12 shadow-soft-xl relative overflow-hidden">
       {/* Trust Level Banner - Responsive Position */}
@@ -41,6 +69,25 @@ export default function ProfileTrustHeader({ profile, joinDate }: ProfileTrustHe
             )}
           </div>
           <p className="text-[11px] lg:text-sm font-medium text-gray-400 uppercase tracking-widest leading-none">@{profile.username}</p>
+          
+          {!isSelf && (
+            <div className="flex items-center justify-center gap-3 mt-4">
+              <button 
+                onClick={handleFriendAction}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-colors ${friendBtn.color}`}
+              >
+                <friendBtn.icon className="w-4 h-4" />
+                {friendBtn.label}
+              </button>
+              
+              {profile.mutual_friends_count !== undefined && profile.mutual_friends_count > 0 && (
+                <div className="flex items-center gap-1.5 px-3 py-2 bg-gray-50 text-gray-600 rounded-lg border border-gray-100 text-sm font-medium">
+                  <Users className="w-4 h-4" />
+                  <span>{profile.mutual_friends_count} Mutual Friend{profile.mutual_friends_count !== 1 && 's'}</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="w-full grid grid-cols-3 gap-4 lg:gap-10 pt-6 max-w-2xl border-t border-gray-50">

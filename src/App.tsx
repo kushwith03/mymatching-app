@@ -9,6 +9,10 @@ import ActivityDetail from '@/pages/activities/ActivityDetail';
 import CreateActivity from '@/pages/activities/CreateActivity';
 import EditActivity from '@/pages/activities/EditActivity';
 import MyActivities from '@/pages/activities/MyActivities';
+import FriendsDirectory from './pages/friends/FriendsDirectory';
+import GroupsDirectory from './pages/groups/GroupsDirectory';
+import CreateGroup from './pages/groups/CreateGroup';
+import GroupDetail from './pages/groups/GroupDetail';
 import TrustDashboard from '@/pages/trust/TrustDashboard';
 import TrustProfile from '@/pages/trust/TrustProfile';
 import ProfileSettings from '@/pages/auth/ProfileSettings';
@@ -52,6 +56,10 @@ function App() {
                 <Route path="activities/:id" element={<ActivityDetail />} />
                 <Route path="activities/:id/edit" element={<EditActivity />} />
                 <Route path="activities" element={<MyActivities />} />
+                <Route path="/groups" element={<GroupsDirectory />} />
+                <Route path="/groups/new" element={<CreateGroup />} />
+                <Route path="/groups/:id" element={<GroupDetail />} />
+                <Route path="/friends" element={<FriendsDirectory />} />
                 <Route path="trust" element={<TrustDashboard />} />
                 <Route path="profile" element={<ProfileSettings />} />
                 <Route path="profile/:username" element={<TrustProfile />} />

@@ -1,4 +1,4 @@
-import { LayoutGrid, Calendar, ShieldCheck, Bell, Settings, MessageSquare, LogOut } from 'lucide-react';
+import { LayoutGrid, Calendar, ShieldCheck, Bell, Settings, MessageSquare, LogOut, Users } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -23,6 +23,8 @@ export const Sidebar = () => {
   const navItems = [
     { icon: LayoutGrid, label: 'Explore', path: '/' },
     { icon: Calendar, label: 'My Activities', path: '/activities', badge: scheduleCounts?.pending },
+    { icon: Users, label: 'Groups & Clubs', path: '/groups' },
+    { icon: Users, label: 'Friends', path: '/friends' },
     { icon: ShieldCheck, label: 'Trust Dashboard', path: '/trust' },
     { icon: MessageSquare, label: 'Messages', path: '/messages' },
     { icon: Bell, label: 'Notifications', path: '/notifications', badge: unreadCount },
