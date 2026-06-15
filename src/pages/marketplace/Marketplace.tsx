@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import api from '@/lib/api';
 import { Search, AlertCircle, Map as MapIcon, List } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
@@ -18,6 +18,7 @@ const MemoizedMap = React.memo(MarketplaceMap);
 
 export default function Marketplace() {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const queryParam = searchParams.get('q') || '';
   
   const [activeActivityId, setActiveActivityId] = useState<string | null>(null);
@@ -68,11 +69,25 @@ export default function Marketplace() {
     setFilters(prev => ({ ...prev, isUrgent: prev.isUrgent ? undefined : true }));
   };
 
+  const handleCardClick = (id: string) => {
+    if (window.innerWidth < 1024) {
+      // On mobile, tapping a feed card goes straight to details
+      navigate(`/activities/${id}`);
+    } else {
+      // On desktop, it highlights the card and flies to the map marker
+      setActiveActivityId(id);
+      const element = cardRefs.current[id];
+      if (element) {
+        setTimeout(() => {
+          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+      }
+    }
+  };
+
   const handleMarkerClick = (id: string) => {
     setActiveActivityId(id);
-    if (window.innerWidth < 1024) {
-      setMobileView('list');
-    }
+    // Do NOT switch to list view on mobile! The user wants to see the map popup to join.
     const element = cardRefs.current[id];
     if (element) {
       setTimeout(() => {
@@ -195,7 +210,7 @@ export default function Marketplace() {
                           activity={activity} 
                           isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
                           onHover={setHoveredActivityId}
-                          onClick={handleMarkerClick}
+                          onClick={handleCardClick}
                         />
                       ))}
                     </div>
@@ -211,7 +226,7 @@ export default function Marketplace() {
                         activity={activity} 
                         isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
                         onHover={setHoveredActivityId}
-                        onClick={handleMarkerClick}
+                        onClick={handleCardClick}
                       />
                     ))}
                   </div>
