@@ -62,6 +62,7 @@ function MapController({ activities, activeActivityId }: { activities: any[], ac
 
 export default function MarketplaceMap({ activities, activeActivityId, hoveredActivityId, onActivityHover, onMarkerClick }: MarketplaceMapProps) {
   const markerRefs = useRef<Record<string, L.Marker | null>>({});
+  const prevActiveRef = useRef(activeActivityId);
 
   useEffect(() => {
     const validIds = new Set(activities.map(a => a.id));
@@ -69,14 +70,23 @@ export default function MarketplaceMap({ activities, activeActivityId, hoveredAc
   }, [activities]);
 
   useEffect(() => {
-    const id = hoveredActivityId || activeActivityId;
-    if (!id) return;
+    const targetId = hoveredActivityId || activeActivityId;
+    if (!targetId) return;
     
-    // If clicked from list, wait for the 600ms flyTo animation to finish so the marker unclusters
-    const delay = activeActivityId === id && !hoveredActivityId ? 800 : 100;
+    // Default fast popup for hover or reverting to an already-active marker
+    let delay = 100;
+    
+    // If the active activity just changed, we MUST wait 800ms for the flyTo animation 
+    // to finish panning and uncluster the marker before we can open the popup!
+    if (activeActivityId === targetId && activeActivityId !== prevActiveRef.current) {
+      delay = 800;
+    }
     
     const timer = setTimeout(() => {
-      markerRefs.current[id]?.openPopup();
+      markerRefs.current[targetId]?.openPopup();
+      if (activeActivityId === targetId) {
+        prevActiveRef.current = activeActivityId;
+      }
     }, delay);
     
     return () => clearTimeout(timer);
