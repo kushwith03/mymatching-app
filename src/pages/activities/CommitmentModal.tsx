@@ -16,7 +16,7 @@ export default function CommitmentModal({ isOpen, onClose, onConfirm, isLoading 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-text-primary/60 backdrop-blur-sm">
-      <div className="bg-surface rounded-lg shadow-elevation-3 w-full max-w-lg overflow-hidden animate-in zoom-in duration-200 border border-surface-dim">
+      <div className="bg-surface rounded-lg shadow-elevation-3 w-full max-w-lg overflow-hidden animate-in slide-in-from-bottom-10 fade-in duration-500 ease-out border border-surface-dim">
         <div className="p-10 space-y-8">
           <div className="flex items-center gap-4 text-primary border-b border-surface-dim pb-6">
             <ShieldCheck size={32} />

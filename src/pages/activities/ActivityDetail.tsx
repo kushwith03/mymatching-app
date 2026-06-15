@@ -15,6 +15,7 @@ import ActivityAttendeeGrid from './components/ActivityAttendeeGrid';
 import ActivitySubHeader from './components/ActivitySubHeader';
 import ActivityDetailHeader from './components/ActivityDetailHeader';
 import JoinWidget from '@/components/activities/JoinWidget';
+import ActivityDetailSkeleton from './components/ActivityDetailSkeleton';
 
 export default function ActivityDetail() {
   const { id } = useParams();
@@ -78,24 +79,17 @@ export default function ActivityDetail() {
     },
   });
 
-  if (isActivityLoading) return (
-    <div className="w-full h-screen flex items-center justify-center bg-[#F9FAFB]">
-      <div className="text-center space-y-4">
-        <div className="w-12 h-12 border-4 border-[#064E3B] border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-[#064E3B] font-bold uppercase tracking-widest text-[10px]">Loading Intent Details...</p>
-      </div>
-    </div>
-  );
+  if (isActivityLoading) return <ActivityDetailSkeleton />;
 
   if (activityError || !activityData) return (
-    <div className="w-full h-screen flex items-center justify-center bg-[#F9FAFB] p-12">
+    <div className="w-full min-h-screen flex items-center justify-center bg-canvas p-12">
       <div className="text-center space-y-6 max-w-md">
-        <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto text-trust-red"><XCircle size={40} /></div>
+        <div className="w-20 h-20 bg-destructive-red/10 rounded-full flex items-center justify-center mx-auto text-destructive-red"><XCircle size={40} /></div>
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold text-gray-900 tracking-tight uppercase">Activity Not Found</h1>
-          <p className="text-gray-500 font-medium leading-relaxed">The requested activity may have been cancelled, removed, or the link is invalid.</p>
+          <h1 className="text-2xl font-bold text-text-primary tracking-tight uppercase">Activity Not Found</h1>
+          <p className="text-text-secondary font-medium leading-relaxed">The requested activity may have been cancelled, removed, or the link is invalid.</p>
         </div>
-        <Link to="/" className="inline-block bg-[#064E3B] text-white px-8 py-3 rounded-xl font-bold uppercase tracking-widest text-xs shadow-lg shadow-[#064E3B]/20 transition-all hover:opacity-90">Return to Marketplace</Link>
+        <Link to="/" className="inline-block bg-primary text-surface px-8 py-3 rounded-md font-bold uppercase tracking-widest text-xs shadow-elevation-1 transition-all hover:bg-primary-hover">Return to Marketplace</Link>
       </div>
     </div>
   );
@@ -121,30 +115,46 @@ export default function ActivityDetail() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#F9FAFB]">
+    <div className="w-full min-h-screen bg-canvas">
       <ActivitySubHeader activeTab={activeTab} setActiveTab={setActiveTab} isRevealed={isRevealed} category={activityData.category} />
 
-      <div className="max-w-[1600px] mx-auto flex flex-col lg:grid lg:grid-cols-12 gap-8 lg:gap-12 p-4 lg:p-12">
-        <div className="order-1 lg:col-span-8 space-y-8 lg:space-y-12">
+      <div className="max-w-[1440px] mx-auto flex flex-col lg:grid lg:grid-cols-12 gap-8 p-4 lg:p-8">
+        <div className="order-1 lg:col-span-8 space-y-8">
           {activeTab === 'details' ? (
-            <div className="space-y-8 lg:space-y-12 animate-in fade-in duration-500">
-              {isHost && (
-                <div className="lg:hidden">
-                   <HostControls activityData={activityData} participantsData={participantsData || []} onTransition={(data) => transitionMutation.mutate(data)} />
+            <div className="space-y-12 animate-in fade-in duration-500">
+              
+              {/* COGNITIVE ZONE 1: Summary & Header */}
+              <div>
+                {isHost && (
+                  <div className="lg:hidden mb-8">
+                    <HostControls activityData={activityData} participantsData={participantsData || []} onTransition={(data) => transitionMutation.mutate(data)} />
+                  </div>
+                )}
+                <ActivityDetailHeader title={activityData.title} category={activityData.category} startTime={startTime} venueLocality={activityData.venue_locality} />
+                {isHost && (
+                  <div className="hidden lg:block mt-8">
+                    <HostControls activityData={activityData} participantsData={participantsData || []} onTransition={(data) => transitionMutation.mutate(data)} />
+                  </div>
+                )}
+              </div>
+
+              {/* COGNITIVE ZONE 2: Trust Signals */}
+              <div className="border-t border-surface-dim pt-8">
+                <h3 className="text-[10px] font-black text-text-secondary uppercase tracking-[0.2em] mb-4">Trust Validation</h3>
+                <ActivityHostCard hostDisplayName={activityData.host_display_name} hostReliabilityScore={activityData.host_reliability_score} />
+                <div className="mt-8">
+                  <ActivityAttendeeGrid approvedParticipants={approvedParticipants} />
                 </div>
-              )}
-              <ActivityDetailHeader title={activityData.title} category={activityData.category} startTime={startTime} venueLocality={activityData.venue_locality} />
-              {isHost && (
-                <div className="hidden lg:block">
-                   <HostControls activityData={activityData} participantsData={participantsData || []} onTransition={(data) => transitionMutation.mutate(data)} />
-                </div>
-              )}
-              <ActivityPlan description={activityData.description} />
-              <ActivityHostCard hostDisplayName={activityData.host_display_name} hostReliabilityScore={activityData.host_reliability_score} />
-              <ActivityAttendeeGrid approvedParticipants={approvedParticipants} />
+              </div>
+
+              {/* COGNITIVE ZONE 3: Details & Logistics */}
+              <div className="border-t border-surface-dim pt-8">
+                <h3 className="text-[10px] font-black text-text-secondary uppercase tracking-[0.2em] mb-4">Logistics & Plan</h3>
+                <ActivityPlan description={activityData.description} />
+              </div>
             </div>
           ) : (
-            <div className="animate-in fade-in duration-500">
+            <div className="animate-in fade-in duration-500 bg-surface rounded-lg shadow-elevation-1 border border-surface-dim h-[800px]">
               <MessageBoard activityId={id!} isHost={isHost} status={activityData.status} />
             </div>
           )}
@@ -157,12 +167,12 @@ export default function ActivityDetail() {
               meetsScoreReq={meetsScoreReq} meetsTierReq={meetsTierReq} getRequirementLabel={getRequirementLabel}
               onJoin={() => setIsCommitModalOpen(true)} onWithdraw={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
             />
-            <div className="bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-[32px] overflow-hidden shadow-soft h-56 lg:h-64 relative group">
+            <div className="bg-surface border border-surface-dim rounded-lg overflow-hidden shadow-elevation-1 h-56 lg:h-64 relative group">
                <ActivityLocationMap activityData={activityData} isRevealed={isRevealed} />
-               <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md p-3 rounded-xl lg:rounded-2xl border border-white/50 shadow-lg z-[1000] opacity-100 lg:opacity-0 group-hover:opacity-100 transition-opacity">
+               <div className="absolute bottom-4 left-4 right-4 bg-surface/95 backdrop-blur-md p-3 rounded-md border border-surface-dim shadow-elevation-2 z-[1000] opacity-100 lg:opacity-0 group-hover:opacity-100 transition-opacity">
                   <div className="flex items-center gap-2">
-                    <MapPin size={14} className="text-[#064E3B]" />
-                    <p className="text-[9px] lg:text-[10px] font-bold text-gray-900 uppercase truncate">{isRevealed ? activityData.venue_name : `${activityData.venue_locality} (Protected)`}</p>
+                    <MapPin size={14} className="text-primary" />
+                    <p className="text-[9px] lg:text-[10px] font-bold text-text-primary uppercase truncate">{isRevealed ? activityData.venue_name : `${activityData.venue_locality} (Protected)`}</p>
                   </div>
                </div>
             </div>

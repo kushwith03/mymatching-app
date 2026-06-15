@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useGroupMessages } from '@/hooks/useGroupMessages';
 import { useAuthStore } from '@/store/authStore';
-import { Loader, MessageSquare, Send } from 'lucide-react';
+import { MessageSquare, Send } from 'lucide-react';
+import ChatSkeleton from '@/components/ui/ChatSkeleton';
 
 interface GroupChatProps {
   groupId: string;
@@ -33,9 +34,7 @@ export default function GroupChat({ groupId, isActive }: GroupChatProps) {
     <div className="bg-white border border-gray-200 rounded-3xl overflow-hidden shadow-sm flex flex-col h-[600px]">
       <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50">
         {isLoadingMessages ? (
-          <div className="flex h-full items-center justify-center">
-            <Loader className="animate-spin text-[#064E3B]" size={28} />
-          </div>
+          <ChatSkeleton />
         ) : messages && messages.length > 0 ? (
           messages.map((msg) => {
             const isMyMessage = msg.user_id === user?.id;

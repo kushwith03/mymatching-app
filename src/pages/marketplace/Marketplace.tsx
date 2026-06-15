@@ -6,6 +6,7 @@ import { Search, AlertCircle, Map as MapIcon, List } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import ActivityCard, { ActivitySummary } from '@/components/activities/ActivityCard';
+import ActivityCardSkeleton from '@/components/activities/ActivityCardSkeleton';
 import MarketplaceMap from './components/MarketplaceMap';
 import { Button } from '@/components/ui/Button';
 
@@ -119,11 +120,11 @@ export default function Marketplace() {
               className={cn(
                 "px-4 py-1.5 text-xs font-bold rounded-full border transition-all uppercase tracking-widest shrink-0 flex items-center gap-2",
                 filters.isUrgent
-                  ? "bg-destructive-red text-surface border-destructive-red shadow-elevation-2"
-                  : "bg-surface text-destructive-red border-destructive-red/30 hover:border-destructive-red/60"
+                  ? "bg-reliability-amber text-surface border-reliability-amber shadow-elevation-2"
+                  : "bg-surface text-reliability-amber border-surface-dim hover:border-reliability-amber/50"
               )}
             >
-              <div className={cn("w-2 h-2 rounded-full", filters.isUrgent ? "bg-surface animate-ping" : "bg-destructive-red animate-pulse")} />
+              <div className={cn("w-2 h-2 rounded-full", filters.isUrgent ? "bg-surface animate-ping" : "bg-reliability-amber animate-pulse")} />
               Need Players Now
             </button>
 
@@ -153,7 +154,7 @@ export default function Marketplace() {
             {isLoading ? (
               <div className="space-y-6">
                 {[1, 2, 3].map(i => (
-                  <div key={i} className="aspect-video bg-surface border border-surface-dim rounded-[32px] animate-pulse shadow-elevation-1" />
+                  <ActivityCardSkeleton key={i} />
                 ))}
               </div>
             ) : error ? (
@@ -179,8 +180,8 @@ export default function Marketplace() {
                 {activities.filter(a => a.is_urgent).length > 0 && (
                   <div className="mb-8">
                     <div className="flex items-center gap-2 px-2 mb-4">
-                      <div className="w-2 h-2 rounded-full bg-destructive-red animate-pulse" />
-                      <h4 className="text-[11px] font-black text-destructive-red uppercase tracking-widest">Need Players Now</h4>
+                      <div className="w-2 h-2 rounded-full bg-reliability-amber animate-pulse" />
+                      <h4 className="text-[11px] font-black text-reliability-amber uppercase tracking-widest">Need Players Now</h4>
                     </div>
                     <div className="grid grid-cols-1 gap-6">
                       {activities.filter(a => a.is_urgent).map(activity => (

@@ -8,7 +8,7 @@ function cn(...inputs: ClassValue[]) {
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("animate-pulse rounded-md bg-surface-dim", className)}
+      className={cn("animate-shimmer rounded-md bg-surface-dim", className)}
       {...props}
     />
   );

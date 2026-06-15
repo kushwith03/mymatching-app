@@ -6,6 +6,7 @@ import { useAuthStore } from '@/store/authStore';
 import { ChevronLeft, Send, User } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { io } from 'socket.io-client';
+import ChatSkeleton from '@/components/ui/ChatSkeleton';
 
 export default function DirectMessage() {
   const { roomId } = useParams<{ roomId: string }>();
@@ -57,7 +58,21 @@ export default function DirectMessage() {
     sendMessageMutation.mutate(newMessage);
   };
 
-  if (isLoading) return <div className="p-12 text-center">Loading messages...</div>;
+  if (isLoading) return (
+    <div className="w-full min-h-screen bg-[#F9FAFB] flex flex-col">
+      <header className="px-6 py-4 bg-white border-b border-[#E5E7EB] flex items-center gap-4 sticky top-0 z-10">
+        <Link to="/messages" className="p-2 text-gray-400 hover:text-gray-900 transition-colors bg-gray-50 rounded-full">
+          <ChevronLeft size={20} />
+        </Link>
+        <div>
+          <h1 className="text-lg font-bold text-gray-900">Direct Message</h1>
+        </div>
+      </header>
+      <div className="flex-1 overflow-y-auto max-w-3xl mx-auto w-full flex">
+        <ChatSkeleton />
+      </div>
+    </div>
+  );
 
   return (
     <div className="w-full min-h-screen bg-[#F9FAFB] flex flex-col">

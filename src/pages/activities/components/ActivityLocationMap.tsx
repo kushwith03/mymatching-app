@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, useMap, Circle } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { ShieldCheck, ShieldAlert, MapPin } from 'lucide-react';
+import MapSkeleton from '@/components/ui/MapSkeleton';
 
 // Fix for default marker icons
 import icon from 'leaflet/dist/images/marker-icon.png';
@@ -72,7 +73,8 @@ export default function ActivityLocationMap({ activityData, isRevealed }: Activi
       </div>
 
       <div className="h-80 w-full rounded-2xl overflow-hidden border border-gray-100 shadow-xl relative group">
-        <MapContainer center={position} zoom={15} className="h-full w-full z-0">
+        <MapSkeleton />
+        <MapContainer center={position} zoom={15} className="h-full w-full relative z-10">
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

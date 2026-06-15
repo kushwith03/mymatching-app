@@ -5,6 +5,7 @@ import MarkerClusterGroup from 'react-leaflet-cluster';
 import MapZoomControls from './MapZoomControls';
 import MapEmptyOverlay from './MapEmptyOverlay';
 import ActivityMarker from './ActivityMarker';
+import MapSkeleton from '@/components/ui/MapSkeleton';
 
 interface MarketplaceMapProps {
   activities: any[];
@@ -72,8 +73,9 @@ export default function MarketplaceMap({ activities, activeActivityId, hoveredAc
 
   return (
     <div className="h-full w-full relative">
+      <MapSkeleton />
       <MapEmptyOverlay isVisible={activities.length === 0} />
-      <div className="h-full w-full rounded-none overflow-hidden relative z-0">
+      <div className="h-full w-full rounded-none overflow-hidden relative z-10">
         <MapContainer 
           center={[12.9716, 77.5946]} zoom={13} scrollWheelZoom={true} zoomControl={false}
           style={{ height: '100%', width: '100%', position: 'absolute', top: 0, left: 0, bottom: 0, right: 0 }}

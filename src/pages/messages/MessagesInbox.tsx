@@ -6,7 +6,6 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { useMemo } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Card } from '@/components/ui/Card';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -71,17 +70,34 @@ export default function MessagesInbox() {
       <div className="p-12 max-w-4xl mx-auto">
         <div className="space-y-4">
           {isLoading ? (
-            // Skeleton Loader
-            Array.from({ length: 3 }).map((_, i) => (
-              <Card key={i} className="p-8 border-surface-dim flex items-center justify-between opacity-80 shadow-none">
-                <div className="flex items-start gap-6 w-full">
-                  <Skeleton className="w-16 h-16 rounded-[24px] shrink-0" />
-                  <div className="space-y-3 w-full py-1">
-                    <Skeleton className="h-6 w-1/3 rounded-md" />
-                    <Skeleton className="h-3 w-1/4 rounded-sm" />
+            // Refined Conversation List Skeleton
+            Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="bg-surface border border-surface-dim rounded-[32px] p-8 shadow-elevation-1 overflow-hidden relative">
+                <div className="flex items-start justify-between relative z-10">
+                  <div className="flex items-start gap-6 w-full">
+                    {/* Avatar Placeholder */}
+                    <Skeleton className="w-16 h-16 rounded-[24px] shrink-0" />
+                    
+                    <div className="space-y-3 w-full pt-1">
+                      <div className="flex items-center gap-3">
+                        {/* Title Placeholder */}
+                        <Skeleton className="h-6 w-48 rounded-md" />
+                      </div>
+                      <div className="flex items-center gap-4">
+                        {/* Time Placeholder */}
+                        <Skeleton className="h-3 w-24 rounded-sm" />
+                        {/* Participants Placeholder */}
+                        <Skeleton className="h-3 w-32 rounded-sm" />
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Chevron Placeholder */}
+                  <div className="flex items-center gap-3 mt-3">
+                    <Skeleton className="w-10 h-10 rounded-full" />
                   </div>
                 </div>
-              </Card>
+              </div>
             ))
           ) : allChats.length > 0 ? (
             allChats.map((chat: any) => {
