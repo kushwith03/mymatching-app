@@ -75,7 +75,7 @@ export default function Notifications() {
         )}
       </header>
 
-      <div className="p-12 max-w-4xl">
+      <div className="p-4 md:p-12 max-w-4xl mx-auto">
         <div className="space-y-3">
           {notifications.length > 0 ? (
             notifications.map((n) => (
@@ -83,37 +83,38 @@ export default function Notifications() {
                 key={n.id}
                 onClick={() => handleNotificationClick(n)}
                 className={cn(
-                  "p-6 rounded-xl border transition-all cursor-pointer group flex items-start justify-between gap-6 shadow-elevation-1",
+                  "p-5 md:p-6 rounded-2xl border transition-all cursor-pointer group flex items-start justify-between gap-4 md:gap-6",
                   n.is_read 
-                    ? "bg-surface border-surface-dim opacity-60 shadow-none" 
-                    : "bg-surface border-primary/20 border-l-4 border-l-primary hover:shadow-elevation-2"
+                    ? "bg-surface border-surface-dim hover:bg-surface-dim/30 shadow-none" 
+                    : "bg-surface border-primary/20 bg-primary/[0.02] shadow-elevation-1 hover:shadow-elevation-2 ring-1 ring-primary/10"
                 )}
               >
                 <div className="flex items-start gap-4">
                   <div className={cn(
-                    "w-10 h-10 rounded-lg flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform",
-                    n.is_read ? "bg-surface-dim" : "bg-primary/10"
+                    "w-12 h-12 rounded-full flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-sm",
+                    n.is_read ? "bg-surface-dim/50 border border-surface-dim" : "bg-white border border-primary/20 shadow-primary/10"
                   )}>
                     {getIcon(n.type)}
                   </div>
-                  <div className="space-y-1">
+                  <div className="space-y-1.5 pt-0.5">
                     <h3 className={cn(
                       "text-sm font-black uppercase tracking-tight",
                       n.is_read ? "text-text-secondary" : "text-text-primary"
                     )}>{n.title}</h3>
                     <p className={cn(
-                      "text-xs font-medium leading-relaxed",
-                      n.is_read ? "text-text-secondary opacity-70" : "text-text-secondary"
+                      "text-xs font-medium leading-relaxed max-w-2xl",
+                      n.is_read ? "text-text-secondary opacity-80" : "text-text-secondary"
                     )}>{n.body}</p>
-                    <p className="text-[9px] font-bold text-text-secondary opacity-50 uppercase tracking-widest pt-1">
+                    <p className="text-[10px] font-bold text-text-secondary opacity-50 uppercase tracking-widest pt-1 flex items-center gap-1.5">
+                      <Clock size={10} />
                       {formatRelativeTime(new Date(n.created_at))}
                     </p>
                   </div>
                 </div>
                 {!n.is_read && (
-                  <div className="w-2 h-2 rounded-full bg-primary shrink-0 mt-2" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-primary shrink-0 mt-3 shadow-[0_0_8px_rgba(45,90,76,0.5)]" />
                 )}
-                <div className="shrink-0 pt-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="shrink-0 pt-3 opacity-0 md:group-hover:opacity-100 transition-opacity hidden md:block">
                   <ChevronRight size={18} className="text-text-secondary opacity-50" />
                 </div>
               </div>
