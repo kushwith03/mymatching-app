@@ -46,8 +46,6 @@ export default function MessagesInbox() {
     },
   });
 
-  const isLoading = hostingLoading || upcomingLoading || dmsLoading;
-  
   const allChats = useMemo(() => {
     return [
       ...(hostingData || []),
@@ -55,6 +53,10 @@ export default function MessagesInbox() {
       ...(dmsData || [])
     ].sort((a, b) => new Date(b.start_time).getTime() - new Date(a.start_time).getTime());
   }, [hostingData, upcomingData, dmsData]);
+
+  // If ANY query is still fetching, we'll consider it loading ONLY if there's no data yet.
+  // This allows progressive rendering.
+  const isInitialLoad = (hostingLoading && !hostingData) && (upcomingLoading && !upcomingData) && (dmsLoading && !dmsData);
 
   const now = Date.now();
 
@@ -69,7 +71,7 @@ export default function MessagesInbox() {
 
       <div className="p-12 max-w-4xl mx-auto">
         <div className="space-y-4">
-          {isLoading ? (
+          {isInitialLoad ? (
             // Refined Conversation List Skeleton
             Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="bg-surface border border-surface-dim rounded-[32px] p-8 shadow-elevation-1 overflow-hidden relative">

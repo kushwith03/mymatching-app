@@ -1,10 +1,10 @@
 import { Outlet, Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Suspense, useState, useEffect, useRef } from 'react';
 import { Sidebar } from './Sidebar';
 import { BottomNav } from './BottomNav';
 import { FeedbackModal } from '../feedback/FeedbackModal';
 import { NotificationToast } from '../notifications/NotificationToast';
 import { Search, Plus, User } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
 
 export const AppLayout = () => {
   const navigate = useNavigate();
@@ -81,7 +81,9 @@ export const AppLayout = () => {
 
         {/* Page Content: Stretches to fill available space */}
         <div className="flex-1 min-h-0 relative overflow-y-auto custom-scrollbar">
-          <Outlet />
+          <Suspense fallback={<div className="flex items-center justify-center h-full w-full"><div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" /></div>}>
+            <Outlet />
+          </Suspense>
         </div>
 
         <BottomNav />

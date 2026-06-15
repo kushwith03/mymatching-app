@@ -85,27 +85,6 @@ export const FriendsDirectory = () => {
   const { data: friends, isLoading: loadingFriends } = useFriends();
   const { data: requests, isLoading: loadingRequests } = useFriendRequests();
 
-  if (loadingFriends || loadingRequests) {
-    return (
-      <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
-        <div className="flex items-center justify-between">
-          <div className="h-8 bg-surface-dim rounded w-32 animate-pulse"></div>
-          <div className="h-8 bg-surface-dim rounded-full w-32 animate-pulse"></div>
-        </div>
-        
-        <section className="space-y-4">
-          <div className="h-6 bg-surface-dim rounded w-48 animate-pulse"></div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FriendCardSkeleton />
-            <FriendCardSkeleton />
-            <FriendCardSkeleton />
-            <FriendCardSkeleton />
-          </div>
-        </section>
-      </div>
-    );
-  }
-
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       <div className="flex items-center justify-between">
@@ -116,20 +95,36 @@ export const FriendsDirectory = () => {
         </div>
       </div>
 
-      {requests && requests.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold text-gray-900">Pending Requests ({requests.length})</h2>
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold text-gray-900">
+          Pending Requests {requests && `(${requests.length})`}
+        </h2>
+        {loadingRequests ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FriendCardSkeleton />
+            <FriendCardSkeleton />
+          </div>
+        ) : requests && requests.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {requests.map(req => (
               <FriendCard key={req.user_id} friend={req} isRequest={true} />
             ))}
           </div>
-        </section>
-      )}
+        ) : (
+          <p className="text-sm text-gray-500 italic">No pending requests</p>
+        )}
+      </section>
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold text-gray-900">All Friends</h2>
-        {friends && friends.length > 0 ? (
+        {loadingFriends ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FriendCardSkeleton />
+            <FriendCardSkeleton />
+            <FriendCardSkeleton />
+            <FriendCardSkeleton />
+          </div>
+        ) : friends && friends.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {friends.map(friend => (
               <FriendCard key={friend.user_id} friend={friend} />
