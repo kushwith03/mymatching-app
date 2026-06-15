@@ -1,16 +1,19 @@
-import { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import api from '@/lib/api';
 import { Search, AlertCircle, Map as MapIcon, List } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import ActivityCard from '@/components/activities/ActivityCard';
+import ActivityCard, { ActivitySummary } from '@/components/activities/ActivityCard';
 import MarketplaceMap from './components/MarketplaceMap';
+import { Button } from '@/components/ui/Button';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
+
+const MemoizedMap = React.memo(MarketplaceMap);
 
 export default function Marketplace() {
   const [searchParams] = useSearchParams();
@@ -54,7 +57,7 @@ export default function Marketplace() {
     retry: 1,
   });
 
-  const activities = data?.activities || [];
+  const activities: ActivitySummary[] = data?.activities || [];
 
   const handleCategoryChange = (category: string) => {
     setFilters(prev => ({ ...prev, category: category === 'All' ? '' : category.toUpperCase() }));
@@ -78,13 +81,13 @@ export default function Marketplace() {
   };
 
   return (
-    <div className="h-full w-full bg-[#F9FAFB] flex flex-col overflow-hidden relative">
+    <div className="h-full w-full bg-canvas flex flex-col overflow-hidden relative">
       
       {/* Mobile View Toggle: Floating Action Button */}
       <div className="lg:hidden fixed bottom-20 right-6 z-[110] animate-in slide-in-from-bottom-4 duration-500">
          <button 
            onClick={() => setMobileView(mobileView === 'list' ? 'map' : 'list')}
-           className="bg-[#064E3B] text-white px-6 py-3.5 rounded-full font-black text-[10px] uppercase tracking-widest shadow-2xl flex items-center gap-3 active:scale-95 transition-all border border-white/20"
+           className="bg-primary text-surface px-6 py-3.5 rounded-full font-black text-xs uppercase tracking-widest shadow-elevation-3 flex items-center gap-3 active:scale-95 transition-all border border-surface/20"
          >
            {mobileView === 'list' ? (
              <>
@@ -105,26 +108,26 @@ export default function Marketplace() {
         
         {/* Left Column: Activity Feed (Stacked on Mobile) */}
         <div className={cn(
-          "h-full flex flex-col border-r border-[#E5E7EB] bg-white transition-all duration-500",
+          "h-full flex flex-col border-r border-surface-dim bg-surface transition-all duration-500",
           "lg:w-[40%] lg:min-w-[400px]",
           mobileView === 'list' ? "w-full flex" : "hidden lg:flex"
         )}>
           {/* Sub-header: Filter Chips */}
-          <div className="p-4 lg:p-6 border-b border-[#E5E7EB] shrink-0 overflow-x-auto scrollbar-hide flex gap-2 bg-white z-10 items-center">
+          <div className="p-4 lg:p-6 border-b border-surface-dim shrink-0 overflow-x-auto scrollbar-hide flex gap-2 bg-surface z-10 items-center">
             <button 
               onClick={handleUrgentToggle}
               className={cn(
-                "px-4 py-1.5 text-[10px] font-black rounded-full border transition-all uppercase tracking-widest shrink-0 flex items-center gap-2",
+                "px-4 py-1.5 text-xs font-bold rounded-full border transition-all uppercase tracking-widest shrink-0 flex items-center gap-2",
                 filters.isUrgent
-                  ? "bg-red-600 text-white border-red-600 shadow-lg shadow-red-200"
-                  : "bg-white text-red-600 border-red-200 hover:border-red-400"
+                  ? "bg-destructive-red text-surface border-destructive-red shadow-elevation-2"
+                  : "bg-surface text-destructive-red border-destructive-red/30 hover:border-destructive-red/60"
               )}
             >
-              <div className={cn("w-1.5 h-1.5 rounded-full", filters.isUrgent ? "bg-white animate-ping" : "bg-red-600 animate-pulse")} />
+              <div className={cn("w-2 h-2 rounded-full", filters.isUrgent ? "bg-surface animate-ping" : "bg-destructive-red animate-pulse")} />
               Need Players Now
             </button>
 
-            <div className="w-px h-6 bg-gray-200 mx-2 shrink-0" />
+            <div className="w-px h-6 bg-surface-dim mx-2 shrink-0" />
 
             {['All', 'Trekking', 'Sports', 'Study Groups', 'Indoor'].map(cat => {
               const isActive = (cat === 'All' && filters.category === '') || (filters.category === cat.toUpperCase());
@@ -133,10 +136,10 @@ export default function Marketplace() {
                   key={cat} 
                   onClick={() => handleCategoryChange(cat)}
                   className={cn(
-                    "px-4 py-1.5 text-[10px] font-bold rounded-full border transition-all uppercase tracking-widest shrink-0",
+                    "px-4 py-1.5 text-xs font-bold rounded-full border transition-all uppercase tracking-widest shrink-0",
                     isActive
-                      ? "bg-[#064E3B] text-white border-[#064E3B] shadow-sm"
-                      : "bg-white text-gray-500 border-[#E5E7EB] hover:border-gray-400"
+                      ? "bg-primary text-surface border-primary shadow-elevation-1"
+                      : "bg-surface text-text-secondary border-surface-dim hover:border-primary/50"
                   )}
                 >
                   {cat}
@@ -146,39 +149,41 @@ export default function Marketplace() {
           </div>
 
           {/* Scrollable Feed */}
-          <div className="flex-1 overflow-y-auto p-4 lg:p-6 space-y-6 custom-scrollbar bg-[#F9FAFB]/30">
+          <div className="flex-1 overflow-y-auto p-4 lg:p-6 space-y-6 custom-scrollbar bg-canvas/50">
             {isLoading ? (
               <div className="space-y-6">
                 {[1, 2, 3].map(i => (
-                  <div key={i} className="aspect-video bg-white border border-[#E5E7EB] rounded-[32px] animate-pulse shadow-soft" />
+                  <div key={i} className="aspect-video bg-surface border border-surface-dim rounded-[32px] animate-pulse shadow-elevation-1" />
                 ))}
               </div>
             ) : error ? (
               <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 px-10">
-                <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center text-red-400">
+                <div className="w-16 h-16 bg-destructive-red/10 rounded-full flex items-center justify-center text-destructive-red">
                    <AlertCircle size={32} />
                 </div>
                 <div className="space-y-1">
-                   <p className="font-bold text-gray-900 uppercase tracking-tight text-sm">Sync Failure</p>
-                   <p className="text-[10px] text-gray-500 leading-relaxed">We could not sync with the activity registry.</p>
+                   <p className="font-bold text-text-primary uppercase tracking-tight text-sm">Sync Failure</p>
+                   <p className="text-[10px] text-text-secondary leading-relaxed">We could not sync with the activity registry.</p>
                 </div>
-                <button onClick={() => refetch()} className="px-8 py-3 bg-white text-[#064E3B] border border-[#E5E7EB] rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:shadow-soft transition-all mt-4">Retry</button>
+                <Button variant="secondary" onClick={() => refetch()} className="mt-4">
+                  Retry
+                </Button>
               </div>
             ) : activities.length > 0 ? (
               <>
                 <div className="flex items-center justify-between px-2">
-                   <p className="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em]">Verified Results</p>
-                   {queryParam && <p className="text-[9px] font-bold text-[#064E3B] uppercase italic">"{queryParam}"</p>}
+                   <p className="text-[9px] font-black text-text-secondary uppercase tracking-[0.2em]">Verified Results</p>
+                   {queryParam && <p className="text-[9px] font-bold text-primary uppercase italic">"{queryParam}"</p>}
                 </div>
 
-                {activities.filter((a: any) => a.is_urgent).length > 0 && (
+                {activities.filter(a => a.is_urgent).length > 0 && (
                   <div className="mb-8">
                     <div className="flex items-center gap-2 px-2 mb-4">
-                      <div className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
-                      <h4 className="text-[11px] font-black text-red-600 uppercase tracking-widest">Need Players Now</h4>
+                      <div className="w-2 h-2 rounded-full bg-destructive-red animate-pulse" />
+                      <h4 className="text-[11px] font-black text-destructive-red uppercase tracking-widest">Need Players Now</h4>
                     </div>
                     <div className="grid grid-cols-1 gap-6">
-                      {activities.filter((a: any) => a.is_urgent).map((activity: any) => (
+                      {activities.filter(a => a.is_urgent).map(activity => (
                         <ActivityCard 
                           key={activity.id} 
                           ref={el => { cardRefs.current[activity.id] = el; }}
@@ -192,9 +197,9 @@ export default function Marketplace() {
                   </div>
                 )}
 
-                {activities.filter((a: any) => !a.is_urgent).length > 0 && (
+                {activities.filter(a => !a.is_urgent).length > 0 && (
                   <div className="grid grid-cols-1 gap-6">
-                    {activities.filter((a: any) => !a.is_urgent).map((activity: any) => (
+                    {activities.filter(a => !a.is_urgent).map(activity => (
                       <ActivityCard 
                         key={activity.id} 
                         ref={el => { cardRefs.current[activity.id] = el; }}
@@ -211,12 +216,12 @@ export default function Marketplace() {
               </>
             ) : (
               <div className="flex flex-col items-center justify-center py-32 text-center space-y-8 animate-in fade-in duration-700 px-10">
-                <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-soft border border-gray-100">
-                  <Search size={28} className="text-gray-200" />
+                <div className="w-20 h-20 bg-surface rounded-full flex items-center justify-center shadow-elevation-1 border border-surface-dim">
+                  <Search size={28} className="text-surface-dim" />
                 </div>
                 <div className="space-y-2">
-                  <p className="text-lg font-bold text-gray-900 uppercase tracking-tight">No results</p>
-                  <p className="text-[10px] text-gray-500 leading-relaxed max-w-[240px] mx-auto uppercase font-bold tracking-widest opacity-60">
+                  <p className="text-lg font-bold text-text-primary uppercase tracking-tight">No results</p>
+                  <p className="text-[10px] text-text-secondary leading-relaxed max-w-[240px] mx-auto uppercase font-bold tracking-widest opacity-60">
                     {queryParam 
                       ? `No intents match "${queryParam}"` 
                       : "No active intents nearby"}
@@ -230,7 +235,7 @@ export default function Marketplace() {
                       window.history.pushState({}, '', url);
                       window.dispatchEvent(new PopStateEvent('popstate'));
                     }}
-                    className="text-[10px] font-black text-[#064E3B] uppercase tracking-widest hover:underline"
+                    className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline"
                   >
                     Clear Search
                   </button>
@@ -242,11 +247,11 @@ export default function Marketplace() {
 
         {/* Right Column: Interactive Map (Hidden on mobile unless toggled) */}
         <div className={cn(
-          "h-full bg-gray-50 relative overflow-hidden transition-all duration-500",
+          "h-full bg-canvas relative overflow-hidden transition-all duration-500",
           "lg:flex-1 lg:flex",
           mobileView === 'map' ? "w-full flex" : "hidden lg:flex"
         )}>
-          <MarketplaceMap 
+          <MemoizedMap 
             activities={activities} 
             userLocation={filters.lat && filters.lng ? { lat: filters.lat, lng: filters.lng } : undefined}
             activeActivityId={activeActivityId}

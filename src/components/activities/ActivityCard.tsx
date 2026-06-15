@@ -4,16 +4,33 @@ import ActivityImage from './ActivityImage';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { forwardRef } from 'react';
+import { Card, CardContent } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
 
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+export interface ActivitySummary {
+  id: string;
+  title: string;
+  category: string;
+  start_time: string;
+  max_participants: number;
+  approved_count: number;
+  is_urgent: boolean;
+  venue_locality: string;
+  host_reliability_score: number;
+  host_username?: string;
+  username?: string;
+  host_display_name?: string;
 }
 
 interface ActivityCardProps {
-  activity: any;
+  activity: ActivitySummary;
   isActive?: boolean;
   onHover?: (id: string | null) => void;
   onClick?: (id: string) => void;
+}
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
 }
 
 const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, isActive, onHover, onClick }, ref) => {
@@ -40,139 +57,121 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
     }
   };
 
+  const hostName = activity.host_display_name || activity.username || 'Host';
+  const hostProfileId = activity.host_username || activity.username || '';
+
   return (
-    <div 
+    <Card 
       ref={ref}
       onClick={handleClick}
       onMouseEnter={() => onHover?.(activity.id)}
       onMouseLeave={() => onHover?.(null)}
       className={cn(
-        "bg-white border border-[#E5E7EB] rounded-2xl overflow-hidden transition-all duration-500 cursor-pointer group",
-        isActive 
-          ? "ring-2 ring-[#064E3B] shadow-2xl shadow-[#064E3B]/10 translate-y-[-4px]" 
-          : "hover:shadow-xl hover:border-gray-300 hover:translate-y-[-2px]",
-        activity.is_urgent && "animate-urgent-pulse border-red-600 shadow-urgent"
+        "overflow-hidden transition-all duration-500 cursor-pointer group hover:shadow-elevation-2 border-surface-dim",
+        isActive && "ring-2 ring-primary shadow-elevation-3 translate-y-[-4px]",
+        activity.is_urgent && "animate-urgent-pulse border-destructive-red shadow-urgent ring-0"
       )}
     >
       {/* Visual Hook: 16:9 Image with Refined Trust Overlays */}
-      <div className="relative aspect-video w-full overflow-hidden bg-gray-100">
+      <div className="relative aspect-video w-full overflow-hidden bg-canvas">
         <ActivityImage 
           title={activity.title} 
           category={activity.category} 
-          className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-700" 
+          className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700" 
         />
         
-        {/* Top-Left: Verified Host Tag with Glassmorphism */}
-        <div className="absolute top-4 left-4 flex flex-col gap-2">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white/80 backdrop-blur-md shadow-sm rounded-full border border-white/50 w-fit">
-            <ShieldCheck size={14} className="text-[#064E3B] fill-[#064E3B]/10" />
-            <span className="text-[10px] font-bold text-[#064E3B] uppercase tracking-wider">Verified Host</span>
-          </div>
+        {/* Top-Left: Trust & Urgency */}
+        <div className="absolute top-3 left-3 flex flex-col gap-2 items-start">
+          <Badge variant="verified" className="bg-surface/90 backdrop-blur-md shadow-elevation-1">
+            <ShieldCheck size={14} className="mr-1.5" />
+            Verified Host
+          </Badge>
 
           {activity.is_urgent && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 shadow-lg rounded-full border border-red-500 w-fit animate-bounce">
-              <Clock size={14} className="text-white" />
-              <span className="text-[10px] font-black text-white uppercase tracking-wider">{countdownText}</span>
-            </div>
+            <Badge variant="urgent" className="bg-destructive-red text-surface shadow-elevation-2 animate-bounce border-none px-3 py-1">
+              <Clock size={14} className="mr-1.5" />
+              {countdownText}
+            </Badge>
           )}
         </div>
 
-        {/* Top-Right: Host Rating with Glassmorphism */}
-        <div className="absolute top-4 right-4 flex flex-col gap-2 items-end">
-          <div className="px-3 py-1.5 bg-white/80 backdrop-blur-md shadow-sm rounded-full border border-white/50">
-            <span className="text-[10px] font-black text-gray-900 tracking-tight">
-              {activity.host_reliability_score || '4.9'} ★
-            </span>
-          </div>
-          
-          {activity.is_urgent && (
-            <div className="px-3 py-1 bg-red-100 border border-red-200 rounded-md shadow-sm">
-              <span className="text-[9px] font-black text-red-700 uppercase tracking-tighter">Urgent</span>
-            </div>
-          )}
+        {/* Top-Right: Host Rating */}
+        <div className="absolute top-3 right-3 flex flex-col gap-2 items-end">
+          <Badge className="bg-surface/90 backdrop-blur-md text-text-primary shadow-elevation-1 font-black px-3 py-1">
+            {activity.host_reliability_score || '4.9'} ★
+          </Badge>
         </div>
       </div>
 
-      <div className="p-6 space-y-5">
-        {/* Content: Title Bold & Larger */}
-        <h3 className="text-xl font-bold text-gray-900 line-clamp-1 leading-tight tracking-tight group-hover:text-[#064E3B] transition-colors">
+      <CardContent className="p-5 space-y-4 pt-5">
+        <h3 className="text-xl font-bold text-text-primary line-clamp-1 leading-tight tracking-tight group-hover:text-primary transition-colors">
           {activity.title}
         </h3>
 
-        {/* Details Row: Icons for Date, Time */}
-        <div className="flex flex-wrap items-center gap-y-2 gap-x-5 text-gray-600">
-          <div className="flex items-center gap-2">
-            <Calendar size={15} className="text-gray-400 group-hover:text-[#064E3B] transition-colors" />
-            <span className="text-xs font-medium">
+        <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-text-secondary">
+          <div className="flex items-center gap-1.5">
+            <Calendar size={15} className="group-hover:text-primary transition-colors opacity-70" />
+            <span className="text-sm font-medium">
               {startTime.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
             </span>
           </div>
-          <div className="flex items-center gap-2">
-            <Clock size={15} className="text-gray-400 group-hover:text-[#064E3B] transition-colors" />
-            <span className="text-xs font-medium">
+          <div className="flex items-center gap-1.5">
+            <Clock size={15} className="group-hover:text-primary transition-colors opacity-70" />
+            <span className="text-sm font-medium">
               {startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </span>
           </div>
-          <div className="flex items-center gap-2 min-w-0">
-            <MapPin size={15} className="text-gray-400 shrink-0 group-hover:text-[#064E3B] transition-colors" />
-            <span className="text-xs font-medium truncate">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <MapPin size={15} className="shrink-0 group-hover:text-primary transition-colors opacity-70" />
+            <span className="text-sm font-medium truncate">
               {activity.venue_locality || 'Nearby'}
             </span>
           </div>
         </div>
 
-        {/* Availability: High-contrast pill */}
         <div className="pt-1">
           {spotsLeft <= 3 && spotsLeft > 0 ? (
-            <div className="inline-flex items-center px-3 py-1 bg-orange-50 text-orange-700 rounded-full border border-orange-100">
-              <span className="w-1.5 h-1.5 rounded-full bg-orange-600 mr-2 animate-pulse" />
-              <span className="text-[10px] font-bold uppercase tracking-wider">
-                Only {spotsLeft} spots left
-              </span>
-            </div>
+            <Badge variant="urgent" className="shadow-none border-reliability-amber/20 px-3 py-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-reliability-amber mr-2 animate-pulse" />
+              Only {spotsLeft} spots left
+            </Badge>
           ) : (
-            <div className="inline-flex items-center px-3 py-1 bg-gray-50 text-gray-500 rounded-full border border-gray-100">
-              <span className="text-[10px] font-bold uppercase tracking-wider">
-                {spotsLeft === 0 ? 'Fully Booked' : `${spotsLeft} spots open`}
-              </span>
-            </div>
+            <Badge variant="outline" className="text-text-secondary bg-canvas border-none px-3 py-1">
+              {spotsLeft === 0 ? 'Fully Booked' : `${spotsLeft} spots open`}
+            </Badge>
           )}
         </div>
 
-        {/* Footer: Social Proof Face-pile */}
-        <div className="pt-5 border-t border-[#E5E7EB] flex items-center justify-between">
+        <div className="pt-4 border-t border-surface-dim flex items-center justify-between">
           <div className="flex items-center -space-x-2">
             {attendeeAvatars.map((_, i) => (
-              <div 
-                key={i} 
-                className="w-8 h-8 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-[10px] font-bold text-gray-400 overflow-hidden shadow-sm"
-              >
+              <div key={i} className="w-8 h-8 rounded-full border-2 border-surface bg-surface-dim flex items-center justify-center text-[10px] font-bold text-text-secondary overflow-hidden shadow-sm">
                 <Users size={14} className="opacity-50" />
               </div>
             ))}
             {moreAttendees > 0 && (
-              <div className="w-8 h-8 rounded-full border-2 border-white bg-[#064E3B]/5 flex items-center justify-center text-[10px] font-bold text-[#064E3B] shadow-sm">
+              <div className="w-8 h-8 rounded-full border-2 border-surface bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary shadow-sm">
                 +{moreAttendees}
               </div>
             )}
             {activity.approved_count === 0 && (
-               <p className="pl-3 text-[10px] font-bold text-gray-400 uppercase tracking-tight">Be the first to join</p>
+               <p className="pl-3 text-[10px] font-bold text-text-secondary uppercase tracking-tight">Be the first to join</p>
             )}
           </div>
           
           <Link 
-            to={`/profile/${activity.host_username || activity.username}`}
+            to={`/profile/${hostProfileId}`}
             onClick={(e) => e.stopPropagation()}
-            className="flex items-center gap-2.5 group/host hover:opacity-80 transition-all"
+            className="flex items-center gap-2 group/host hover:opacity-80 transition-all"
           >
-            <span className="text-[10px] font-bold text-gray-700 uppercase tracking-tight group-hover/host:text-[#064E3B] transition-colors">{activity.host_display_name}</span>
-            <div className="w-7 h-7 rounded-lg bg-[#064E3B]/5 border border-[#064E3B]/10 flex items-center justify-center text-[11px] font-black text-[#064E3B] uppercase shadow-inner">
-              {activity.host_display_name?.slice(0, 1) || 'H'}
+            <span className="text-[10px] font-bold text-text-secondary uppercase tracking-tight group-hover/host:text-primary transition-colors">{hostName}</span>
+            <div className="w-7 h-7 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center text-[11px] font-black text-primary uppercase shadow-elevation-1">
+              {hostName.slice(0, 1)}
             </div>
           </Link>
         </div>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 });
 
