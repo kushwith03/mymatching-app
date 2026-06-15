@@ -43,39 +43,38 @@ export const AppLayout = () => {
   }, []);
 
   return (
-    <div className="flex h-screen bg-[#F9FAFB] w-full font-sans overflow-hidden">
+    <div className="flex h-screen bg-canvas w-full font-sans overflow-hidden">
       <Sidebar />
       <main className="flex-1 flex flex-col min-w-0 pb-[64px] lg:pb-0 relative">
-        {/* Content Header: Fully Responsive */}
-        <header className="h-16 lg:h-20 bg-white border-b border-[#E5E7EB] flex items-center justify-between px-4 lg:px-10 z-10 shrink-0 sticky top-0">
+        {/* Content Header: Mobile Only (Desktop moved to Sidebar) */}
+        <header className="lg:hidden h-16 bg-surface border-b border-surface-dim flex items-center justify-between px-4 z-10 shrink-0 sticky top-0 shadow-elevation-1">
           
           {/* Mobile Logo & Profile */}
-          <div className="flex lg:hidden items-center gap-3">
-             <Link to="/profile" className="w-9 h-9 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center text-[#064E3B]">
+          <div className="flex items-center gap-3">
+             <Link to="/profile" className="w-9 h-9 rounded-full bg-canvas border border-surface-dim flex items-center justify-center text-primary shadow-inner">
                 <User size={20} />
              </Link>
           </div>
 
-          {/* Centered Search: Expandable on Mobile, Fixed on Desktop */}
+          {/* Centered Search: Expandable on Mobile */}
           <div className="flex-1 max-w-2xl relative px-2">
-            <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-text-secondary opacity-50" size={16} />
             <input 
               type="text" 
               value={searchValue}
               onChange={(e) => handleSearch(e.target.value)}
-              placeholder="Search intents..."
-              className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-transparent rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#064E3B]/10 focus:border-[#064E3B] transition-all text-xs font-bold uppercase tracking-tight"
+              placeholder="Search..."
+              className="w-full pl-9 pr-4 py-2 bg-canvas border border-surface-dim rounded-md focus:outline-none focus:ring-2 focus:ring-primary/10 focus:border-primary transition-all text-xs font-bold uppercase tracking-tight shadow-inner"
             />
           </div>
 
-          {/* Actions: Large on Desktop, Icon-only on Mobile */}
+          {/* Actions: Icon-only on Mobile */}
           <div className="flex items-center gap-3">
             <Link 
               to="/activities/create"
-              className="flex items-center gap-2 bg-[#064E3B] text-white p-2.5 lg:px-6 lg:py-2.5 rounded-2xl text-xs font-bold hover:opacity-90 transition-all shadow-lg shadow-[#064E3B]/10"
+              className="flex items-center gap-2 bg-primary text-white p-2 rounded-md hover:bg-primary-hover transition-all shadow-elevation-1"
             >
               <Plus size={20} />
-              <span className="hidden lg:inline uppercase tracking-widest">Launch Intent</span>
             </Link>
           </div>
         </header>

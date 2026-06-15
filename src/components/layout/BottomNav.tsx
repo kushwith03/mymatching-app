@@ -23,7 +23,7 @@ export const BottomNav = () => {
   ];
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-[#E5E7EB] z-[100] px-4 py-2 flex items-center justify-between pb-safe shadow-2xl">
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-surface/90 backdrop-blur-xl border-t border-surface-dim z-[100] px-6 py-3 flex items-center justify-between pb-safe shadow-[0_-4px_24px_rgba(45,90,76,0.04)]">
       {navItems.map((item) => {
         const isActive = location.pathname === item.path;
         return (
@@ -31,21 +31,24 @@ export const BottomNav = () => {
             key={item.path}
             to={item.path}
             className={cn(
-              "flex flex-col items-center gap-1 min-w-[64px] transition-all",
-              isActive ? "text-[#064E3B]" : "text-gray-400"
+              "flex flex-col items-center gap-1 min-w-[56px] transition-all relative",
+              isActive ? "text-primary" : "text-text-secondary opacity-50 hover:opacity-100"
             )}
           >
+            {isActive && (
+              <div className="absolute -top-3 w-8 h-0.5 bg-primary rounded-b-full shadow-[0_2px_8px_rgba(45,90,76,0.5)]" />
+            )}
             <div className="relative">
-              <item.icon size={22} strokeWidth={isActive ? 2.5 : 2} />
+              <item.icon size={22} strokeWidth={isActive ? 2.5 : 2} className={cn(isActive && "drop-shadow-sm")} />
               {item.badge !== undefined && item.badge > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[8px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-white">
+                <span className="absolute -top-1.5 -right-1.5 bg-destructive-red text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-elevation-1">
                   {item.badge > 9 ? '9+' : item.badge}
                 </span>
               )}
             </div>
             <span className={cn(
-              "text-[9px] font-black uppercase tracking-widest",
-              isActive ? "opacity-100" : "opacity-60"
+              "text-[9px] font-bold uppercase tracking-widest",
+              isActive ? "opacity-100" : "opacity-0 h-0 overflow-hidden"
             )}>
               {item.label}
             </span>

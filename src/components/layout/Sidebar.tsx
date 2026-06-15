@@ -1,4 +1,4 @@
-import { LayoutGrid, Calendar, ShieldCheck, Bell, Settings, MessageSquare, LogOut, Users } from 'lucide-react';
+import { LayoutGrid, Calendar, ShieldCheck, Bell, Settings, MessageSquare, LogOut, Users, Search, Plus } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -40,6 +40,12 @@ export const Sidebar = () => {
     }
   };
 
+  const handleSearchClick = () => {
+    // In a full implementation, this would open a Command Menu (e.g. Cmd+K)
+    // For now, we focus an invisible search or navigate to a search page
+    navigate('/');
+  };
+
   const getTierLabel = (tier: string) => {
     switch (tier) {
       case 'NEW_MEMBER': return 'New Member';
@@ -51,14 +57,39 @@ export const Sidebar = () => {
   };
 
   return (
-    <aside className="hidden lg:flex w-[240px] bg-white border-r border-[#E5E7EB] h-screen sticky top-0 flex-col z-20 shrink-0">
-      {/* Top Section: Logo */}
-      <div className="p-8">
-        <h1 className="text-xl font-bold text-[#064E3B] tracking-tight">MyMatching</h1>
+    <aside className="hidden lg:flex w-[260px] bg-surface border-r border-surface-dim h-screen sticky top-0 flex-col z-20 shrink-0 shadow-elevation-1">
+      {/* Top Section: Logo & Actions */}
+      <div className="p-6 pb-2 space-y-6">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center shadow-elevation-1">
+            <ShieldCheck size={18} className="text-white" />
+          </div>
+          <h1 className="text-lg font-black text-text-primary tracking-tight">MyMatching</h1>
+        </div>
+
+        <div className="space-y-2">
+          <Link 
+            to="/activities/create"
+            className="flex items-center gap-3 px-3 py-2 bg-primary text-white rounded-md text-sm font-bold hover:bg-primary-hover transition-all shadow-elevation-1 w-full"
+          >
+            <Plus size={16} />
+            <span>Launch Intent</span>
+          </Link>
+          <button 
+            onClick={handleSearchClick}
+            className="flex items-center justify-between px-3 py-2 bg-surface text-text-secondary border border-surface-dim rounded-md text-sm font-medium hover:border-primary/50 hover:bg-canvas transition-all w-full text-left"
+          >
+            <div className="flex items-center gap-3">
+              <Search size={16} className="opacity-50" />
+              <span>Search...</span>
+            </div>
+            <span className="text-[10px] font-bold opacity-40 uppercase tracking-widest border border-surface-dim px-1.5 py-0.5 rounded">Ctrl K</span>
+          </button>
+        </div>
       </div>
       
       {/* Middle Section: Navigation */}
-      <nav className="flex-1 px-4 space-y-1">
+      <nav className="flex-1 px-3 space-y-0.5 mt-4 overflow-y-auto custom-scrollbar">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path;
           return (
@@ -66,23 +97,18 @@ export const Sidebar = () => {
               key={item.path}
               to={item.path}
               className={cn(
-                "flex items-center justify-between px-4 py-2.5 rounded-lg transition-all text-sm font-medium relative group",
+                "flex items-center justify-between px-3 py-2 rounded-md transition-all text-sm font-medium relative group",
                 isActive 
-                  ? "bg-[#064E3B]/5 text-[#064E3B]" 
-                  : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+                  ? "bg-primary/10 text-primary" 
+                  : "text-text-secondary hover:bg-canvas hover:text-text-primary"
               )}
             >
-              {/* Active Indicator Bar */}
-              {isActive && (
-                <div className="absolute left-0 top-1.5 bottom-1.5 w-1 bg-[#064E3B] rounded-r-full" />
-              )}
-              
               <div className="flex items-center gap-3">
-                <item.icon size={18} strokeWidth={isActive ? 2.5 : 2} className={cn(isActive ? "text-[#064E3B]" : "text-gray-400 group-hover:text-gray-600")} />
+                <item.icon size={16} strokeWidth={isActive ? 2.5 : 2} className={cn(isActive ? "text-primary" : "text-text-secondary opacity-60 group-hover:opacity-100")} />
                 <span>{item.label}</span>
               </div>
               {item.badge !== undefined && item.badge > 0 && (
-                <span className="bg-[#064E3B] text-white px-1.5 py-0.5 rounded-full text-[10px] font-bold min-w-[18px] text-center">
+                <span className="bg-primary text-white px-1.5 py-0.5 rounded text-[10px] font-black min-w-[18px] text-center shadow-elevation-1">
                   {item.badge}
                 </span>
               )}
@@ -92,39 +118,40 @@ export const Sidebar = () => {
       </nav>
 
       {/* Bottom Section: User Profile */}
-      <div className="p-4 border-t border-[#E5E7EB]">
-        <div className="flex items-center justify-between p-2 rounded-xl hover:bg-gray-50 transition-all group">
+      <div className="p-4 border-t border-surface-dim bg-canvas/50">
+        <div className="flex items-center justify-between p-2 rounded-md hover:bg-surface border border-transparent hover:border-surface-dim hover:shadow-elevation-1 transition-all group cursor-pointer">
           <div className="flex items-center gap-3 min-w-0">
             {user?.profile_photo_url ? (
               <img 
                 src={user.profile_photo_url} 
                 alt={user.display_name || ''} 
-                className="w-9 h-9 rounded-full object-cover border border-[#E5E7EB]"
+                className="w-8 h-8 rounded-full object-cover border border-surface-dim"
               />
             ) : (
-              <div className="w-9 h-9 rounded-full bg-[#064E3B] flex items-center justify-center text-white font-bold text-xs uppercase">
+              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-black text-xs uppercase shadow-elevation-1">
                 {user?.display_name?.slice(0, 1) || 'U'}
               </div>
             )}
             <div className="min-w-0">
-              <p className="text-xs font-bold text-gray-900 truncate">
+              <p className="text-xs font-black text-text-primary truncate">
                 {user?.display_name || 'User'}
               </p>
               <div className="flex items-center gap-1 mt-0.5">
-                <span className="px-1.5 py-0.5 bg-[#064E3B]/10 text-[#064E3B] text-[9px] font-bold rounded uppercase tracking-wider">
-                  {trustProfile ? getTierLabel(trustProfile.tier).split(' ')[0] : 'New'}
+                <span className="text-[10px] font-bold text-trust-indigo uppercase tracking-widest flex items-center gap-1">
+                  <ShieldCheck size={10} />
+                  {trustProfile ? getTierLabel(trustProfile.tier) : 'New'}
                 </span>
               </div>
             </div>
           </div>
-          <Link to="/profile" className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors">
-            <Settings size={16} />
+          <Link to="/profile" className="p-1.5 text-text-secondary opacity-50 hover:opacity-100 transition-opacity">
+            <Settings size={14} />
           </Link>
         </div>
 
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-4 py-2 mt-4 rounded-lg text-xs font-medium text-gray-400 hover:text-red-600 transition-all"
+          className="w-full flex items-center gap-3 px-3 py-2 mt-2 rounded-md text-xs font-bold text-text-secondary opacity-60 hover:text-destructive-red hover:bg-destructive-red/10 transition-all"
         >
           <LogOut size={14} />
           <span>Logout</span>

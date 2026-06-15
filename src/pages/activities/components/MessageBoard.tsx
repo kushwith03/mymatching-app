@@ -13,9 +13,10 @@ interface MessageBoardProps {
   activityId: string;
   isHost: boolean;
   status: string;
+  hostId: string;
 }
 
-export default function MessageBoard({ activityId, isHost, status }: MessageBoardProps) {
+export default function MessageBoard({ activityId, isHost, status, hostId }: MessageBoardProps) {
   const { user } = useAuthStore();
   const { 
     messages, 
@@ -30,6 +31,7 @@ export default function MessageBoard({ activityId, isHost, status }: MessageBoar
   const [content, setContent] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState('');
+  const [isTyping, setIsTyping] = useState(false); // Simulated typing state
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const isReadOnly = ['COMPLETED', 'CANCELLED'].includes(status);
@@ -80,19 +82,26 @@ export default function MessageBoard({ activityId, isHost, status }: MessageBoar
       {/* Message List */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-6 scroll-smooth">
         {messages.length > 0 ? (
-          messages.map((msg) => (
-            <div key={msg.id} className={cn(
-              "flex items-start gap-4 group",
-              msg.is_pinned && "bg-amber-50/50 p-4 -mx-4 rounded-lg border-y border-amber-100"
-            )}>
-              <div className="w-10 h-10 rounded-lg bg-surface-dim flex items-center justify-center shrink-0 font-black text-text-secondary text-xs uppercase border border-surface-dim">
-                {msg.display_name?.slice(0, 2) || '??'}
-              </div>
-              
-              <div className="flex-1 space-y-1">
+          messages.map((msg) => {
+            const isMsgHost = msg.user_id === hostId;
+            return (
+              <div key={msg.id} className={cn(
+                "flex items-start gap-4 group",
+                msg.is_pinned && "bg-amber-50/50 p-4 -mx-4 rounded-lg border-y border-amber-100",
+                isMsgHost && !msg.is_pinned && "bg-primary/5 p-4 -mx-4 rounded-lg border-l-4 border-l-primary"
+              )}>
+                <div className={cn(
+                  "w-10 h-10 rounded-lg flex items-center justify-center shrink-0 font-black text-xs uppercase shadow-elevation-1",
+                  isMsgHost ? "bg-primary text-white border border-primary/20" : "bg-surface text-text-secondary border border-surface-dim"
+                )}>
+                  {msg.display_name?.slice(0, 2) || '??'}
+                </div>
+                
+                <div className="flex-1 space-y-1">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <p className="text-[10px] font-black text-text-primary uppercase tracking-tight">{msg.display_name}</p>
+                    {isMsgHost && <ShieldCheck size={12} className="text-primary" />}
                     <p className="text-[8px] font-black text-text-secondary uppercase tracking-widest opacity-60">@{msg.username}</p>
                     {msg.user_id === user?.id && <span className="text-[7px] font-black text-primary uppercase tracking-tighter opacity-50">(You)</span>}
                     {msg.is_pinned && <Pin size={10} className="text-amber-500 fill-amber-500" />}
@@ -143,11 +152,28 @@ export default function MessageBoard({ activityId, isHost, status }: MessageBoar
                 </div>
               </div>
             </div>
-          ))
+            );
+          })
         ) : (
           <div className="h-full flex flex-col items-center justify-center space-y-4 opacity-30 italic">
             <Clock size={40} className="text-text-secondary" />
             <p className="text-xs font-black text-text-primary uppercase tracking-[0.2em]">Queue Empty</p>
+          </div>
+        )}
+        
+        {/* Typing Indicator Placeholder */}
+        {isTyping && (
+          <div className="flex items-start gap-4 opacity-50 animate-in fade-in duration-300">
+             <div className="w-10 h-10 rounded-lg bg-surface-dim flex items-center justify-center shrink-0 border border-surface-dim">
+                <div className="flex gap-1">
+                   <div className="w-1.5 h-1.5 bg-text-secondary rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                   <div className="w-1.5 h-1.5 bg-text-secondary rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                   <div className="w-1.5 h-1.5 bg-text-secondary rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                </div>
+             </div>
+             <div className="pt-2">
+                <p className="text-[10px] font-black text-text-secondary uppercase tracking-tight">Someone is typing...</p>
+             </div>
           </div>
         )}
       </div>
@@ -158,8 +184,14 @@ export default function MessageBoard({ activityId, isHost, status }: MessageBoar
           <div className="relative">
             <textarea
               value={content}
-              onChange={(e) => setContent(e.target.value)}
-              onKeyDown={(e) => { if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handlePost(e); } }}
+              onChange={(e) => {
+                 setContent(e.target.value);
+                 // Simulate typing indicator for local UX preview (would be real socket event)
+                 if (e.target.value.length > 0 && !isTyping) setIsTyping(true);
+                 if (e.target.value.length === 0) setIsTyping(false);
+              }}
+              onBlur={() => setIsTyping(false)}
+              onKeyDown={(e) => { if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handlePost(e); setIsTyping(false); } }}
               placeholder={isHost ? "Post coordination instruction..." : "Post an update (e.g. running 5 mins late)..."}
               className="w-full pl-5 pr-14 py-4 rounded-xl border border-surface-dim focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all resize-none text-sm font-medium leading-relaxed bg-surface text-text-primary"
               rows={2}

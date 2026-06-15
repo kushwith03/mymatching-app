@@ -155,7 +155,7 @@ export default function ActivityDetail() {
             </div>
           ) : (
             <div className="animate-in fade-in duration-500 bg-surface rounded-lg shadow-elevation-1 border border-surface-dim h-[800px]">
-              <MessageBoard activityId={id!} isHost={isHost} status={activityData.status} />
+              <MessageBoard activityId={id!} isHost={isHost} status={activityData.status} hostId={activityData.host_id} />
             </div>
           )}
         </div>
