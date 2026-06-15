@@ -68,7 +68,7 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
       onMouseLeave={() => onHover?.(null)}
       className={cn(
         "overflow-hidden transition-all duration-500 cursor-pointer group hover:shadow-elevation-2 border-surface-dim",
-        isActive && "ring-2 ring-primary shadow-elevation-3 translate-y-[-4px]",
+        isActive && "ring-2 ring-primary shadow-elevation-3",
         activity.is_urgent && "animate-urgent-pulse border-destructive-red shadow-urgent ring-0"
       )}
     >
