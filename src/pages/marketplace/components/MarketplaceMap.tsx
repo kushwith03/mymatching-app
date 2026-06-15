@@ -88,8 +88,14 @@ export default function MarketplaceMap({ activities, activeActivityId, hoveredAc
     const targetId = hoveredActivityId || activeActivityId;
     if (!targetId) return;
     
-    // Default fast popup for hover or reverting to an already-active marker
+    // Default fast popup for reverting to an already-active marker
     let delay = 100;
+    
+    // If hovering a new card, wait 400ms before opening the popup to prevent disco-light 
+    // flickering while the user rapidly scrolls their mouse down the list feed
+    if (hoveredActivityId && targetId === hoveredActivityId && targetId !== activeActivityId) {
+      delay = 400;
+    }
     
     // If the active activity just changed, we MUST wait 800ms for the flyTo animation 
     // to finish panning and uncluster the marker before we can open the popup!
