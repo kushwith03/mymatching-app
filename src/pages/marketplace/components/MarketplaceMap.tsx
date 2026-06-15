@@ -40,7 +40,7 @@ function MapController({ activities, activeActivityId }: { activities: any[], ac
       const active = activities.find(a => a.id === activeActivityId);
       if (active) {
         const point = parsePoint(active.location_blurred || active.location_point);
-        if (point) map.flyTo([point[0], point[1]], 16, { duration: 0.6, easeLinearity: 0.25 });
+        if (point) map.flyTo([point[0], point[1]], 18, { duration: 0.6, easeLinearity: 0.25 });
       }
     }
   }, [activeActivityId, activities, map]);
@@ -59,7 +59,14 @@ export default function MarketplaceMap({ activities, activeActivityId, hoveredAc
   useEffect(() => {
     const id = hoveredActivityId || activeActivityId;
     if (!id) return;
-    const timer = setTimeout(() => markerRefs.current[id]?.openPopup(), 100);
+    
+    // If clicked from list, wait for the 600ms flyTo animation to finish so the marker unclusters
+    const delay = activeActivityId === id && !hoveredActivityId ? 800 : 100;
+    
+    const timer = setTimeout(() => {
+      markerRefs.current[id]?.openPopup();
+    }, delay);
+    
     return () => clearTimeout(timer);
   }, [activeActivityId, hoveredActivityId]);
 
