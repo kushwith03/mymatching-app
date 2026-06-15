@@ -1,7 +1,9 @@
-import { ShieldCheck, Award, CheckCircle2, UserPlus, UserCheck, Clock, Users, MessageSquare } from 'lucide-react';
+import { ShieldCheck, Award, CheckCircle2, UserPlus, UserCheck, Clock, Users, MessageSquare, Settings, LogOut } from 'lucide-react';
 import { useSendFriendRequest, useRemoveFriend } from '@/hooks/useFriends';
 import { useAuthStore } from '@/store/authStore';
 import { useInitiateDm } from '@/hooks/useDms';
+import { useNavigate, Link } from 'react-router-dom';
+import api from '@/lib/api';
 
 interface ProfileTrustHeaderProps {
   profile: any;
@@ -9,12 +11,23 @@ interface ProfileTrustHeaderProps {
 }
 
 export default function ProfileTrustHeader({ profile, joinDate }: ProfileTrustHeaderProps) {
-  const { user } = useAuthStore();
+  const { user, logout } = useAuthStore();
   const sendRequest = useSendFriendRequest();
   const removeFriend = useRemoveFriend();
   const initiateDm = useInitiateDm();
+  const navigate = useNavigate();
 
   const isSelf = user?.id === profile.id;
+
+  const handleLogout = async () => {
+    try {
+      await api.post('/auth/logout');
+      logout();
+      navigate('/auth/login');
+    } catch (error) {
+      console.error('Logout failed', error);
+    }
+  };
 
   const handleFriendAction = () => {
     if (profile.friendship_status === 'ACCEPTED') {
@@ -72,7 +85,24 @@ export default function ProfileTrustHeader({ profile, joinDate }: ProfileTrustHe
           </div>
           <p className="text-[11px] lg:text-sm font-bold text-text-secondary opacity-60 uppercase tracking-widest leading-none">@{profile.username}</p>
           
-          {!isSelf && (
+          {isSelf ? (
+            <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
+              <Link 
+                to="/profile"
+                className="flex items-center gap-2 px-6 py-2.5 bg-canvas text-text-primary border border-surface-dim rounded-md font-bold text-sm hover:bg-surface transition-colors shadow-elevation-1"
+              >
+                <Settings className="w-4 h-4" />
+                Settings
+              </Link>
+              <button 
+                onClick={handleLogout}
+                className="flex items-center gap-2 px-6 py-2.5 bg-red-50 text-red-600 border border-red-100 rounded-md font-bold text-sm hover:bg-red-100 transition-colors shadow-elevation-1"
+              >
+                <LogOut className="w-4 h-4" />
+                Log Out
+              </button>
+            </div>
+          ) : (
             <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
               <button 
                 onClick={handleFriendAction}

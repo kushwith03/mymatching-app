@@ -1,4 +1,4 @@
-import { LayoutGrid, Calendar, ShieldCheck, Bell, Settings, MessageSquare, LogOut, Users, Search, Plus } from 'lucide-react';
+import { LayoutGrid, Calendar, ShieldCheck, Bell, MessageSquare, LogOut, Users, Search, Plus } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -144,9 +144,6 @@ export const Sidebar = () => {
               </div>
             </div>
           </div>
-          <Link to="/profile" className="p-1.5 text-text-secondary opacity-50 hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
-            <Settings size={14} />
-          </Link>
         </Link>
 
         <button

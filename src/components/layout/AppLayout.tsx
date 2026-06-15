@@ -5,12 +5,14 @@ import { BottomNav } from './BottomNav';
 import { FeedbackModal } from '../feedback/FeedbackModal';
 import { NotificationToast } from '../notifications/NotificationToast';
 import { Search, Plus, User } from 'lucide-react';
+import { useAuthStore } from '@/store/authStore';
 
 export const AppLayout = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [searchValue, setSearchValue] = useState(searchParams.get('q') || '');
   const debounceTimerRef = useRef<any>(null);
+  const { user } = useAuthStore();
 
   // Sync internal state with URL params (e.g. if navigated back)
   useEffect(() => {
@@ -51,8 +53,12 @@ export const AppLayout = () => {
           
           {/* Mobile Logo & Profile */}
           <div className="flex items-center gap-3">
-             <Link to="/profile" className="w-9 h-9 rounded-full bg-canvas border border-surface-dim flex items-center justify-center text-primary shadow-inner">
-                <User size={20} />
+             <Link to={user?.username ? `/profile/${user.username}` : '/profile'} className="w-9 h-9 rounded-full bg-canvas border border-surface-dim flex items-center justify-center text-primary shadow-inner">
+                {user?.profile_photo_url ? (
+                  <img src={user.profile_photo_url} alt="" className="w-full h-full rounded-full object-cover" />
+                ) : (
+                  <User size={20} />
+                )}
              </Link>
           </div>
 
