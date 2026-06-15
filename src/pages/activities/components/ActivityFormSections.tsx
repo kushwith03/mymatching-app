@@ -161,25 +161,60 @@ export default function ActivityFormSections({ formData, setFormData }: Activity
           </div>
 
           <div>
-            <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Min Reliability Score</label>
+            <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Min Reliability Score (0-5)</label>
             <div className="relative">
               <Star className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
               <input 
                 type="number" 
                 min="0"
-                max="1000"
-                step="50"
+                max="5"
+                step="0.1"
                 required
                 value={formData.min_reliability_score === 0 ? '' : formData.min_reliability_score}
                 onChange={(e) => {
-                  const val = parseInt(e.target.value) || 0;
-                  setFormData({...formData, min_reliability_score: Math.min(1000, Math.max(0, val))});
+                  const val = parseFloat(e.target.value) || 0;
+                  setFormData({...formData, min_reliability_score: Math.min(5, Math.max(0, val))});
                 }}
-                placeholder="e.g. 800"
+                placeholder="e.g. 4.5"
                 className="w-full pl-12 pr-5 py-4 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all font-bold"
               />
             </div>
-            <p className="text-[8px] font-bold text-gray-400 uppercase tracking-widest mt-2">Recommended: 750+ for high-stakes intents.</p>
+            <p className="text-[8px] font-bold text-gray-400 uppercase tracking-widest mt-2">Recommended: 4.5+ for high-stakes intents.</p>
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Min Trust Score (%)</label>
+            <div className="relative">
+              <ShieldCheck className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
+              <input 
+                type="number" 
+                min="0"
+                max="100"
+                step="5"
+                value={formData.min_trust_score || ''}
+                onChange={(e) => {
+                  const val = parseInt(e.target.value) || 0;
+                  setFormData({...formData, min_trust_score: Math.min(100, Math.max(0, val))});
+                }}
+                placeholder="e.g. 80"
+                className="w-full pl-12 pr-5 py-4 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all font-bold"
+              />
+            </div>
+            <p className="text-[8px] font-bold text-gray-400 uppercase tracking-widest mt-2">Optional percentage-based requirement.</p>
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Recurrence</label>
+            <select 
+              value={formData.recurrence_pattern || ''}
+              onChange={(e) => setFormData({...formData, recurrence_pattern: e.target.value || null})}
+              className="w-full px-5 py-4 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all bg-white font-bold"
+            >
+              <option value="">One-time Activity</option>
+              <option value="WEEKLY">Weekly</option>
+              <option value="MONTHLY">Monthly</option>
+            </select>
+            <p className="text-[8px] font-bold text-gray-400 uppercase tracking-widest mt-2">Will auto-create future instances.</p>
           </div>
         </div>
       </div>

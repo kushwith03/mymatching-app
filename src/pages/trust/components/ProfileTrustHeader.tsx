@@ -1,6 +1,7 @@
-import { ShieldCheck, Award, CheckCircle2, UserPlus, UserCheck, Clock, Users } from 'lucide-react';
+import { ShieldCheck, Award, CheckCircle2, UserPlus, UserCheck, Clock, Users, MessageSquare } from 'lucide-react';
 import { useSendFriendRequest, useRemoveFriend } from '@/hooks/useFriends';
 import { useAuthStore } from '@/store/authStore';
+import { useInitiateDm } from '@/hooks/useDms';
 
 interface ProfileTrustHeaderProps {
   profile: any;
@@ -11,6 +12,7 @@ export default function ProfileTrustHeader({ profile, joinDate }: ProfileTrustHe
   const { user } = useAuthStore();
   const sendRequest = useSendFriendRequest();
   const removeFriend = useRemoveFriend();
+  const initiateDm = useInitiateDm();
 
   const isSelf = user?.id === profile.id;
 
@@ -71,13 +73,23 @@ export default function ProfileTrustHeader({ profile, joinDate }: ProfileTrustHe
           <p className="text-[11px] lg:text-sm font-medium text-gray-400 uppercase tracking-widest leading-none">@{profile.username}</p>
           
           {!isSelf && (
-            <div className="flex items-center justify-center gap-3 mt-4">
+            <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
               <button 
                 onClick={handleFriendAction}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-colors ${friendBtn.color}`}
               >
                 <friendBtn.icon className="w-4 h-4" />
                 {friendBtn.label}
+              </button>
+              
+              {/* Message Button */}
+              <button
+                onClick={() => initiateDm.mutate(profile.id)}
+                disabled={initiateDm.isPending}
+                className="flex items-center gap-2 px-4 py-2 bg-[#064E3B] text-white rounded-lg font-semibold text-sm hover:bg-[#043427] transition-colors disabled:opacity-50"
+              >
+                <MessageSquare className="w-4 h-4" />
+                Message
               </button>
               
               {profile.mutual_friends_count !== undefined && profile.mutual_friends_count > 0 && (

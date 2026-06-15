@@ -28,12 +28,29 @@ export default function MessagesInbox() {
     },
   });
 
-  const isLoading = hostingLoading || upcomingLoading;
+  // Fetch Direct Messages
+  const { data: dmsData, isLoading: dmsLoading } = useQuery({
+    queryKey: ['my-dms'],
+    queryFn: async () => {
+      const { data } = await api.get('/dms');
+      return data.data.map((dm: any) => ({
+        id: dm.room_id,
+        is_dm: true,
+        title: dm.other_user.display_name,
+        other_user: dm.other_user,
+        start_time: dm.latest_message ? dm.latest_message.created_at : new Date().toISOString(),
+        category: 'DM'
+      }));
+    },
+  });
+
+  const isLoading = hostingLoading || upcomingLoading || dmsLoading;
   
   // Combine and de-duplicate (if any)
   const allChats = [
     ...(hostingData || []),
-    ...(upcomingData || [])
+    ...(upcomingData || []),
+    ...(dmsData || [])
   ].sort((a, b) => new Date(b.start_time).getTime() - new Date(a.start_time).getTime());
 
   if (isLoading) return (
@@ -64,7 +81,7 @@ export default function MessagesInbox() {
               return (
                 <Link 
                   key={chat.id}
-                  to={`/activities/${chat.id}?tab=coordination`}
+                  to={chat.is_dm ? `/messages/dm/${chat.id}` : `/activities/${chat.id}?tab=coordination`}
                   className={cn(
                     "block bg-white border border-[#E5E7EB] rounded-[32px] p-8 shadow-soft hover:shadow-soft-lg hover:border-[#064E3B]/20 transition-all group relative overflow-hidden",
                     isPast && "opacity-60"
@@ -72,8 +89,14 @@ export default function MessagesInbox() {
                 >
                   <div className="flex items-start justify-between relative z-10">
                     <div className="flex items-start gap-6">
-                      <div className="w-16 h-16 rounded-[24px] bg-gray-50 flex items-center justify-center text-[#064E3B] font-bold text-2xl shadow-inner border border-gray-100 group-hover:scale-110 transition-transform">
-                        {chat.category === 'SPORTS' ? '🏸' : chat.category === 'OUTDOOR' ? '🌳' : '🤝'}
+                      <div className="w-16 h-16 rounded-[24px] bg-gray-50 flex items-center justify-center text-[#064E3B] font-bold text-2xl shadow-inner border border-gray-100 group-hover:scale-110 transition-transform overflow-hidden">
+                        {chat.is_dm ? (
+                          chat.other_user?.profile_photo_url ? (
+                            <img src={chat.other_user.profile_photo_url} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            <Users size={24} />
+                          )
+                        ) : chat.category === 'SPORTS' ? '🏸' : chat.category === 'OUTDOOR' ? '🌳' : '🤝'}
                       </div>
                       <div className="space-y-1.5">
                         <div className="flex items-center gap-3">

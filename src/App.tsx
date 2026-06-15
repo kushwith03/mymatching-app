@@ -17,6 +17,7 @@ import TrustDashboard from '@/pages/trust/TrustDashboard';
 import TrustProfile from '@/pages/trust/TrustProfile';
 import ProfileSettings from '@/pages/auth/ProfileSettings';
 import MessagesInbox from '@/pages/messages/MessagesInbox';
+import DirectMessage from '@/pages/messages/DirectMessage';
 import Notifications from '@/pages/notifications/Notifications';
 import LegalCenter from '@/pages/legal/LegalCenter';
 import TermsOfService from '@/pages/legal/content/TermsOfService';
@@ -61,9 +62,11 @@ function App() {
                 <Route path="/groups/:id" element={<GroupDetail />} />
                 <Route path="/friends" element={<FriendsDirectory />} />
                 <Route path="trust" element={<TrustDashboard />} />
+                <Route path="trust/profile/:username" element={<TrustProfile />} />
+                <Route path="messages" element={<MessagesInbox />} />
+                <Route path="messages/dm/:roomId" element={<DirectMessage />} />
                 <Route path="profile" element={<ProfileSettings />} />
                 <Route path="profile/:username" element={<TrustProfile />} />
-                <Route path="messages" element={<MessagesInbox />} />
                 <Route path="notifications" element={<Notifications />} />
               </Route>
             </Route>

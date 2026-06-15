@@ -9,6 +9,7 @@ import TrustPortfolio from './components/TrustPortfolio';
 import ProfilePerformanceStats from './components/ProfilePerformanceStats';
 import ReliabilityScoreCard from './components/ReliabilityScoreCard';
 import TrustEndorsements from './components/TrustEndorsements';
+import GamificationBanner from './components/GamificationBanner';
 
 export default function TrustProfile() {
   const { username } = useParams<{ username: string }>();
@@ -53,6 +54,8 @@ export default function TrustProfile() {
         </Link>
 
         <ProfileTrustHeader profile={profile} joinDate={joinDate} />
+        
+        <GamificationBanner userId={profile.id} />
 
         <div className="flex flex-col lg:grid lg:grid-cols-12 gap-8">
            <div className="order-1 lg:col-span-7 space-y-6 lg:space-y-8">
