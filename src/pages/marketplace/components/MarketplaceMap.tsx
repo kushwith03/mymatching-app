@@ -52,7 +52,22 @@ function MapController({ activities, activeActivityId }: { activities: any[], ac
       const active = activities.find(a => a.id === activeActivityId);
       if (active) {
         const point = parsePoint(active.location_blurred || active.location_point);
-        if (point) map.flyTo([point[0], point[1]], 18, { duration: 0.6, easeLinearity: 0.25 });
+        if (point) {
+          const targetZoom = 18;
+          // Project the gps coordinate to pixels at the target zoom
+          const pointPix = map.project([point[0], point[1]], targetZoom);
+          
+          // Shift the center UP by 180 pixels. This makes the marker appear 180 pixels LOWER 
+          // on the screen, giving the tall popup card plenty of room at the top!
+          // We adjust the offset based on screen size (less offset on mobile to keep marker visible)
+          const yOffset = window.innerWidth < 1024 ? 100 : 180;
+          pointPix.y -= yOffset;
+          
+          // Convert the shifted pixel coordinate back to GPS coordinates
+          const offsetCenter = map.unproject(pointPix, targetZoom);
+          
+          map.flyTo(offsetCenter, targetZoom, { duration: 0.6, easeLinearity: 0.25 });
+        }
       }
     }
   }, [activeActivityId, activities, map]);
