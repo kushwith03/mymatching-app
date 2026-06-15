@@ -124,7 +124,7 @@ export default function ActivityDetail() {
     <div className="w-full min-h-screen bg-canvas">
       <ActivitySubHeader activeTab={activeTab} setActiveTab={setActiveTab} isRevealed={isRevealed} category={activityData.category} />
 
-      <div className="max-w-[1440px] mx-auto flex flex-col lg:grid lg:grid-cols-12 gap-8 p-4 lg:p-8">
+      <div className="max-w-[1440px] mx-auto flex flex-col lg:grid lg:grid-cols-12 gap-8 p-4 lg:p-8 pb-32 lg:pb-8">
         <div className="order-1 lg:col-span-8 space-y-8">
           {activeTab === 'details' ? (
             <div className="space-y-12 animate-in fade-in duration-500">
@@ -173,15 +173,7 @@ export default function ActivityDetail() {
               meetsScoreReq={meetsScoreReq} meetsTierReq={meetsTierReq} getRequirementLabel={getRequirementLabel}
               onJoin={() => setIsCommitModalOpen(true)} onWithdraw={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
             />
-            <div className="bg-surface border border-surface-dim rounded-lg overflow-hidden shadow-elevation-1 h-56 lg:h-64 relative group">
-               <ActivityLocationMap activityData={activityData} isRevealed={isRevealed} />
-               <div className="absolute bottom-4 left-4 right-4 bg-surface/95 backdrop-blur-md p-3 rounded-md border border-surface-dim shadow-elevation-2 z-[1000] opacity-100 lg:opacity-0 group-hover:opacity-100 transition-opacity">
-                  <div className="flex items-center gap-2">
-                    <MapPin size={14} className="text-primary" />
-                    <p className="text-[9px] lg:text-[10px] font-bold text-text-primary uppercase truncate">{isRevealed ? activityData.venue_name : `${activityData.venue_locality} (Protected)`}</p>
-                  </div>
-               </div>
-            </div>
+            <ActivityLocationMap activityData={activityData} isRevealed={isRevealed} />
           </div>
         </div>
       </div>
@@ -190,40 +182,42 @@ export default function ActivityDetail() {
 
       {/* Mobile Sticky Action Bar */}
       {!isHost && activeTab === 'details' && (
-        <div className="lg:hidden fixed bottom-[64px] left-0 right-0 bg-surface/95 backdrop-blur-md border-t border-surface-dim px-4 py-3 z-[90] flex items-center justify-between shadow-[0_-8px_30px_rgba(0,0,0,0.06)] pb-safe">
-          <div className="space-y-0.5 shrink-0 pr-4">
-            <p className="text-sm font-black text-text-primary tracking-tight">
-              {activityData.is_free ? 'Free' : 'Self-Paid'}
-            </p>
-            <p className={cn(
-              "text-[9px] font-black uppercase tracking-widest",
-              activityData.max_participants - activityData.approved_count <= 3 ? "text-orange-600" : "text-text-secondary"
-            )}>
-              {activityData.max_participants - activityData.approved_count} spots left
-            </p>
-          </div>
-          <div className="flex-1 flex justify-end">
-            {!status ? (
-              <button 
-                onClick={() => setIsCommitModalOpen(true)}
-                disabled={hasRestriction || activityData.status !== 'OPEN' || !canRequest}
-                className="w-full max-w-[200px] py-2.5 bg-primary text-white rounded-lg font-bold text-xs uppercase tracking-widest shadow-elevation-1 transition-all hover:bg-primary-hover active:scale-95 disabled:opacity-50 disabled:grayscale truncate px-2"
-              >
-                {activityData.status === 'FULL' ? 'Activity Full' : getRequirementLabel() || 'Request to Join'}
-              </button>
-            ) : (
-              <button 
-                onClick={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
-                className={cn(
-                  "w-full max-w-[200px] py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-colors shadow-sm truncate px-2",
-                  status === 'APPROVED' ? "bg-emerald-50 border border-emerald-100 text-emerald-700 hover:bg-red-50 hover:text-red-600 hover:border-red-100" :
-                  status === 'PENDING' ? "bg-amber-50 border border-amber-100 text-amber-700 hover:bg-red-50 hover:text-red-600 hover:border-red-100" :
-                  "bg-surface-dim border border-surface-dim text-text-secondary"
-                )}
-              >
-                {status === 'APPROVED' ? 'Withdraw' : status === 'PENDING' ? 'Cancel Request' : status}
-              </button>
-            )}
+        <div className="lg:hidden fixed bottom-[64px] left-0 right-0 bg-surface/95 backdrop-blur-md border-t border-surface-dim z-[90] shadow-[0_-8px_30px_rgba(0,0,0,0.06)]">
+          <div className="flex items-center justify-between px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <div className="space-y-0.5 shrink-0 pr-4">
+              <p className="text-sm font-black text-text-primary tracking-tight">
+                {activityData.is_free ? 'Free' : 'Self-Paid'}
+              </p>
+              <p className={cn(
+                "text-[9px] font-black uppercase tracking-widest",
+                activityData.max_participants - activityData.approved_count <= 3 ? "text-orange-600" : "text-text-secondary"
+              )}>
+                {activityData.max_participants - activityData.approved_count} spots left
+              </p>
+            </div>
+            <div className="flex-1 flex justify-end">
+              {!status ? (
+                <button 
+                  onClick={() => setIsCommitModalOpen(true)}
+                  disabled={hasRestriction || activityData.status !== 'OPEN' || !canRequest}
+                  className="w-full max-w-[200px] py-2.5 bg-primary text-white rounded-lg font-bold text-xs uppercase tracking-widest shadow-elevation-1 transition-all hover:bg-primary-hover active:scale-95 disabled:opacity-50 disabled:grayscale truncate px-2"
+                >
+                  {activityData.status === 'FULL' ? 'Activity Full' : getRequirementLabel() || 'Request to Join'}
+                </button>
+              ) : (
+                <button 
+                  onClick={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
+                  className={cn(
+                    "w-full max-w-[200px] py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-colors shadow-sm truncate px-2",
+                    status === 'APPROVED' ? "bg-emerald-50 border border-emerald-100 text-emerald-700 hover:bg-red-50 hover:text-red-600 hover:border-red-100" :
+                    status === 'PENDING' ? "bg-amber-50 border border-amber-100 text-amber-700 hover:bg-red-50 hover:text-red-600 hover:border-red-100" :
+                    "bg-surface-dim border border-surface-dim text-text-secondary"
+                  )}
+                >
+                  {status === 'APPROVED' ? 'Withdraw' : status === 'PENDING' ? 'Cancel Request' : status}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
