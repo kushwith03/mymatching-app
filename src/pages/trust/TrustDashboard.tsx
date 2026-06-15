@@ -65,7 +65,7 @@ export default function TrustDashboard() {
             <div className="relative z-10 text-center space-y-4 lg:space-y-6">
               <div className="relative inline-flex items-center justify-center">
                 {/* Circular Progress SVG - Scaled for Mobile */}
-                <svg className="w-40 h-48 lg:w-48 lg:h-48 transform -rotate-90 scale-90 lg:scale-100">
+                <svg className="w-40 h-40 lg:w-48 lg:h-48 transform -rotate-90">
                   <circle
                     cx="96"
                     cy="96"
@@ -117,9 +117,9 @@ export default function TrustDashboard() {
               { label: 'Mobile', status: trustData.phone_number ? 'Verified' : 'Unverified', icon: Smartphone, checked: !!trustData.phone_number },
               { label: 'Email', status: 'Verified', icon: Mail, checked: true },
             ].map((item, idx) => (
-              <div key={idx} className="bg-white border border-[#E5E7EB] rounded-2xl p-6 flex items-center lg:flex-col lg:items-start justify-between lg:justify-between shadow-soft hover:shadow-soft-lg hover:border-[#064E3B]/20 transition-all group">
-                <div className="flex items-center lg:items-start gap-4 lg:flex-col lg:gap-0 w-full">
-                  <div className="flex items-center justify-between w-full lg:mb-4">
+              <div key={idx} className="bg-white border border-[#E5E7EB] rounded-2xl p-5 lg:p-6 flex flex-row items-center sm:flex-col sm:items-start justify-between shadow-soft hover:shadow-soft-lg hover:border-[#064E3B]/20 transition-all group gap-4 sm:gap-0">
+                <div className="flex items-center sm:items-start gap-4 sm:flex-col sm:gap-0 w-full">
+                  <div className="flex items-center justify-between w-full sm:mb-4">
                     <div className={cn(
                       "w-10 h-10 rounded-xl flex items-center justify-center shadow-inner transition-colors shrink-0",
                       item.checked ? "bg-[#064E3B]/5 text-[#064E3B]" : "bg-gray-50 text-gray-400"
@@ -127,15 +127,15 @@ export default function TrustDashboard() {
                       <item.icon size={20} />
                     </div>
                     {item.checked && (
-                      <div className="bg-[#064E3B] text-white p-1 rounded-full shrink-0">
+                      <div className="bg-[#064E3B] text-white p-1 rounded-full shrink-0 ml-auto sm:ml-0">
                         <CheckCircle2 size={12} strokeWidth={4} />
                       </div>
                     )}
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1 sm:flex-none">
                     <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{item.label}</p>
                     <p className={cn(
-                      "text-sm font-bold mt-0.5 lg:mt-1",
+                      "text-sm font-bold mt-0.5",
                       item.checked ? "text-gray-900" : "text-gray-500"
                     )}>{item.status}</p>
                   </div>

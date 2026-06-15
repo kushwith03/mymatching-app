@@ -60,7 +60,7 @@ export default function Notifications() {
 
   return (
     <div className="w-full min-h-screen bg-canvas">
-      <header className="px-12 py-8 bg-surface border-b border-surface-dim flex items-center justify-between shadow-elevation-1">
+      <header className="px-6 py-6 md:px-12 md:py-8 bg-surface border-b border-surface-dim flex flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-0 shadow-elevation-1">
         <div className="space-y-1">
           <h1 className="text-3xl font-black text-text-primary tracking-tight uppercase">Notifications</h1>
           <p className="text-primary font-bold text-xs uppercase tracking-widest opacity-60">Real-time alerts & activity logs</p>
@@ -68,7 +68,7 @@ export default function Notifications() {
         {notifications.some(n => !n.is_read) && (
           <button 
             onClick={() => markAllRead()}
-            className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline"
+            className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline bg-primary/5 px-3 py-1.5 rounded-md"
           >
             Mark all as read
           </button>

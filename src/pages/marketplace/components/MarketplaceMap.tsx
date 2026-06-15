@@ -18,6 +18,18 @@ interface MarketplaceMapProps {
 
 import { parsePoint } from '@/lib/utils';
 
+function MapResizer() {
+  const map = useMap();
+  useEffect(() => {
+    const resizeObserver = new ResizeObserver(() => {
+      map.invalidateSize();
+    });
+    resizeObserver.observe(map.getContainer());
+    return () => resizeObserver.disconnect();
+  }, [map]);
+  return null;
+}
+
 function MapController({ activities, activeActivityId }: { activities: any[], activeActivityId?: string | null }) {
   const map = useMap();
   const initialFitDone = useRef(false);
@@ -80,6 +92,7 @@ export default function MarketplaceMap({ activities, activeActivityId, hoveredAc
           style={{ height: '100%', width: '100%', position: 'absolute', top: 0, left: 0, bottom: 0, right: 0 }}
         >
           <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png" />
+          <MapResizer />
           <MapController activities={activities} activeActivityId={activeActivityId} />
           <MarkerClusterGroup chunkedLoading maxClusterRadius={50} showCoverageOnHover={false} spiderfyOnMaxZoom={true}>
             {activities.map(activity => (
