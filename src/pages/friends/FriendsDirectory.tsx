@@ -2,6 +2,20 @@ import { useFriends, useFriendRequests, useAcceptFriendRequest, useRemoveFriend,
 import { UserCircle, Check, X, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+const FriendCardSkeleton = () => (
+  <div className="bg-surface rounded-lg border border-surface-dim p-4 flex items-center justify-between animate-pulse">
+    <div className="flex items-center gap-4">
+      <div className="w-12 h-12 rounded-full bg-surface-dim"></div>
+      <div className="space-y-2">
+        <div className="h-4 bg-surface-dim rounded w-24"></div>
+        <div className="h-3 bg-surface-dim rounded w-16"></div>
+        <div className="h-4 bg-surface-dim rounded-full w-20 mt-1"></div>
+      </div>
+    </div>
+    <div className="w-10 h-10 rounded-lg bg-surface-dim"></div>
+  </div>
+);
+
 const FriendCard = ({ friend, isRequest = false }: { friend: FriendProfile; isRequest?: boolean }) => {
   const acceptMutation = useAcceptFriendRequest();
   const removeMutation = useRemoveFriend();
@@ -72,7 +86,24 @@ export const FriendsDirectory = () => {
   const { data: requests, isLoading: loadingRequests } = useFriendRequests();
 
   if (loadingFriends || loadingRequests) {
-    return <div className="p-8 text-center text-gray-500">Loading...</div>;
+    return (
+      <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
+        <div className="flex items-center justify-between">
+          <div className="h-8 bg-surface-dim rounded w-32 animate-pulse"></div>
+          <div className="h-8 bg-surface-dim rounded-full w-32 animate-pulse"></div>
+        </div>
+        
+        <section className="space-y-4">
+          <div className="h-6 bg-surface-dim rounded w-48 animate-pulse"></div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FriendCardSkeleton />
+            <FriendCardSkeleton />
+            <FriendCardSkeleton />
+            <FriendCardSkeleton />
+          </div>
+        </section>
+      </div>
+    );
   }
 
   return (
