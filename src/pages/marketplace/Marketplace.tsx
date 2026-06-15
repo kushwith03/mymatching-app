@@ -250,11 +250,12 @@ export default function Marketplace() {
           </div>
         </div>
 
-        {/* Right Column: Interactive Map (Hidden on mobile unless toggled) */}
+        {/* Right Column: Interactive Map (Hidden on mobile via opacity/z-index to preserve Leaflet sizing) */}
         <div className={cn(
-          "h-full bg-canvas relative overflow-hidden transition-all duration-500",
-          "lg:flex-1 lg:flex",
-          mobileView === 'map' ? "w-full flex" : "hidden lg:flex"
+          "h-full bg-canvas relative overflow-hidden transition-all duration-500 lg:flex-1 lg:flex",
+          mobileView === 'map' 
+            ? "w-full flex absolute inset-0 z-50 lg:static lg:z-auto" 
+            : "opacity-0 pointer-events-none absolute inset-0 z-[-1] lg:opacity-100 lg:pointer-events-auto lg:static lg:z-auto lg:flex"
         )}>
           <MemoizedMap 
             activities={activities} 
