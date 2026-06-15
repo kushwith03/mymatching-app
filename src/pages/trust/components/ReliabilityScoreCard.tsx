@@ -8,7 +8,7 @@ interface ReliabilityScoreCardProps {
 export default function ReliabilityScoreCard({ scoreBase, onReportClick }: ReliabilityScoreCardProps) {
   return (
     <div className="order-2 lg:col-span-5 space-y-6 lg:space-y-8">
-      <div className="bg-[#064E3B] rounded-[24px] lg:rounded-[32px] p-8 lg:p-10 text-white shadow-soft-xl space-y-6 relative overflow-hidden">
+      <div className="bg-primary rounded-2xl lg:rounded-[32px] p-6 lg:p-10 text-white shadow-elevation-2 space-y-6 relative overflow-hidden">
         <div className="relative z-10 space-y-6">
           <div>
             <p className="text-[9px] lg:text-[10px] font-black text-white/40 uppercase tracking-widest">Reliability Score</p>
@@ -25,15 +25,15 @@ export default function ReliabilityScoreCard({ scoreBase, onReportClick }: Relia
       </div>
 
       <div className="flex flex-col gap-3 lg:gap-4">
-        <button className="w-full py-4 bg-white border border-[#E5E7EB] text-gray-900 rounded-2xl font-bold text-[10px] lg:text-xs uppercase tracking-widest shadow-soft hover:bg-gray-50 transition-all flex items-center justify-center gap-3">
-          <History size={16} className="text-gray-400" />
+        <button className="w-full py-4 bg-surface border border-surface-dim text-text-primary rounded-xl font-bold text-[10px] lg:text-xs uppercase tracking-widest shadow-elevation-1 hover:bg-canvas transition-all flex items-center justify-center gap-3">
+          <History size={16} className="text-text-secondary" />
           History
         </button>
         <button 
           onClick={onReportClick}
-          className="w-full py-4 bg-white border border-red-50 text-red-500 rounded-2xl font-bold text-[10px] lg:text-xs uppercase tracking-widest shadow-soft hover:bg-red-50 transition-all flex items-center justify-center gap-3"
+          className="w-full py-4 bg-surface border border-destructive-red/20 text-destructive-red rounded-xl font-bold text-[10px] lg:text-xs uppercase tracking-widest shadow-elevation-1 hover:bg-destructive-red/5 transition-all flex items-center justify-center gap-3"
         >
-          <Flag size={16} className="text-red-300" />
+          <Flag size={16} className="text-destructive-red/60" />
           Report Profile
         </button>
       </div>
