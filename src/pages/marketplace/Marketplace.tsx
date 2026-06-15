@@ -2,13 +2,14 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import api from '@/lib/api';
-import { Search, AlertCircle, Map as MapIcon, List } from 'lucide-react';
+import { Map as MapIcon, List } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import ActivityCard, { ActivitySummary } from '@/components/activities/ActivityCard';
-import ActivityCardSkeleton from '@/components/activities/ActivityCardSkeleton';
+import { ActivitySummary } from '@/components/activities/ActivityCard';
 import MarketplaceMap from './components/MarketplaceMap';
-import { Button } from '@/components/ui/Button';
+import MarketplaceFilterBar from './components/MarketplaceFilterBar';
+import MarketplaceFeed from './components/MarketplaceFeed';
+
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -119,43 +120,12 @@ export default function Marketplace() {
          </button>
       </div>
 
-      {/* Sticky Horizontal Filter Bar (Airbnb style) */}
-      <div className="w-full bg-surface border-b border-surface-dim shrink-0 z-[105] shadow-elevation-1 sticky top-0">
-        <div className="flex items-center gap-2 p-4 lg:px-6 overflow-x-auto custom-scrollbar">
-          <button 
-            onClick={handleUrgentToggle}
-            className={cn(
-              "px-4 py-2 text-xs font-bold rounded-full border transition-all uppercase tracking-widest shrink-0 flex items-center gap-2",
-              filters.isUrgent
-                ? "bg-reliability-amber text-surface border-reliability-amber shadow-elevation-2"
-                : "bg-surface text-reliability-amber border-surface-dim hover:border-reliability-amber/50"
-            )}
-          >
-            <div className={cn("w-2 h-2 rounded-full", filters.isUrgent ? "bg-surface animate-ping" : "bg-reliability-amber animate-pulse")} />
-            Need Players Now
-          </button>
-
-          <div className="w-px h-6 bg-surface-dim mx-2 shrink-0" />
-
-          {['All', 'Trekking', 'Sports', 'Study Groups', 'Indoor'].map(cat => {
-            const isActive = (cat === 'All' && filters.category === '') || (filters.category === cat.toUpperCase());
-            return (
-              <button 
-                key={cat} 
-                onClick={() => handleCategoryChange(cat)}
-                className={cn(
-                  "px-4 py-2 text-xs font-bold rounded-full border transition-all uppercase tracking-widest shrink-0",
-                  isActive
-                    ? "bg-primary text-surface border-primary shadow-elevation-1"
-                    : "bg-surface text-text-secondary border-surface-dim hover:border-primary/50"
-                )}
-              >
-                {cat}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      {/* Sticky Horizontal Filter Bar */}
+      <MarketplaceFilterBar 
+        filters={filters}
+        onUrgentToggle={handleUrgentToggle}
+        onCategoryChange={handleCategoryChange}
+      />
 
       {/* Page Split-View */}
       <div className="flex-1 flex overflow-hidden min-h-0">
@@ -170,98 +140,24 @@ export default function Marketplace() {
 
           {/* Scrollable Feed */}
           <div className="flex-1 overflow-y-auto p-4 lg:p-6 space-y-6 custom-scrollbar bg-canvas/50">
-            {isLoading ? (
-              <div className="space-y-6">
-                {[1, 2, 3].map(i => (
-                  <ActivityCardSkeleton key={i} />
-                ))}
-              </div>
-            ) : error ? (
-              <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 px-10">
-                <div className="w-16 h-16 bg-destructive-red/10 rounded-full flex items-center justify-center text-destructive-red">
-                   <AlertCircle size={32} />
-                </div>
-                <div className="space-y-1">
-                   <p className="font-bold text-text-primary uppercase tracking-tight text-sm">Sync Failure</p>
-                   <p className="text-[10px] text-text-secondary leading-relaxed">We could not sync with the activity registry.</p>
-                </div>
-                <Button variant="secondary" onClick={() => refetch()} className="mt-4">
-                  Retry
-                </Button>
-              </div>
-            ) : activities.length > 0 ? (
-              <>
-                <div className="flex items-center justify-between px-2">
-                   <p className="text-[9px] font-black text-text-secondary uppercase tracking-[0.2em]">Verified Results</p>
-                   {queryParam && <p className="text-[9px] font-bold text-primary uppercase italic">"{queryParam}"</p>}
-                </div>
-
-                {activities.filter(a => a.is_urgent).length > 0 && (
-                  <div className="mb-8">
-                    <div className="flex items-center gap-2 px-2 mb-4">
-                      <div className="w-2 h-2 rounded-full bg-reliability-amber animate-pulse" />
-                      <h4 className="text-[11px] font-black text-reliability-amber uppercase tracking-widest">Need Players Now</h4>
-                    </div>
-                    <div className="grid grid-cols-1 gap-6">
-                      {activities.filter(a => a.is_urgent).map(activity => (
-                        <ActivityCard 
-                          key={activity.id} 
-                          ref={el => { cardRefs.current[activity.id] = el; }}
-                          activity={activity} 
-                          isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
-                          onHover={setHoveredActivityId}
-                          onClick={handleCardClick}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {activities.filter(a => !a.is_urgent).length > 0 && (
-                  <div className="grid grid-cols-1 gap-6">
-                    {activities.filter(a => !a.is_urgent).map(activity => (
-                      <ActivityCard 
-                        key={activity.id} 
-                        ref={el => { cardRefs.current[activity.id] = el; }}
-                        activity={activity} 
-                        isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
-                        onHover={setHoveredActivityId}
-                        onClick={handleCardClick}
-                      />
-                    ))}
-                  </div>
-                )}
-
-                <div className="h-20" />
-              </>
-            ) : (
-              <div className="flex flex-col items-center justify-center py-32 text-center space-y-8 animate-in fade-in duration-700 px-10">
-                <div className="w-20 h-20 bg-surface rounded-full flex items-center justify-center shadow-elevation-1 border border-surface-dim">
-                  <Search size={28} className="text-surface-dim" />
-                </div>
-                <div className="space-y-2">
-                  <p className="text-lg font-bold text-text-primary uppercase tracking-tight">No results</p>
-                  <p className="text-[10px] text-text-secondary leading-relaxed max-w-[240px] mx-auto uppercase font-bold tracking-widest opacity-60">
-                    {queryParam 
-                      ? `No intents match "${queryParam}"` 
-                      : "No active intents nearby"}
-                  </p>
-                </div>
-                {queryParam && (
-                  <button 
-                    onClick={() => {
-                      const url = new URL(window.location.href);
-                      url.searchParams.delete('q');
-                      window.history.pushState({}, '', url);
-                      window.dispatchEvent(new PopStateEvent('popstate'));
-                    }}
-                    className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline"
-                  >
-                    Clear Search
-                  </button>
-                )}
-              </div>
-            )}
+            <MarketplaceFeed
+              isLoading={isLoading}
+              error={error as Error | null}
+              activities={activities}
+              queryParam={queryParam}
+              activeActivityId={activeActivityId}
+              hoveredActivityId={hoveredActivityId}
+              onHoverActivity={setHoveredActivityId}
+              onCardClick={handleCardClick}
+              cardRefs={cardRefs}
+              onRefetch={() => refetch()}
+              onClearSearch={() => {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('q');
+                window.history.pushState({}, '', url);
+                window.dispatchEvent(new PopStateEvent('popstate'));
+              }}
+            />
           </div>
         </div>
 

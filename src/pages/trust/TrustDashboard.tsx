@@ -65,7 +65,7 @@ export default function TrustDashboard() {
             <div className="relative z-10 text-center space-y-4 lg:space-y-6">
               <div className="relative inline-flex items-center justify-center">
                 {/* Circular Progress SVG - Scaled for Mobile */}
-                <svg className="w-40 h-40 lg:w-48 lg:h-48 transform -rotate-90">
+                <svg viewBox="0 0 192 192" className="w-40 h-40 lg:w-48 lg:h-48 transform -rotate-90">
                   <circle
                     cx="96"
                     cy="96"
@@ -118,8 +118,8 @@ export default function TrustDashboard() {
               { label: 'Email', status: 'Verified', icon: Mail, checked: true },
             ].map((item, idx) => (
               <div key={idx} className="bg-white border border-[#E5E7EB] rounded-2xl p-5 lg:p-6 flex flex-row items-center sm:flex-col sm:items-start justify-between shadow-soft hover:shadow-soft-lg hover:border-[#064E3B]/20 transition-all group gap-4 sm:gap-0">
-                <div className="flex items-center sm:items-start gap-4 sm:flex-col sm:gap-0 w-full">
-                  <div className="flex items-center justify-between w-full sm:mb-4">
+                <div className="flex flex-row items-center sm:flex-col sm:items-start gap-4 sm:gap-0 w-full justify-between sm:justify-start">
+                  <div className="flex items-center justify-between w-auto sm:w-full sm:mb-4 shrink-0">
                     <div className={cn(
                       "w-10 h-10 rounded-xl flex items-center justify-center shadow-inner transition-colors shrink-0",
                       item.checked ? "bg-[#064E3B]/5 text-[#064E3B]" : "bg-gray-50 text-gray-400"
@@ -127,7 +127,7 @@ export default function TrustDashboard() {
                       <item.icon size={20} />
                     </div>
                     {item.checked && (
-                      <div className="bg-[#064E3B] text-white p-1 rounded-full shrink-0 ml-auto sm:ml-0">
+                      <div className="hidden sm:block bg-[#064E3B] text-white p-1 rounded-full shrink-0 ml-auto sm:ml-0">
                         <CheckCircle2 size={12} strokeWidth={4} />
                       </div>
                     )}
@@ -139,6 +139,11 @@ export default function TrustDashboard() {
                       item.checked ? "text-gray-900" : "text-gray-500"
                     )}>{item.status}</p>
                   </div>
+                  {item.checked && (
+                    <div className="block sm:hidden bg-[#064E3B] text-white p-1 rounded-full shrink-0">
+                      <CheckCircle2 size={12} strokeWidth={4} />
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

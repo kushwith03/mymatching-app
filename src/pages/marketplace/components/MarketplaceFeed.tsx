@@ -1,0 +1,133 @@
+import { MutableRefObject } from 'react';
+import { Search, AlertCircle } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import ActivityCard, { ActivitySummary } from '@/components/activities/ActivityCard';
+import ActivityCardSkeleton from '@/components/activities/ActivityCardSkeleton';
+
+interface MarketplaceFeedProps {
+  isLoading: boolean;
+  error: Error | null;
+  activities: ActivitySummary[];
+  queryParam: string;
+  activeActivityId: string | null;
+  hoveredActivityId: string | null;
+  onHoverActivity: (id: string | null) => void;
+  onCardClick: (id: string) => void;
+  cardRefs: MutableRefObject<Record<string, HTMLDivElement | null>>;
+  onRefetch: () => void;
+  onClearSearch: () => void;
+}
+
+export default function MarketplaceFeed({
+  isLoading,
+  error,
+  activities,
+  queryParam,
+  activeActivityId,
+  hoveredActivityId,
+  onHoverActivity,
+  onCardClick,
+  cardRefs,
+  onRefetch,
+  onClearSearch
+}: MarketplaceFeedProps) {
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        {[1, 2, 3].map(i => (
+          <ActivityCardSkeleton key={i} />
+        ))}
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 px-10">
+        <div className="w-16 h-16 bg-destructive-red/10 rounded-full flex items-center justify-center text-destructive-red">
+          <AlertCircle size={32} />
+        </div>
+        <div className="space-y-1">
+          <p className="font-bold text-text-primary uppercase tracking-tight text-sm">Sync Failure</p>
+          <p className="text-[10px] text-text-secondary leading-relaxed">We could not sync with the activity registry.</p>
+        </div>
+        <Button variant="secondary" onClick={onRefetch} className="mt-4">
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
+  if (activities.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-32 text-center space-y-8 animate-in fade-in duration-700 px-10">
+        <div className="w-20 h-20 bg-surface rounded-full flex items-center justify-center shadow-elevation-1 border border-surface-dim">
+          <Search size={28} className="text-surface-dim" />
+        </div>
+        <div className="space-y-2">
+          <p className="text-lg font-bold text-text-primary uppercase tracking-tight">No results</p>
+          <p className="text-[10px] text-text-secondary leading-relaxed max-w-[240px] mx-auto uppercase font-bold tracking-widest opacity-60">
+            {queryParam 
+              ? `No intents match "${queryParam}"` 
+              : "No active intents nearby"}
+          </p>
+        </div>
+        {queryParam && (
+          <button 
+            onClick={onClearSearch}
+            className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline"
+          >
+            Clear Search
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="flex items-center justify-between px-2">
+        <p className="text-[9px] font-black text-text-secondary uppercase tracking-[0.2em]">Verified Results</p>
+        {queryParam && <p className="text-[9px] font-bold text-primary uppercase italic">"{queryParam}"</p>}
+      </div>
+
+      {activities.filter(a => a.is_urgent).length > 0 && (
+        <div className="mb-8">
+          <div className="flex items-center gap-2 px-2 mb-4">
+            <div className="w-2 h-2 rounded-full bg-reliability-amber animate-pulse" />
+            <h4 className="text-[11px] font-black text-reliability-amber uppercase tracking-widest">Need Players Now</h4>
+          </div>
+          <div className="grid grid-cols-1 gap-6">
+            {activities.filter(a => a.is_urgent).map(activity => (
+              <ActivityCard 
+                key={activity.id} 
+                ref={el => { cardRefs.current[activity.id] = el; }}
+                activity={activity} 
+                isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
+                onHover={onHoverActivity}
+                onClick={onCardClick}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {activities.filter(a => !a.is_urgent).length > 0 && (
+        <div className="grid grid-cols-1 gap-6">
+          {activities.filter(a => !a.is_urgent).map(activity => (
+            <ActivityCard 
+              key={activity.id} 
+              ref={el => { cardRefs.current[activity.id] = el; }}
+              activity={activity} 
+              isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
+              onHover={onHoverActivity}
+              onClick={onCardClick}
+            />
+          ))}
+        </div>
+      )}
+
+      <div className="h-20" />
+    </>
+  );
+}

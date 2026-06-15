@@ -1,5 +1,6 @@
 import { LayoutGrid, Users, Clock, MapPin, ShieldCheck, Star } from 'lucide-react';
 import LocationPicker from '@/components/activities/LocationPicker';
+import DateTimePicker from '@/components/ui/DateTimePicker';
 
 interface ActivityFormSectionsProps {
   formData: any;
@@ -90,22 +91,18 @@ export default function ActivityFormSections({ formData, setFormData }: Activity
           <div className="space-y-4 text-left">
             <div>
               <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Start Time</label>
-              <input 
-                type="datetime-local" 
-                required
+              <DateTimePicker 
                 value={formData.start_time}
-                onChange={(e) => setFormData({...formData, start_time: e.target.value})}
-                className="w-full px-4 py-3 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all font-bold text-sm"
+                onChange={(val) => setFormData({...formData, start_time: val})}
+                placeholder="Select Start Time"
               />
             </div>
             <div>
               <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">End Time</label>
-              <input 
-                type="datetime-local" 
-                required
+              <DateTimePicker 
                 value={formData.end_time}
-                onChange={(e) => setFormData({...formData, end_time: e.target.value})}
-                className="w-full px-4 py-3 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all font-bold text-sm"
+                onChange={(val) => setFormData({...formData, end_time: val})}
+                placeholder="Select End Time"
               />
             </div>
           </div>
