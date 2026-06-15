@@ -67,18 +67,18 @@ export default function IdentityHeader({ user, setUser }: IdentityHeaderProps) {
   const isGovVerified = user?.verification_details?.status === 'VERIFIED';
 
   return (
-    <div className="flex items-center gap-8 w-full">
+    <div className="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-8 w-full">
       {user?.profile_photo_url ? (
-        <img src={user.profile_photo_url} className="w-20 h-20 rounded-2xl object-cover shadow-md border-2 border-white ring-1 ring-gray-100" alt="" />
+        <img src={user.profile_photo_url} className="w-20 h-20 rounded-2xl object-cover shadow-md border-2 border-white ring-1 ring-gray-100 shrink-0" alt="" />
       ) : (
-        <div className="w-20 h-20 rounded-2xl bg-trust-green flex items-center justify-center text-white text-3xl font-black shadow-md border-2 border-white ring-1 ring-gray-100">
+        <div className="w-20 h-20 rounded-2xl bg-trust-green flex items-center justify-center text-white text-3xl font-black shadow-md border-2 border-white ring-1 ring-gray-100 shrink-0">
           {user?.display_name?.[0].toUpperCase() || 'U'}
         </div>
       )}
-      <div className="space-y-3 flex-1">
-        <div className="flex items-center gap-6">
+      <div className="space-y-3 flex-1 min-w-0 w-full text-center md:text-left">
+        <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6 w-full">
           {isEditingName ? (
-            <div className="flex flex-col gap-2 flex-1 max-w-md animate-in slide-in-from-left-2 duration-200">
+            <div className="flex flex-col gap-2 flex-1 w-full max-w-md animate-in slide-in-from-left-2 duration-200">
                <p className="text-[10px] font-black text-trust-green uppercase tracking-widest leading-none">Display Name — How people see your name</p>
                <input 
                  autoFocus
@@ -105,13 +105,17 @@ export default function IdentityHeader({ user, setUser }: IdentityHeaderProps) {
                 </div>
             </div>
           ) : (
-            <div className="flex items-center gap-3 group">
-              <h1 className="text-3xl font-black text-gray-900 tracking-tight uppercase leading-none text-left">{user?.display_name || 'Anonymous'}</h1>
-              <button onClick={() => setIsEditingName(true)} className="p-1.5 text-gray-300 hover:text-trust-green transition-colors opacity-0 group-hover:opacity-100">
-                <Edit2 size={16} />
-              </button>
-              <div className="bg-trust-green text-white px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-widest shadow-lg shadow-trust-green/20 flex items-center gap-1">
-                {currentTier === 2 ? 'Government ID Verified' : currentTier === 1 ? 'Phone Verified' : 'Basic Account'}
+            <div className="flex flex-col md:flex-row items-center gap-3 group w-full">
+              <h1 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight uppercase leading-none text-center md:text-left truncate w-full md:w-auto max-w-full">
+                {user?.display_name || 'Anonymous'}
+              </h1>
+              <div className="flex items-center gap-2">
+                <button onClick={() => setIsEditingName(true)} className="p-1.5 text-gray-300 hover:text-trust-green transition-colors opacity-100 md:opacity-0 group-hover:opacity-100 shrink-0">
+                  <Edit2 size={16} />
+                </button>
+                <div className="bg-trust-green text-white px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-widest shadow-lg shadow-trust-green/20 flex items-center gap-1">
+                  {currentTier === 2 ? 'Government ID Verified' : currentTier === 1 ? 'Phone Verified' : 'Basic Account'}
+                </div>
               </div>
             </div>
           )}
@@ -181,8 +185,8 @@ export default function IdentityHeader({ user, setUser }: IdentityHeaderProps) {
                 </div>
              </div>
            ) : (
-             <div className="flex items-center gap-3 group">
-                <p className="text-sm font-black text-gray-400 uppercase tracking-widest">
+             <div className="flex items-center justify-center md:justify-start gap-3 group">
+                <p className="text-sm font-black text-gray-400 uppercase tracking-widest truncate max-w-[200px] md:max-w-none">
                   @{user?.username || 'set_username'}
                 </p>
                 <button onClick={() => setIsEditingUsername(true)} className="p-1 text-gray-300 hover:text-trust-green transition-colors opacity-0 group-hover:opacity-100">
@@ -192,7 +196,7 @@ export default function IdentityHeader({ user, setUser }: IdentityHeaderProps) {
            )}
         </div>
         
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-left pt-2">
+        <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1 text-left pt-2">
           {user?.verification_details?.verified_name && (
             <p className="text-sm font-bold text-gray-600">{user.verification_details.verified_name}</p>
           )}

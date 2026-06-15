@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+
 import { useNotifications } from '@/hooks/useNotifications';
 import { Bell, CheckCircle2, UserPlus, Star, ShieldAlert, Clock, ChevronRight, Inbox, MessageSquare } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -23,13 +23,7 @@ export default function Notifications() {
   const { notifications, isLoading, markRead, markAllRead } = useNotifications();
   const navigate = useNavigate();
 
-  // Automatically mark all as read when user visits the page
-  useEffect(() => {
-    const unreadNotifications = notifications.filter(n => !n.is_read);
-    if (unreadNotifications.length > 0) {
-      markAllRead();
-    }
-  }, [notifications.length, markAllRead]); // Trigger on mount and when new notifications arrive
+
 
   const getIcon = (type: string) => {
     switch (type) {

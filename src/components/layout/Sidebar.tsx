@@ -119,7 +119,7 @@ export const Sidebar = () => {
 
       {/* Bottom Section: User Profile */}
       <div className="p-4 border-t border-surface-dim bg-canvas/50">
-        <div className="flex items-center justify-between p-2 rounded-md hover:bg-surface border border-transparent hover:border-surface-dim hover:shadow-elevation-1 transition-all group cursor-pointer">
+        <Link to={`/profile/${user?.username}`} className="flex items-center justify-between p-2 rounded-md hover:bg-surface border border-transparent hover:border-surface-dim hover:shadow-elevation-1 transition-all group cursor-pointer">
           <div className="flex items-center gap-3 min-w-0">
             {user?.profile_photo_url ? (
               <img 
@@ -144,10 +144,10 @@ export const Sidebar = () => {
               </div>
             </div>
           </div>
-          <Link to="/profile" className="p-1.5 text-text-secondary opacity-50 hover:opacity-100 transition-opacity">
+          <Link to="/profile" className="p-1.5 text-text-secondary opacity-50 hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
             <Settings size={14} />
           </Link>
-        </div>
+        </Link>
 
         <button
           onClick={handleLogout}
