@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNotifications } from '@/hooks/useNotifications';
 import { Bell, CheckCircle2, UserPlus, Star, ShieldAlert, Clock, ChevronRight, Inbox, MessageSquare } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import NotificationSkeleton from './components/NotificationSkeleton';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -32,15 +33,15 @@ export default function Notifications() {
 
   const getIcon = (type: string) => {
     switch (type) {
-      case 'JOIN_REQUEST': return <UserPlus size={18} className="text-trust-blue" />;
-      case 'JOIN_APPROVED': return <CheckCircle2 size={18} className="text-trust-green" />;
-      case 'JOIN_REJECTED': return <ShieldAlert size={18} className="text-trust-red" />;
-      case 'WAITLIST_PROMOTED': return <Clock size={18} className="text-amber-500" />;
-      case 'REVIEW_RECEIVED': return <Star size={18} className="text-amber-400" />;
-      case 'IDENTITY_VERIFIED': return <ShieldAlert size={18} className="text-trust-green" />;
-      case 'ACCOUNT_RESTRICTED': return <ShieldAlert size={18} className="text-trust-red" />;
-      case 'COORDINATION_UPDATE': return <MessageSquare size={18} className="text-trust-green" />;
-      default: return <Bell size={18} className="text-gray-400" />;
+      case 'JOIN_REQUEST': return <UserPlus size={18} className="text-primary" />;
+      case 'JOIN_APPROVED': return <CheckCircle2 size={18} className="text-primary" />;
+      case 'JOIN_REJECTED': return <ShieldAlert size={18} className="text-destructive-red" />;
+      case 'WAITLIST_PROMOTED': return <Clock size={18} className="text-reliability-amber" />;
+      case 'REVIEW_RECEIVED': return <Star size={18} className="text-reliability-amber" />;
+      case 'IDENTITY_VERIFIED': return <ShieldAlert size={18} className="text-primary" />;
+      case 'ACCOUNT_RESTRICTED': return <ShieldAlert size={18} className="text-destructive-red" />;
+      case 'COORDINATION_UPDATE': return <MessageSquare size={18} className="text-primary" />;
+      default: return <Bell size={18} className="text-text-secondary opacity-50" />;
     }
   };
 
@@ -60,20 +61,20 @@ export default function Notifications() {
   };
 
   if (isLoading) {
-    return <div className="p-12 animate-pulse text-trust-blue font-black uppercase tracking-widest text-center">Syncing Marketplace Alerts...</div>;
+    return <NotificationSkeleton />;
   }
 
   return (
-    <div className="w-full min-h-screen bg-[#fafafa]">
-      <header className="px-12 py-8 bg-white border-b border-gray-100 flex items-center justify-between">
+    <div className="w-full min-h-screen bg-canvas">
+      <header className="px-12 py-8 bg-surface border-b border-surface-dim flex items-center justify-between shadow-elevation-1">
         <div className="space-y-1">
-          <h1 className="text-3xl font-black text-foreground tracking-tight uppercase">Notifications</h1>
-          <p className="text-trust-blue font-bold text-xs uppercase tracking-widest opacity-60">Real-time alerts & activity logs</p>
+          <h1 className="text-3xl font-black text-text-primary tracking-tight uppercase">Notifications</h1>
+          <p className="text-primary font-bold text-xs uppercase tracking-widest opacity-60">Real-time alerts & activity logs</p>
         </div>
         {notifications.some(n => !n.is_read) && (
           <button 
             onClick={() => markAllRead()}
-            className="text-[10px] font-black text-trust-green uppercase tracking-widest hover:underline"
+            className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline"
           >
             Mark all as read
           </button>
@@ -88,49 +89,49 @@ export default function Notifications() {
                 key={n.id}
                 onClick={() => handleNotificationClick(n)}
                 className={cn(
-                  "p-6 rounded-xl border transition-all cursor-pointer group flex items-start justify-between gap-6 shadow-sm",
+                  "p-6 rounded-xl border transition-all cursor-pointer group flex items-start justify-between gap-6 shadow-elevation-1",
                   n.is_read 
-                    ? "bg-white border-gray-100 opacity-60 shadow-none" 
-                    : "bg-white border-trust-green/20 border-l-4 border-l-trust-green hover:shadow-md"
+                    ? "bg-surface border-surface-dim opacity-60 shadow-none" 
+                    : "bg-surface border-primary/20 border-l-4 border-l-primary hover:shadow-elevation-2"
                 )}
               >
                 <div className="flex items-start gap-4">
                   <div className={cn(
                     "w-10 h-10 rounded-lg flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform",
-                    n.is_read ? "bg-gray-50" : "bg-trust-green/5"
+                    n.is_read ? "bg-surface-dim" : "bg-primary/10"
                   )}>
                     {getIcon(n.type)}
                   </div>
                   <div className="space-y-1">
                     <h3 className={cn(
                       "text-sm font-black uppercase tracking-tight",
-                      n.is_read ? "text-gray-400" : "text-foreground"
+                      n.is_read ? "text-text-secondary" : "text-text-primary"
                     )}>{n.title}</h3>
                     <p className={cn(
                       "text-xs font-medium leading-relaxed",
-                      n.is_read ? "text-gray-400" : "text-gray-500"
+                      n.is_read ? "text-text-secondary opacity-70" : "text-text-secondary"
                     )}>{n.body}</p>
-                    <p className="text-[9px] font-bold text-gray-300 uppercase tracking-widest pt-1">
+                    <p className="text-[9px] font-bold text-text-secondary opacity-50 uppercase tracking-widest pt-1">
                       {formatRelativeTime(new Date(n.created_at))}
                     </p>
                   </div>
                 </div>
                 {!n.is_read && (
-                  <div className="w-2 h-2 rounded-full bg-trust-green shrink-0 mt-2" />
+                  <div className="w-2 h-2 rounded-full bg-primary shrink-0 mt-2" />
                 )}
                 <div className="shrink-0 pt-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <ChevronRight size={18} className="text-gray-300" />
+                  <ChevronRight size={18} className="text-text-secondary opacity-50" />
                 </div>
               </div>
             ))
           ) : (
-            <div className="py-32 bg-white rounded-2xl border border-gray-100 border-dashed text-center space-y-6 shadow-sm">
-               <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto">
-                 <Inbox className="text-gray-200" size={32} />
+            <div className="py-32 bg-surface rounded-2xl border border-surface-dim border-dashed text-center space-y-6 shadow-elevation-1">
+               <div className="w-20 h-20 bg-canvas rounded-full flex items-center justify-center mx-auto border border-surface-dim shadow-inner">
+                 <Inbox className="text-text-secondary opacity-50" size={32} />
                </div>
                <div className="space-y-1">
-                 <p className="text-lg font-black text-foreground uppercase tracking-tight">All Caught Up</p>
-                 <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">Your marketplace activity is perfectly synced.</p>
+                 <p className="text-lg font-black text-text-primary uppercase tracking-tight">All Caught Up</p>
+                 <p className="text-xs text-text-secondary font-bold uppercase tracking-widest">Your marketplace activity is perfectly synced.</p>
                </div>
             </div>
           )}
