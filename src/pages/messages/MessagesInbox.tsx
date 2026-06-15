@@ -58,7 +58,7 @@ export default function MessagesInbox() {
   // This allows progressive rendering.
   const isInitialLoad = (hostingLoading && !hostingData) && (upcomingLoading && !upcomingData) && (dmsLoading && !dmsData);
 
-  const now = Date.now();
+  const now = useMemo(() => Date.now(), []);
 
   return (
     <div className="w-full min-h-screen bg-canvas">

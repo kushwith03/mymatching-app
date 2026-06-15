@@ -31,19 +31,7 @@ function ChangeView({ center }: { center: [number, number] }) {
   return null;
 }
 
-const parsePoint = (point: any): [number, number] | null => {
-  if (!point) return null;
-  if (typeof point === 'object' && point.x && point.y) {
-    return [point.y, point.x];
-  }
-  if (typeof point === 'string' && point.startsWith('POINT')) {
-    const coords = point.match(/\((.*)\)/)?.[1].split(' ');
-    if (coords && coords.length === 2) {
-      return [parseFloat(coords[1]), parseFloat(coords[0])];
-    }
-  }
-  return null;
-};
+import { parsePoint } from '@/lib/utils';
 
 export default function ActivityLocationMap({ activityData, isRevealed }: ActivityLocationMapProps) {
   const position = parsePoint(isRevealed ? activityData.location_point : activityData.location_blurred);

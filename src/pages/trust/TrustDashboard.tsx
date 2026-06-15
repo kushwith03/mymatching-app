@@ -7,12 +7,15 @@ import {
 } from 'lucide-react';
 import { useTrustOutcomes } from '@/hooks/useTrustInsights';
 import ReviewPrompt from '@/pages/activities/ReviewPrompt';
+import { useMemo } from 'react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
+
+const MOUNT_TIME = Date.now();
 
 export default function TrustDashboard() {
   const { data: trustData, isLoading: isTrustLoading } = useQuery({
@@ -25,16 +28,17 @@ export default function TrustDashboard() {
 
   const { data: outcomesData } = useTrustOutcomes();
 
+  const placeholders = useMemo(() => {
+    return [
+      { id: 'p1', activity_title: 'Hike at Peak', outcome: 'ATTENDED', created_at: new Date(MOUNT_TIME - 86400000 * 5).toISOString(), points: 10 },
+      { id: 'p2', activity_title: 'Evening Badminton', outcome: 'ATTENDED', created_at: new Date(MOUNT_TIME - 86400000 * 12).toISOString(), points: 10 },
+    ];
+  }, []);
+
   if (isTrustLoading) return <div className="p-12 animate-pulse text-trust-blue font-medium">Loading reputation data...</div>;
 
   const { reliability_score, identity_tier, completed_activities_count } = trustData;
   const scoreBase = Math.round(reliability_score * 200); // Normalize 5.0 to 1000
-
-  // Placeholder records for visual density
-  const placeholders = [
-    { id: 'p1', activity_title: 'Hike at Peak', outcome: 'ATTENDED', created_at: new Date(Date.now() - 86400000 * 5).toISOString(), points: 10 },
-    { id: 'p2', activity_title: 'Evening Badminton', outcome: 'ATTENDED', created_at: new Date(Date.now() - 86400000 * 12).toISOString(), points: 10 },
-  ];
 
   const displayOutcomes = outcomesData?.length > 0 ? outcomesData : placeholders;
 
