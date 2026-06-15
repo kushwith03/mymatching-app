@@ -3,6 +3,12 @@ import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { XCircle, MapPin } from 'lucide-react';
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
 import { useAuthStore } from '@/store/authStore';
 import { useTrustRestrictions } from '@/hooks/useTrustInsights';
 import CommitmentModal from './CommitmentModal';
@@ -181,6 +187,46 @@ export default function ActivityDetail() {
       </div>
 
       <CommitmentModal isOpen={isCommitModalOpen} onClose={() => setIsCommitModalOpen(false)} isLoading={joinMutation.isPending} onConfirm={(message) => joinMutation.mutate(message)} />
+
+      {/* Mobile Sticky Action Bar */}
+      {!isHost && activeTab === 'details' && (
+        <div className="lg:hidden fixed bottom-[64px] left-0 right-0 bg-surface/95 backdrop-blur-md border-t border-surface-dim px-4 py-3 z-[90] flex items-center justify-between shadow-[0_-8px_30px_rgba(0,0,0,0.06)] pb-safe">
+          <div className="space-y-0.5 shrink-0 pr-4">
+            <p className="text-sm font-black text-text-primary tracking-tight">
+              {activityData.is_free ? 'Free' : 'Self-Paid'}
+            </p>
+            <p className={cn(
+              "text-[9px] font-black uppercase tracking-widest",
+              activityData.max_participants - activityData.approved_count <= 3 ? "text-orange-600" : "text-text-secondary"
+            )}>
+              {activityData.max_participants - activityData.approved_count} spots left
+            </p>
+          </div>
+          <div className="flex-1 flex justify-end">
+            {!status ? (
+              <button 
+                onClick={() => setIsCommitModalOpen(true)}
+                disabled={hasRestriction || activityData.status !== 'OPEN' || !canRequest}
+                className="w-full max-w-[200px] py-2.5 bg-primary text-white rounded-lg font-bold text-xs uppercase tracking-widest shadow-elevation-1 transition-all hover:bg-primary-hover active:scale-95 disabled:opacity-50 disabled:grayscale truncate px-2"
+              >
+                {activityData.status === 'FULL' ? 'Activity Full' : getRequirementLabel() || 'Request to Join'}
+              </button>
+            ) : (
+              <button 
+                onClick={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
+                className={cn(
+                  "w-full max-w-[200px] py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-colors shadow-sm truncate px-2",
+                  status === 'APPROVED' ? "bg-emerald-50 border border-emerald-100 text-emerald-700 hover:bg-red-50 hover:text-red-600 hover:border-red-100" :
+                  status === 'PENDING' ? "bg-amber-50 border border-amber-100 text-amber-700 hover:bg-red-50 hover:text-red-600 hover:border-red-100" :
+                  "bg-surface-dim border border-surface-dim text-text-secondary"
+                )}
+              >
+                {status === 'APPROVED' ? 'Withdraw' : status === 'PENDING' ? 'Cancel Request' : status}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
