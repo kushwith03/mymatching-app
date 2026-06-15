@@ -27,6 +27,7 @@ export default function Marketplace() {
     distance: 500000,
     lat: undefined as number | undefined,
     lng: undefined as number | undefined,
+    isUrgent: undefined as boolean | undefined,
   });
 
   // Correctly handle geolocation side effect
@@ -46,7 +47,7 @@ export default function Marketplace() {
     queryKey: ['activities', filters, queryParam],
     queryFn: async () => {
       const { data } = await api.get('/activities', { 
-        params: { ...filters, query: queryParam } 
+        params: { ...filters, query: queryParam, isUrgent: filters.isUrgent } 
       });
       return data;
     },
@@ -57,6 +58,10 @@ export default function Marketplace() {
 
   const handleCategoryChange = (category: string) => {
     setFilters(prev => ({ ...prev, category: category === 'All' ? '' : category.toUpperCase() }));
+  };
+
+  const handleUrgentToggle = () => {
+    setFilters(prev => ({ ...prev, isUrgent: prev.isUrgent ? undefined : true }));
   };
 
   const handleMarkerClick = (id: string) => {
@@ -105,7 +110,22 @@ export default function Marketplace() {
           mobileView === 'list' ? "w-full flex" : "hidden lg:flex"
         )}>
           {/* Sub-header: Filter Chips */}
-          <div className="p-4 lg:p-6 border-b border-[#E5E7EB] shrink-0 overflow-x-auto scrollbar-hide flex gap-2 bg-white z-10">
+          <div className="p-4 lg:p-6 border-b border-[#E5E7EB] shrink-0 overflow-x-auto scrollbar-hide flex gap-2 bg-white z-10 items-center">
+            <button 
+              onClick={handleUrgentToggle}
+              className={cn(
+                "px-4 py-1.5 text-[10px] font-black rounded-full border transition-all uppercase tracking-widest shrink-0 flex items-center gap-2",
+                filters.isUrgent
+                  ? "bg-red-600 text-white border-red-600 shadow-lg shadow-red-200"
+                  : "bg-white text-red-600 border-red-200 hover:border-red-400"
+              )}
+            >
+              <div className={cn("w-1.5 h-1.5 rounded-full", filters.isUrgent ? "bg-white animate-ping" : "bg-red-600 animate-pulse")} />
+              Need Players Now
+            </button>
+
+            <div className="w-px h-6 bg-gray-200 mx-2 shrink-0" />
+
             {['All', 'Trekking', 'Sports', 'Study Groups', 'Indoor'].map(cat => {
               const isActive = (cat === 'All' && filters.category === '') || (filters.category === cat.toUpperCase());
               return (
@@ -150,18 +170,43 @@ export default function Marketplace() {
                    <p className="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em]">Verified Results</p>
                    {queryParam && <p className="text-[9px] font-bold text-[#064E3B] uppercase italic">"{queryParam}"</p>}
                 </div>
-                <div className="grid grid-cols-1 gap-6">
-                  {activities.map((activity: any) => (
-                    <ActivityCard 
-                      key={activity.id} 
-                      ref={el => { cardRefs.current[activity.id] = el; }}
-                      activity={activity} 
-                      isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
-                      onHover={setHoveredActivityId}
-                      onClick={handleMarkerClick}
-                    />
-                  ))}
-                </div>
+
+                {activities.filter((a: any) => a.is_urgent).length > 0 && (
+                  <div className="mb-8">
+                    <div className="flex items-center gap-2 px-2 mb-4">
+                      <div className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
+                      <h4 className="text-[11px] font-black text-red-600 uppercase tracking-widest">Need Players Now</h4>
+                    </div>
+                    <div className="grid grid-cols-1 gap-6">
+                      {activities.filter((a: any) => a.is_urgent).map((activity: any) => (
+                        <ActivityCard 
+                          key={activity.id} 
+                          ref={el => { cardRefs.current[activity.id] = el; }}
+                          activity={activity} 
+                          isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
+                          onHover={setHoveredActivityId}
+                          onClick={handleMarkerClick}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {activities.filter((a: any) => !a.is_urgent).length > 0 && (
+                  <div className="grid grid-cols-1 gap-6">
+                    {activities.filter((a: any) => !a.is_urgent).map((activity: any) => (
+                      <ActivityCard 
+                        key={activity.id} 
+                        ref={el => { cardRefs.current[activity.id] = el; }}
+                        activity={activity} 
+                        isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
+                        onHover={setHoveredActivityId}
+                        onClick={handleMarkerClick}
+                      />
+                    ))}
+                  </div>
+                )}
+
                 <div className="h-20" />
               </>
             ) : (

@@ -53,3 +53,27 @@ body {
 .shadow-soft-xl {
   box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.03), 0 8px 10px -6px rgb(0 0 0 / 0.03);
 }
+
+/* Urgent Mode Animations */
+@keyframes urgent-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.4);
+    border-color: rgba(185, 28, 28, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(185, 28, 28, 0);
+    border-color: rgba(185, 28, 28, 0.8);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(185, 28, 28, 0);
+    border-color: rgba(185, 28, 28, 0.4);
+  }
+}
+
+.animate-urgent-pulse {
+  animation: urgent-pulse 2s infinite;
+}
+
+.shadow-urgent {
+  box-shadow: 0 10px 15px -3px rgba(185, 28, 28, 0.1), 0 4px 6px -4px rgba(185, 28, 28, 0.1);
+}

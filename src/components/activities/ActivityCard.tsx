@@ -22,6 +22,12 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
   const startTime = new Date(activity.start_time);
   const spotsLeft = activity.max_participants - activity.approved_count;
   
+  // Urgent Countdown logic
+  const now = new Date();
+  const diffMs = startTime.getTime() - now.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const countdownText = diffMins > 0 ? `${diffMins}m left` : 'Starting now';
+
   // Simulated attendee avatars for social proof (MVP placeholder)
   const attendeeAvatars = Array.from({ length: Math.min(activity.approved_count, 3) }).map((_, i) => i);
   const moreAttendees = activity.approved_count > 3 ? activity.approved_count - 3 : 0;
@@ -44,7 +50,8 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
         "bg-white border border-[#E5E7EB] rounded-2xl overflow-hidden transition-all duration-500 cursor-pointer group",
         isActive 
           ? "ring-2 ring-[#064E3B] shadow-2xl shadow-[#064E3B]/10 translate-y-[-4px]" 
-          : "hover:shadow-xl hover:border-gray-300 hover:translate-y-[-2px]"
+          : "hover:shadow-xl hover:border-gray-300 hover:translate-y-[-2px]",
+        activity.is_urgent && "animate-urgent-pulse border-red-600 shadow-urgent"
       )}
     >
       {/* Visual Hook: 16:9 Image with Refined Trust Overlays */}
@@ -56,20 +63,33 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
         />
         
         {/* Top-Left: Verified Host Tag with Glassmorphism */}
-        <div className="absolute top-4 left-4">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white/80 backdrop-blur-md shadow-sm rounded-full border border-white/50">
+        <div className="absolute top-4 left-4 flex flex-col gap-2">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white/80 backdrop-blur-md shadow-sm rounded-full border border-white/50 w-fit">
             <ShieldCheck size={14} className="text-[#064E3B] fill-[#064E3B]/10" />
             <span className="text-[10px] font-bold text-[#064E3B] uppercase tracking-wider">Verified Host</span>
           </div>
+
+          {activity.is_urgent && (
+            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 shadow-lg rounded-full border border-red-500 w-fit animate-bounce">
+              <Clock size={14} className="text-white" />
+              <span className="text-[10px] font-black text-white uppercase tracking-wider">{countdownText}</span>
+            </div>
+          )}
         </div>
 
         {/* Top-Right: Host Rating with Glassmorphism */}
-        <div className="absolute top-4 right-4">
+        <div className="absolute top-4 right-4 flex flex-col gap-2 items-end">
           <div className="px-3 py-1.5 bg-white/80 backdrop-blur-md shadow-sm rounded-full border border-white/50">
             <span className="text-[10px] font-black text-gray-900 tracking-tight">
               {activity.host_reliability_score || '4.9'} ★
             </span>
           </div>
+          
+          {activity.is_urgent && (
+            <div className="px-3 py-1 bg-red-100 border border-red-200 rounded-md shadow-sm">
+              <span className="text-[9px] font-black text-red-700 uppercase tracking-tighter">Urgent</span>
+            </div>
+          )}
         </div>
       </div>
 
