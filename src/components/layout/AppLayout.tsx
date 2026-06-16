@@ -4,7 +4,7 @@ import { Sidebar } from './Sidebar';
 import { BottomNav } from './BottomNav';
 import { FeedbackModal } from '../feedback/FeedbackModal';
 import { NotificationToast } from '../notifications/NotificationToast';
-import { Search, Plus, User, Settings } from 'lucide-react';
+import { Search, Plus, User } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 
 import { useUser } from '@/hooks/useUser';
@@ -81,12 +81,6 @@ export const AppLayout = () => {
 
           {/* Actions: Icon-only on Mobile */}
           <div className="flex items-center gap-3">
-            <Link 
-              to="/profile"
-              className="text-text-secondary hover:text-primary transition-colors p-2"
-            >
-              <Settings size={20} />
-            </Link>
             <Link 
               to="/activities/create"
               className="flex items-center gap-2 bg-primary text-white p-2 rounded-md hover:bg-primary-hover transition-all shadow-elevation-1"

@@ -83,8 +83,10 @@ export default function GroupMembersList({ groupId, members, userRole }: GroupMe
                 </td>
 
                 <td className="px-6 py-4">
-                  <span className="font-semibold text-[#064E3B]">{member.reliability_score.toFixed(1)}</span>
-                  <span className="text-gray-400 text-xs"> / 5.0</span>
+                  <span className="font-semibold text-[#064E3B]">
+                    {member.reliability_score != null ? Number(member.reliability_score).toFixed(1) : 'N/A'}
+                  </span>
+                  {member.reliability_score != null && <span className="text-gray-400 text-xs"> / 5.0</span>}
                 </td>
 
                 {isAdminOrOwner && (
