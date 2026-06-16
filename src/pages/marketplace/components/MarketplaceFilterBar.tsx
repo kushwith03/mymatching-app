@@ -53,7 +53,12 @@ export default function MarketplaceFilterBar({ filters, onFilterToggle, onCatego
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (radiusRef.current && !radiusRef.current.contains(event.target as Node)) {
+      const target = event.target as Element;
+      if (
+        radiusRef.current && 
+        !radiusRef.current.contains(target) &&
+        !target.closest('#radius-dropdown-portal')
+      ) {
         setIsRadiusOpen(false);
       }
     }
@@ -132,6 +137,7 @@ export default function MarketplaceFilterBar({ filters, onFilterToggle, onCatego
           
           {isRadiusOpen && createPortal(
             <div 
+              id="radius-dropdown-portal"
               style={dropdownStyle}
               className="fixed w-56 bg-white border border-gray-200 rounded-2xl shadow-2xl py-3 z-[9999] overflow-hidden"
             >
