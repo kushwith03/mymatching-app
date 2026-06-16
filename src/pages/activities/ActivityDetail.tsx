@@ -136,8 +136,8 @@ export default function ActivityDetail() {
       navigate('/auth/login');
       return;
     }
-    if (isTier0) {
-      navigate('/verify-identity');
+    if (!user.phone_number) {
+      navigate('/auth/verify-identity');
       return;
     }
     setIsCommitModalOpen(true);
