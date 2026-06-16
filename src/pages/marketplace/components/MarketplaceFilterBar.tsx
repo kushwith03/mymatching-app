@@ -1,5 +1,6 @@
 
 import { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { MapPin, ChevronDown } from 'lucide-react';
@@ -47,6 +48,8 @@ const RADIUS_OPTIONS = [
 export default function MarketplaceFilterBar({ filters, onFilterToggle, onCategoryChange, onDistanceChange }: FilterBarProps) {
   const [isRadiusOpen, setIsRadiusOpen] = useState(false);
   const radiusRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [dropdownStyle, setDropdownStyle] = useState({});
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -57,6 +60,16 @@ export default function MarketplaceFilterBar({ filters, onFilterToggle, onCatego
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    if (isRadiusOpen && buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect();
+      setDropdownStyle({
+        top: rect.bottom + 8, // match mt-2 (8px)
+        left: rect.left,
+      });
+    }
+  }, [isRadiusOpen]);
 
   const currentRadiusLabel = RADIUS_OPTIONS.find(opt => opt.value === filters.distance)?.label || 'Radius';
   return (
@@ -103,6 +116,7 @@ export default function MarketplaceFilterBar({ filters, onFilterToggle, onCatego
         {/* Radius Dropdown */}
         <div className="relative shrink-0" ref={radiusRef}>
           <button 
+            ref={buttonRef}
             onClick={() => setIsRadiusOpen(!isRadiusOpen)}
             className={cn(
               "px-4 py-2 text-xs font-bold rounded-full border transition-all uppercase tracking-widest flex items-center gap-2",
@@ -116,8 +130,11 @@ export default function MarketplaceFilterBar({ filters, onFilterToggle, onCatego
             <ChevronDown size={14} className={cn("transition-transform duration-200", isRadiusOpen && "rotate-180")} />
           </button>
           
-          {isRadiusOpen && (
-            <div className="absolute top-full left-0 mt-2 w-48 bg-surface border border-surface-dim rounded-xl shadow-elevation-3 py-2 z-[110] animate-in fade-in slide-in-from-top-2 duration-200">
+          {isRadiusOpen && createPortal(
+            <div 
+              style={dropdownStyle}
+              className="fixed w-48 bg-surface border border-surface-dim rounded-xl shadow-elevation-3 py-2 z-[110] animate-in fade-in slide-in-from-top-2 duration-200"
+            >
               <div className="px-3 pb-2 mb-2 border-b border-surface-dim">
                 <span className="text-[10px] font-black text-text-secondary uppercase tracking-widest">Search Distance</span>
               </div>
@@ -136,7 +153,8 @@ export default function MarketplaceFilterBar({ filters, onFilterToggle, onCatego
                   {option.label}
                 </button>
               ))}
-            </div>
+            </div>,
+            document.body
           )}
         </div>
 
