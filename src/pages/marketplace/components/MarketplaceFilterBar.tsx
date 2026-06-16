@@ -133,26 +133,34 @@ export default function MarketplaceFilterBar({ filters, onFilterToggle, onCatego
           {isRadiusOpen && createPortal(
             <div 
               style={dropdownStyle}
-              className="fixed w-48 bg-surface border border-surface-dim rounded-xl shadow-elevation-3 py-2 z-[110] animate-in fade-in slide-in-from-top-2 duration-200"
+              className="fixed w-56 bg-white border border-gray-200 rounded-2xl shadow-2xl py-3 z-[9999] overflow-hidden"
             >
-              <div className="px-3 pb-2 mb-2 border-b border-surface-dim">
-                <span className="text-[10px] font-black text-text-secondary uppercase tracking-widest">Search Distance</span>
+              <div className="px-4 pb-2 mb-2 border-b border-gray-100">
+                <span className="text-[11px] font-black text-gray-400 uppercase tracking-widest">Search Distance</span>
               </div>
-              {RADIUS_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  onClick={() => {
-                    onDistanceChange(option.value);
-                    setIsRadiusOpen(false);
-                  }}
-                  className={cn(
-                    "w-full text-left px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-canvas transition-colors",
-                    filters.distance === option.value ? "text-primary bg-primary/5" : "text-text-secondary hover:text-text-primary"
-                  )}
-                >
-                  {option.label}
-                </button>
-              ))}
+              <div className="flex flex-col">
+                {RADIUS_OPTIONS.map((option) => {
+                  const isActive = filters.distance === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      onClick={() => {
+                        onDistanceChange(option.value);
+                        setIsRadiusOpen(false);
+                      }}
+                      className={cn(
+                        "w-full text-left px-4 py-2.5 text-sm font-bold tracking-wide transition-colors flex items-center justify-between",
+                        isActive 
+                          ? "text-[#064E3B] bg-[#064E3B]/5 border-l-4 border-[#064E3B]" 
+                          : "text-gray-600 hover:text-gray-900 hover:bg-gray-50 border-l-4 border-transparent"
+                      )}
+                    >
+                      {option.label}
+                      {isActive && <div className="w-2 h-2 rounded-full bg-[#064E3B]" />}
+                    </button>
+                  );
+                })}
+              </div>
             </div>,
             document.body
           )}
