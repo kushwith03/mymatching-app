@@ -139,6 +139,7 @@ export default function Marketplace() {
         filters={filters as any}
         onFilterToggle={handleFilterToggle as any}
         onCategoryChange={handleCategoryChange}
+        onDistanceChange={(distance) => setFilters(prev => ({ ...prev, distance }))}
       />
 
       {/* Page Split-View */}
