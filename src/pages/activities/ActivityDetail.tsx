@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { XCircle } from 'lucide-react';
@@ -25,10 +25,19 @@ import ActivityDetailSkeleton from './components/ActivityDetailSkeleton';
 
 export default function ActivityDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const [isCommitModalOpen, setIsCommitModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'details' | 'coordination'>('details');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState<'details' | 'coordination'>(
+    searchParams.get('tab') === 'coordination' ? 'coordination' : 'details'
+  );
+
+  const handleTabChange = (tab: 'details' | 'coordination') => {
+    setActiveTab(tab);
+    setSearchParams(tab === 'details' ? {} : { tab });
+  };
 
   const { data: activityData, isLoading: isActivityLoading, error: activityError } = useQuery({
     queryKey: ['activity', id],
@@ -122,7 +131,7 @@ export default function ActivityDetail() {
 
   return (
     <div className="w-full min-h-screen bg-canvas">
-      <ActivitySubHeader activeTab={activeTab} setActiveTab={setActiveTab} isRevealed={isRevealed} category={activityData.category} />
+      <ActivitySubHeader activeTab={activeTab} setActiveTab={handleTabChange} isRevealed={isRevealed} category={activityData.category} />
 
       <div className="max-w-[1440px] mx-auto flex flex-col lg:grid lg:grid-cols-12 gap-8 p-4 lg:p-8 pb-32 lg:pb-8">
         <div className="order-1 lg:col-span-8 space-y-8">
@@ -133,13 +142,13 @@ export default function ActivityDetail() {
               <div>
                 {isHost && (
                   <div className="lg:hidden mb-8">
-                    <HostControls activityData={activityData} participantsData={participantsData || []} onTransition={(data) => transitionMutation.mutate(data)} />
+                    <HostControls activityData={activityData} participantsData={participantsData || []} onTransition={(data) => transitionMutation.mutate(data)} onOpenCoordination={() => handleTabChange('coordination')} />
                   </div>
                 )}
                 <ActivityDetailHeader title={activityData.title} category={activityData.category} startTime={startTime} venueLocality={activityData.venue_locality} />
                 {isHost && (
                   <div className="hidden lg:block mt-8">
-                    <HostControls activityData={activityData} participantsData={participantsData || []} onTransition={(data) => transitionMutation.mutate(data)} />
+                    <HostControls activityData={activityData} participantsData={participantsData || []} onTransition={(data) => transitionMutation.mutate(data)} onOpenCoordination={() => handleTabChange('coordination')} />
                   </div>
                 )}
               </div>
@@ -198,8 +207,8 @@ export default function ActivityDetail() {
             <div className="flex-1 flex justify-end">
               {!status ? (
                 <button 
-                  onClick={() => setIsCommitModalOpen(true)}
-                  disabled={hasRestriction || activityData.status !== 'OPEN' || !canRequest}
+                  onClick={() => isTier0 ? navigate('/verify-identity') : setIsCommitModalOpen(true)}
+                  disabled={hasRestriction || activityData.status !== 'OPEN' || (!canRequest && !isTier0)}
                   className="w-full max-w-[200px] py-2.5 bg-primary text-white rounded-lg font-bold text-xs uppercase tracking-widest shadow-elevation-1 transition-all hover:bg-primary-hover active:scale-95 disabled:opacity-50 disabled:grayscale truncate px-2"
                 >
                   {activityData.status === 'FULL' ? 'Activity Full' : getRequirementLabel() || 'Request to Join'}

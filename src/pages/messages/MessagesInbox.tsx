@@ -16,7 +16,7 @@ export default function MessagesInbox() {
   const { data: hostingData, isLoading: hostingLoading } = useQuery({
     queryKey: ['my-schedule-hosting'],
     queryFn: async () => {
-      const { data } = await api.get('/user/me/schedule/hosting');
+      const { data } = await api.get('/user/me/activities/hosting');
       return data.activities;
     },
   });
@@ -25,7 +25,7 @@ export default function MessagesInbox() {
   const { data: upcomingData, isLoading: upcomingLoading } = useQuery({
     queryKey: ['my-schedule-upcoming'],
     queryFn: async () => {
-      const { data } = await api.get('/user/me/schedule/upcoming');
+      const { data } = await api.get('/user/me/activities/upcoming');
       return data.participations.map((p: any) => p.activity);
     },
   });

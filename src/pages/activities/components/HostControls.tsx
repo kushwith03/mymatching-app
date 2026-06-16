@@ -8,12 +8,14 @@ interface HostControlsProps {
   activityData: any;
   participantsData: any[];
   onTransition: (data: { participationId: string, status: string }) => void;
+  onOpenCoordination: () => void;
 }
 
 export default function HostControls({ 
   activityData, 
   participantsData, 
-  onTransition 
+  onTransition,
+  onOpenCoordination
 }: HostControlsProps) {
   
   const pendingRequests = participantsData.filter(p => p.status === 'PENDING');
@@ -74,7 +76,7 @@ export default function HostControls({
                 <div className="bg-gray-50/50 rounded-2xl p-4 lg:p-6 border border-gray-100">
                    <p className="text-[8px] lg:text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1.5 lg:mb-2 text-center lg:text-left">Intent Message</p>
                    <p className="text-xs lg:text-sm text-gray-600 font-medium italic leading-relaxed text-center lg:text-left">
-                     "{p.join_message || "No message provided. User is interested in joining."}"
+                     "{p.message || "No message provided. User is interested in joining."}"
                    </p>
                 </div>
 
@@ -198,6 +200,7 @@ export default function HostControls({
                 </p>
               </div>
               <button 
+                onClick={onOpenCoordination}
                 disabled={approvedGuests.length === 0}
                 className="w-full py-3.5 bg-white text-[#064E3B] rounded-xl lg:rounded-2xl font-bold text-[10px] lg:text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-3 shadow-lg active:scale-95 transition-all disabled:opacity-30 relative z-10"
               >

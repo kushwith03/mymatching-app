@@ -6,6 +6,8 @@ function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+import { Link } from 'react-router-dom';
+
 interface VerificationSourceListProps {
   user: any;
   onConnectGoogle: () => void;
@@ -55,22 +57,25 @@ export default function VerificationSourceList({ user, onConnectGoogle, onStartA
           isPhoneVerified ? "border-l-4 border-l-trust-green" : "hover:border-trust-green/30"
         )}>
           <div className="flex items-center gap-4">
-            <div className={cn("p-2.5 rounded-lg transition-colors", isPhoneVerified ? "bg-trust-green/5" : "bg-gray-50")}>
-              <Phone className={cn(isPhoneVerified ? "text-trust-green" : "text-gray-400")} size={18} />
+            <div className={cn("p-2.5 rounded-lg transition-colors", isPhoneVerified ? "bg-trust-green/5" : "bg-amber-50")}>
+              <Phone className={cn(isPhoneVerified ? "text-trust-green" : "text-amber-500")} size={18} />
             </div>
             <div className="space-y-0.5 text-left">
               <p className="text-xs font-black text-gray-900 uppercase tracking-tight">Mobile Number</p>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+              <p className={cn("text-[10px] font-bold uppercase tracking-widest", isPhoneVerified ? "text-gray-400" : "text-amber-500")}>
                 {user?.phone_number || 'Action Required'}
               </p>
             </div>
           </div>
           {isPhoneVerified ? (
-            <div className="flex items-center gap-1.5 text-trust-green font-black text-[10px] uppercase tracking-widest">
-              <Check size={14} /> Verified
+            <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-4">
+              <div className="flex items-center gap-1.5 text-trust-green font-black text-[10px] uppercase tracking-widest">
+                <Check size={14} /> Verified
+              </div>
+              <Link to="/auth/verify-identity?action=change" className="text-[10px] font-black text-gray-400 hover:text-trust-green uppercase tracking-widest underline decoration-gray-300 underline-offset-2 transition-colors">Change</Link>
             </div>
           ) : (
-            <span className="text-[10px] font-black text-amber-500 uppercase tracking-widest bg-amber-50 px-2 py-1 rounded">Pending</span>
+            <Link to="/auth/verify-identity" className="px-3 py-1.5 bg-amber-500 text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-md hover:opacity-90 transition-all text-center">Verify</Link>
           )}
         </div>
 
@@ -80,13 +85,13 @@ export default function VerificationSourceList({ user, onConnectGoogle, onStartA
           isGovVerified ? "border-l-4 border-l-trust-green" : "hover:border-trust-green/30"
         )}>
           <div className="flex items-center gap-4">
-            <div className={cn("p-2.5 rounded-lg transition-colors", isGovVerified ? "bg-trust-green/5" : "bg-gray-50")}>
-              <ShieldCheck className={cn(isGovVerified ? "text-trust-green" : "text-gray-400")} size={18} />
+            <div className={cn("p-2.5 rounded-lg transition-colors", isGovVerified ? "bg-trust-green/5" : "bg-amber-50")}>
+              <ShieldCheck className={cn(isGovVerified ? "text-trust-green" : "text-amber-500")} size={18} />
             </div>
             <div className="space-y-0.5 text-left">
               <p className="text-xs font-black text-gray-900 uppercase tracking-tight">Official ID</p>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                {isGovVerified ? 'Identity Confirmed' : 'Identity Not Verified'}
+              <p className={cn("text-[10px] font-bold uppercase tracking-widest", isGovVerified ? "text-gray-400" : "text-amber-500")}>
+                {isGovVerified ? 'Identity Confirmed' : 'Action Required'}
               </p>
             </div>
           </div>

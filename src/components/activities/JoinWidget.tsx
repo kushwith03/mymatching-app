@@ -1,4 +1,5 @@
 import { ShieldCheck, Star } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -29,7 +30,9 @@ export default function JoinWidget({
   onJoin,
   onWithdraw,
 }: JoinWidgetProps) {
+  const navigate = useNavigate();
   const spotsLeft = activityData.max_participants - activityData.approved_count;
+  const isTier0 = getRequirementLabel() === 'Verify Mobile to Join';
 
   return (
     <div className="bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-[32px] p-8 lg:p-10 shadow-soft-xl space-y-6 lg:space-y-8 relative overflow-hidden">
@@ -83,8 +86,8 @@ export default function JoinWidget({
 
         {!status ? (
           <button 
-            onClick={onJoin}
-            disabled={hasRestriction || activityData.status !== 'OPEN' || !canRequest}
+            onClick={() => isTier0 ? navigate('/verify-identity') : onJoin()}
+            disabled={hasRestriction || activityData.status !== 'OPEN' || (!canRequest && !isTier0)}
             className="w-full py-4 bg-[#064E3B] text-white rounded-xl lg:rounded-2xl font-bold text-sm uppercase tracking-widest shadow-lg shadow-[#064E3B]/20 transition-all hover:opacity-95 active:scale-95 disabled:opacity-50 disabled:grayscale"
           >
             {activityData.status === 'FULL' ? 'Activity Full' : getRequirementLabel() || 'Request to Join'}
