@@ -34,8 +34,18 @@ export default function CreateActivity() {
     setError('');
     
     try {
+      const payload: any = { ...formData };
+      
+      // Sanitize fields to prevent Zod validation errors
+      if (payload.venue_name) {
+        payload.venue_name = payload.venue_name.slice(0, 100);
+      }
+      if (!payload.venue_locality) {
+        delete payload.venue_locality;
+      }
+      
       const { data } = await api.post('/activities', {
-        ...formData,
+        ...payload,
         start_time: new Date(formData.start_time),
         end_time: new Date(formData.end_time),
       });
