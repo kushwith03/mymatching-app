@@ -42,7 +42,7 @@ const RADIUS_OPTIONS = [
   { label: '25 km', value: 25000 },
   { label: '50 km', value: 50000 },
   { label: '100 km', value: 100000 },
-  { label: 'Everywhere', value: 500000 },
+  { label: 'Everywhere', value: 20000000 },
 ];
 
 export default function MarketplaceFilterBar({ filters, onFilterToggle, onCategoryChange, onDistanceChange }: FilterBarProps) {
@@ -125,12 +125,12 @@ export default function MarketplaceFilterBar({ filters, onFilterToggle, onCatego
             onClick={() => setIsRadiusOpen(!isRadiusOpen)}
             className={cn(
               "px-4 py-2 text-xs font-bold rounded-full border transition-all uppercase tracking-widest flex items-center gap-2",
-              isRadiusOpen || filters.distance < 500000
+              isRadiusOpen || filters.distance < 20000000
                 ? "bg-primary/5 text-primary border-primary/30"
                 : "bg-surface text-text-secondary border-surface-dim hover:border-primary/50"
             )}
           >
-            <MapPin size={14} className={isRadiusOpen || filters.distance < 500000 ? "text-primary" : "opacity-70"} />
+            <MapPin size={14} className={isRadiusOpen || filters.distance < 20000000 ? "text-primary" : "opacity-70"} />
             {currentRadiusLabel}
             <ChevronDown size={14} className={cn("transition-transform duration-200", isRadiusOpen && "rotate-180")} />
           </button>

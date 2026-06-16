@@ -30,7 +30,7 @@ export default function Marketplace() {
   
   const [filters, setFilters] = useState({
     category: '',
-    distance: 500000,
+    distance: 20000000,
     lat: undefined as number | undefined,
     lng: undefined as number | undefined,
     isUrgent: undefined as boolean | undefined,
