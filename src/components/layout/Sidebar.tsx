@@ -1,5 +1,5 @@
 import { LayoutGrid, Calendar, ShieldCheck, Bell, MessageSquare, LogOut, Users, Search, Plus } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { useAuthStore } from '@/store/authStore';
@@ -7,6 +7,7 @@ import { useTrustProfile } from '@/hooks/useTrustProfile';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useMyScheduleCounts } from '@/hooks/useMySchedule';
 import api from '@/lib/api';
+import { useState, useRef, useEffect } from 'react';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -15,10 +16,29 @@ function cn(...inputs: ClassValue[]) {
 export const Sidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user, logout } = useAuthStore();
   const { data: trustProfile } = useTrustProfile();
   const { unreadCount } = useNotifications();
   const { data: scheduleCounts } = useMyScheduleCounts();
+  
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
+
+  useEffect(() => {
+    setSearchQuery(searchParams.get('q') || '');
+  }, [searchParams]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const navItems = [
     { icon: LayoutGrid, label: 'Explore', path: '/' },
@@ -42,8 +62,13 @@ export const Sidebar = () => {
     }
   };
 
-  const handleSearchClick = () => {
-    navigate('/');
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/?q=${encodeURIComponent(searchQuery.trim())}`);
+    } else {
+      navigate('/');
+    }
   };
 
   const getTierLabel = (tier: string) => {
@@ -77,16 +102,22 @@ export const Sidebar = () => {
               <span>Launch Intent</span>
             </Link>
           )}
-          <button 
-            onClick={handleSearchClick}
-            className="flex items-center justify-between px-3 py-2 bg-surface text-text-secondary border border-surface-dim rounded-md text-sm font-medium hover:border-primary/50 hover:bg-canvas transition-all w-full text-left"
-          >
-            <div className="flex items-center gap-3">
-              <Search size={16} className="opacity-50" />
-              <span>Search...</span>
+          <form onSubmit={handleSearchSubmit} className="relative group">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Search size={16} className="text-text-secondary opacity-50 group-focus-within:text-primary group-focus-within:opacity-100 transition-colors" />
             </div>
-            <span className="text-[10px] font-bold opacity-40 uppercase tracking-widest border border-surface-dim px-1.5 py-0.5 rounded">Ctrl K</span>
-          </button>
+            <input 
+              ref={searchInputRef}
+              type="text" 
+              placeholder="Search..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="block w-full pl-10 pr-12 py-2 bg-surface text-text-primary border border-surface-dim rounded-md text-sm font-medium placeholder:text-text-secondary hover:border-primary/50 focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition-all outline-none"
+            />
+            <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+              <span className="text-[10px] font-bold opacity-40 uppercase tracking-widest border border-surface-dim px-1.5 py-0.5 rounded">Ctrl K</span>
+            </div>
+          </form>
         </div>
       </div>
       
