@@ -43,7 +43,7 @@ export default function EmptyMarketplace({ currentLat, currentLng, currentRadius
   });
 
   return (
-    <div className="w-full flex flex-col items-center justify-center p-8 lg:p-16 text-center animate-in fade-in duration-500">
+    <div className="w-full flex flex-col items-center justify-start pt-8 pb-16 px-4 lg:px-8 text-center animate-in fade-in duration-500">
       <div className="w-24 h-24 bg-surface-dim rounded-full flex items-center justify-center mx-auto text-text-secondary mb-6 shadow-inner">
         <SearchX size={40} />
       </div>
