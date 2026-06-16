@@ -22,3 +22,14 @@ export const useTrustRestrictions = (userId?: string) => {
     },
   });
 };
+
+export const useTrustHistory = (userId?: string) => {
+  return useQuery({
+    queryKey: ['trust-history', userId || 'me'],
+    queryFn: async () => {
+      const endpoint = userId ? `/trust/${userId}/history` : '/trust/me/history';
+      const { data } = await api.get(endpoint);
+      return data.history;
+    },
+  });
+};

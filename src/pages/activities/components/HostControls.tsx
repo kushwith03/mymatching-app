@@ -9,13 +9,15 @@ interface HostControlsProps {
   participantsData: any[];
   onTransition: (data: { participationId: string, status: string }) => void;
   onOpenCoordination: () => void;
+  onOpenVettingChat?: (participationId: string) => void;
 }
 
 export default function HostControls({ 
   activityData, 
   participantsData, 
   onTransition,
-  onOpenCoordination
+  onOpenCoordination,
+  onOpenVettingChat
 }: HostControlsProps) {
   
   const pendingRequests = participantsData.filter(p => p.status === 'PENDING');
@@ -81,19 +83,28 @@ export default function HostControls({
                 </div>
 
                 {/* Footer: Actions */}
-                <div className="flex items-center gap-3 w-full">
+                <div className="flex flex-col gap-3 w-full">
                    <button 
-                     onClick={() => onTransition({ participationId: p.id, status: 'APPROVE' })}
-                     className="flex-1 py-3 bg-[#064E3B] text-white rounded-xl font-bold text-[10px] lg:text-xs uppercase tracking-widest shadow-lg shadow-[#064E3B]/10 active:scale-95 transition-all"
+                     onClick={() => onOpenVettingChat && onOpenVettingChat(p.id)}
+                     className="w-full py-3 bg-[#064E3B]/10 text-[#064E3B] border border-[#064E3B]/20 rounded-xl font-bold text-[10px] lg:text-xs uppercase tracking-widest hover:bg-[#064E3B]/20 active:scale-95 transition-all flex items-center justify-center gap-2"
                    >
-                     Approve
+                     <MessageSquare size={14} />
+                     Vetting Chat
                    </button>
-                   <button 
-                     onClick={() => onTransition({ participationId: p.id, status: 'REJECT' })}
-                     className="flex-1 py-3 bg-white text-gray-400 border border-gray-200 rounded-xl font-bold text-[10px] lg:text-xs uppercase tracking-widest hover:text-red-500 active:scale-95 transition-all"
-                   >
-                     Decline
-                   </button>
+                   <div className="flex items-center gap-3 w-full">
+                     <button 
+                       onClick={() => onTransition({ participationId: p.id, status: 'APPROVE' })}
+                       className="flex-1 py-3 bg-[#064E3B] text-white rounded-xl font-bold text-[10px] lg:text-xs uppercase tracking-widest shadow-lg shadow-[#064E3B]/10 active:scale-95 transition-all"
+                     >
+                       Approve
+                     </button>
+                     <button 
+                       onClick={() => onTransition({ participationId: p.id, status: 'REJECT' })}
+                       className="flex-1 py-3 bg-white text-gray-400 border border-gray-200 rounded-xl font-bold text-[10px] lg:text-xs uppercase tracking-widest hover:text-red-500 active:scale-95 transition-all"
+                     >
+                       Decline
+                     </button>
+                   </div>
                 </div>
               </div>
             )) : (

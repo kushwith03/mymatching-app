@@ -3,6 +3,7 @@ import { Search, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import ActivityCard, { ActivitySummary } from '@/components/activities/ActivityCard';
 import ActivityCardSkeleton from '@/components/activities/ActivityCardSkeleton';
+import EmptyMarketplace from './EmptyMarketplace';
 
 interface MarketplaceFeedProps {
   isLoading: boolean;
@@ -16,6 +17,9 @@ interface MarketplaceFeedProps {
   cardRefs: MutableRefObject<Record<string, HTMLDivElement | null>>;
   onRefetch: () => void;
   onClearSearch: () => void;
+  currentLat?: number;
+  currentLng?: number;
+  currentRadius?: number;
 }
 
 export default function MarketplaceFeed({
@@ -29,7 +33,10 @@ export default function MarketplaceFeed({
   onCardClick,
   cardRefs,
   onRefetch,
-  onClearSearch
+  onClearSearch,
+  currentLat,
+  currentLng,
+  currentRadius
 }: MarketplaceFeedProps) {
   if (isLoading) {
     return (
@@ -59,28 +66,34 @@ export default function MarketplaceFeed({
   }
 
   if (activities.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center py-32 text-center space-y-8 animate-in fade-in duration-700 px-10">
-        <div className="w-20 h-20 bg-surface rounded-full flex items-center justify-center shadow-elevation-1 border border-surface-dim">
-          <Search size={28} className="text-surface-dim" />
-        </div>
-        <div className="space-y-2">
-          <p className="text-lg font-bold text-text-primary uppercase tracking-tight">No results</p>
-          <p className="text-[10px] text-text-secondary leading-relaxed max-w-[240px] mx-auto uppercase font-bold tracking-widest opacity-60">
-            {queryParam 
-              ? `No intents match "${queryParam}"` 
-              : "No active intents nearby"}
-          </p>
-        </div>
-        {queryParam && (
+    if (queryParam) {
+      return (
+        <div className="flex flex-col items-center justify-center py-32 text-center space-y-8 animate-in fade-in duration-700 px-10">
+          <div className="w-20 h-20 bg-surface rounded-full flex items-center justify-center shadow-elevation-1 border border-surface-dim">
+            <Search size={28} className="text-surface-dim" />
+          </div>
+          <div className="space-y-2">
+            <p className="text-lg font-bold text-text-primary uppercase tracking-tight">No results</p>
+            <p className="text-[10px] text-text-secondary leading-relaxed max-w-[240px] mx-auto uppercase font-bold tracking-widest opacity-60">
+              No intents match "{queryParam}"
+            </p>
+          </div>
           <button 
             onClick={onClearSearch}
             className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline"
           >
             Clear Search
           </button>
-        )}
-      </div>
+        </div>
+      );
+    }
+    
+    return (
+      <EmptyMarketplace 
+        currentLat={currentLat} 
+        currentLng={currentLng} 
+        currentRadius={currentRadius} 
+      />
     );
   }
 

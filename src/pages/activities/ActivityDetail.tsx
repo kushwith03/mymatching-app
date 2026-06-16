@@ -12,7 +12,6 @@ function cn(...inputs: ClassValue[]) {
 import { useAuthStore } from '@/store/authStore';
 import { useTrustRestrictions } from '@/hooks/useTrustInsights';
 import CommitmentModal from './CommitmentModal';
-import PinCheckInModal from '@/components/activities/PinCheckInModal';
 import HostControls from './components/HostControls';
 import MessageBoard from './components/MessageBoard';
 import ActivityLocationMap from './components/ActivityLocationMap';
@@ -23,6 +22,7 @@ import ActivitySubHeader from './components/ActivitySubHeader';
 import ActivityDetailHeader from './components/ActivityDetailHeader';
 import JoinWidget from '@/components/activities/JoinWidget';
 import ActivityDetailSkeleton from './components/ActivityDetailSkeleton';
+import ActivityRecap from './components/ActivityRecap';
 
 export default function ActivityDetail() {
   const { id } = useParams();
@@ -30,8 +30,6 @@ export default function ActivityDetail() {
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const [isCommitModalOpen, setIsCommitModalOpen] = useState(false);
-  const [isPinModalOpen, setIsPinModalOpen] = useState(false);
-  const [checkInError, setCheckInError] = useState<string | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<'details' | 'coordination'>(
     searchParams.get('tab') === 'coordination' ? 'coordination' : 'details'
@@ -97,21 +95,6 @@ export default function ActivityDetail() {
     },
   });
 
-  const checkInMutation = useMutation({
-    mutationFn: async (pin: string) => {
-      const { data } = await api.post(`/activities/${id}/attendance/check-in/pin`, { pin });
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['participation', id] });
-      setIsPinModalOpen(false);
-      setCheckInError(null);
-    },
-    onError: (error: any) => {
-      setCheckInError(error.response?.data?.error || 'Invalid check-in PIN or rate limit exceeded');
-    }
-  });
-
   if (isActivityLoading) return <ActivityDetailSkeleton />;
 
   if (activityError || !activityData) return (
@@ -135,16 +118,40 @@ export default function ActivityDetail() {
   const approvedParticipants = participantsData?.filter((p: any) => p.status === 'APPROVED') || [];
 
   const userScore = user ? parseFloat((user as any).reliability_score || '5.0') * 200 : 0;
-  const isTier0 = !user?.phone_number;
+  const isTier0 = user ? !user.phone_number : false;
   const meetsScoreReq = !activityData.min_reliability_score || userScore >= activityData.min_reliability_score;
   const meetsTierReq = !activityData.require_identity_tier || (user?.identity_tier || 0) >= activityData.require_identity_tier;
-  const canRequest = !isTier0 && meetsScoreReq && meetsTierReq;
+  const canRequest = !!user && !isTier0 && meetsScoreReq && meetsTierReq;
 
   const getRequirementLabel = () => {
+    if (!user) return 'Log in to Join';
     if (isTier0) return 'Verify Mobile to Join';
     if (!meetsScoreReq) return `Min Score ${activityData.min_reliability_score} Required`;
     if (!meetsTierReq) return `${activityData.require_identity_tier === 2 ? 'Gov ID' : 'Mobile'} Verification Required`;
     return null;
+  };
+
+  const handleJoinClick = () => {
+    if (!user) {
+      navigate('/auth/login');
+      return;
+    }
+    if (isTier0) {
+      navigate('/verify-identity');
+      return;
+    }
+    setIsCommitModalOpen(true);
+  };
+
+  const handleOpenVettingChat = async (participationId: string) => {
+    try {
+      const { data } = await api.get(`/participations/${participationId}/vetting-chat`);
+      if (data.room_id) {
+        navigate(`/messages/dm/${data.room_id}`);
+      }
+    } catch (error) {
+      console.error('Failed to open vetting chat:', error);
+    }
   };
 
   return (
@@ -160,13 +167,36 @@ export default function ActivityDetail() {
               <div>
                 {isHost && (
                   <div className="lg:hidden mb-8">
-                    <HostControls activityData={activityData} participantsData={participantsData || []} onTransition={(data) => transitionMutation.mutate(data)} onOpenCoordination={() => handleTabChange('coordination')} />
+                    <HostControls 
+                      activityData={activityData} 
+                      participantsData={participantsData || []} 
+                      onTransition={(data) => transitionMutation.mutate(data)} 
+                      onOpenCoordination={() => handleTabChange('coordination')}
+                      onOpenVettingChat={handleOpenVettingChat}
+                    />
                   </div>
                 )}
                 <ActivityDetailHeader title={activityData.title} category={activityData.category} startTime={startTime} venueLocality={activityData.venue_locality} />
                 {isHost && (
                   <div className="hidden lg:block mt-8">
-                    <HostControls activityData={activityData} participantsData={participantsData || []} onTransition={(data) => transitionMutation.mutate(data)} onOpenCoordination={() => handleTabChange('coordination')} />
+                    <HostControls 
+                      activityData={activityData} 
+                      participantsData={participantsData || []} 
+                      onTransition={(data) => transitionMutation.mutate(data)} 
+                      onOpenCoordination={() => handleTabChange('coordination')}
+                      onOpenVettingChat={handleOpenVettingChat}
+                    />
+                  </div>
+                )}
+                
+                {activityData.status === 'COMPLETED' && (
+                  <div className="mt-8">
+                    <ActivityRecap 
+                      activityId={activityData.id} 
+                      isHost={isHost} 
+                      status={activityData.status} 
+                      participationStatus={status} 
+                    />
                   </div>
                 )}
               </div>
@@ -198,11 +228,10 @@ export default function ActivityDetail() {
             <JoinWidget 
               activityData={activityData} status={status} hasRestriction={hasRestriction} canRequest={canRequest}
               meetsScoreReq={meetsScoreReq} meetsTierReq={meetsTierReq} getRequirementLabel={getRequirementLabel}
-              onJoin={() => setIsCommitModalOpen(true)} onWithdraw={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
-              onCheckIn={() => {
-                setCheckInError(null);
-                setIsPinModalOpen(true);
-              }}
+              onJoin={handleJoinClick} 
+              onAccept={() => transitionMutation.mutate({ participationId: participationData.id, status: 'APPROVED' })}
+              onWithdraw={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
+              onCheckIn={() => navigate(`/activities/${id}/check-in`)}
             />
             <ActivityLocationMap activityData={activityData} isRevealed={isRevealed} />
           </div>
@@ -210,7 +239,6 @@ export default function ActivityDetail() {
       </div>
 
       <CommitmentModal isOpen={isCommitModalOpen} onClose={() => setIsCommitModalOpen(false)} isLoading={joinMutation.isPending} onConfirm={(message) => joinMutation.mutate(message)} />
-      <PinCheckInModal isOpen={isPinModalOpen} onClose={() => setIsPinModalOpen(false)} isLoading={checkInMutation.isPending} error={checkInError} onConfirm={(pin) => checkInMutation.mutate(pin)} />
 
       {/* Mobile Sticky Action Bar */}
       {!isHost && activeTab === 'details' && (
@@ -230,12 +258,27 @@ export default function ActivityDetail() {
             <div className="flex-1 flex justify-end">
               {!status ? (
                 <button 
-                  onClick={() => isTier0 ? navigate('/verify-identity') : setIsCommitModalOpen(true)}
-                  disabled={hasRestriction || activityData.status !== 'OPEN' || (!canRequest && !isTier0)}
+                  onClick={handleJoinClick}
+                  disabled={hasRestriction || activityData.status !== 'OPEN' || (!canRequest && getRequirementLabel() !== 'Verify Mobile to Join' && getRequirementLabel() !== 'Log in to Join')}
                   className="w-full max-w-[200px] py-2.5 bg-primary text-white rounded-lg font-bold text-xs uppercase tracking-widest shadow-elevation-1 transition-all hover:bg-primary-hover active:scale-95 disabled:opacity-50 disabled:grayscale truncate px-2"
                 >
                   {activityData.status === 'FULL' ? 'Activity Full' : getRequirementLabel() || 'Request to Join'}
                 </button>
+              ) : status === 'PROMOTION_PENDING' ? (
+                <div className="flex items-center gap-2 w-full max-w-[240px]">
+                  <button 
+                    onClick={() => transitionMutation.mutate({ participationId: participationData.id, status: 'APPROVED' })}
+                    className="flex-1 py-2.5 bg-blue-600 text-white rounded-lg font-bold text-[10px] uppercase tracking-widest shadow-elevation-1 transition-all hover:bg-blue-700 active:scale-95"
+                  >
+                    Accept
+                  </button>
+                  <button 
+                    onClick={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
+                    className="flex-1 py-2.5 border border-surface-dim text-text-secondary rounded-lg font-bold text-[10px] uppercase tracking-widest transition-colors hover:bg-surface-dim"
+                  >
+                    Decline
+                  </button>
+                </div>
               ) : (
                 <button 
                   onClick={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}

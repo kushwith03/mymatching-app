@@ -1,5 +1,4 @@
 import { ShieldCheck, Star } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -16,6 +15,7 @@ interface JoinWidgetProps {
   meetsTierReq: boolean;
   getRequirementLabel: () => string | null;
   onJoin: () => void;
+  onAccept?: () => void;
   onWithdraw: () => void;
   onCheckIn?: () => void;
 }
@@ -29,12 +29,11 @@ export default function JoinWidget({
   meetsTierReq,
   getRequirementLabel,
   onJoin,
+  onAccept,
   onWithdraw,
   onCheckIn,
 }: JoinWidgetProps) {
-  const navigate = useNavigate();
   const spotsLeft = activityData.max_participants - activityData.approved_count;
-  const isTier0 = getRequirementLabel() === 'Verify Mobile to Join';
 
   return (
     <div className="bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-[32px] p-8 lg:p-10 shadow-soft-xl space-y-6 lg:space-y-8 relative overflow-hidden">
@@ -88,8 +87,8 @@ export default function JoinWidget({
 
         {!status ? (
           <button 
-            onClick={() => isTier0 ? navigate('/verify-identity') : onJoin()}
-            disabled={hasRestriction || activityData.status !== 'OPEN' || (!canRequest && !isTier0)}
+            onClick={onJoin}
+            disabled={hasRestriction || activityData.status !== 'OPEN' || (!canRequest && getRequirementLabel() !== 'Verify Mobile to Join' && getRequirementLabel() !== 'Log in to Join')}
             className="w-full py-4 bg-[#064E3B] text-white rounded-xl lg:rounded-2xl font-bold text-sm uppercase tracking-widest shadow-lg shadow-[#064E3B]/20 transition-all hover:opacity-95 active:scale-95 disabled:opacity-50 disabled:grayscale"
           >
             {activityData.status === 'FULL' ? 'Activity Full' : getRequirementLabel() || 'Request to Join'}
@@ -97,13 +96,17 @@ export default function JoinWidget({
         ) : (
           <div className="space-y-4">
             <div className={cn(
-              "p-4 rounded-xl lg:rounded-2xl text-center border font-bold uppercase text-[9px] lg:text-[10px] tracking-widest",
+              "p-4 rounded-xl lg:rounded-2xl text-center border font-bold uppercase text-[9px] lg:text-[10px] tracking-widest flex flex-col items-center gap-1",
               status === 'APPROVED' ? "bg-emerald-50 border-emerald-100 text-emerald-700" :
               status === 'PENDING' ? "bg-amber-50 border-amber-100 text-amber-700" :
+              status === 'PROMOTION_PENDING' ? "bg-blue-50 border-blue-100 text-blue-700 shadow-[0_0_15px_rgba(59,130,246,0.5)] animate-pulse" :
               status === 'EXPIRED' ? "bg-red-50 border-red-100 text-red-600" :
               "bg-gray-100 border-gray-200 text-gray-500"
             )}>
-              Status: {status}
+              <span>Status: {status === 'PROMOTION_PENDING' ? 'Waitlist Offer Pending' : status}</span>
+              {status === 'PROMOTION_PENDING' && (
+                <span className="text-[8px] opacity-80 normal-case">You have 15 minutes to accept</span>
+              )}
             </div>
             {(status === 'PENDING' || status === 'APPROVED') && (
               <div className="flex flex-col lg:flex-row items-center gap-3 w-full">
@@ -120,6 +123,22 @@ export default function JoinWidget({
                   className="flex-1 w-full py-3 border border-red-100 text-red-600 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-red-50 transition-colors"
                 >
                   {status === 'APPROVED' ? 'Withdraw Participation' : 'Cancel Request'}
+                </button>
+              </div>
+            )}
+            {status === 'PROMOTION_PENDING' && (
+              <div className="flex flex-col lg:flex-row items-center gap-3 w-full animate-in fade-in slide-in-from-bottom-2 duration-500">
+                <button 
+                  onClick={onAccept}
+                  className="flex-1 w-full py-3 bg-blue-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-600/20 active:scale-95"
+                >
+                  Accept Offer
+                </button>
+                <button 
+                  onClick={onWithdraw}
+                  className="flex-1 w-full py-3 border border-gray-200 text-gray-500 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-gray-50 hover:text-gray-700 transition-colors"
+                >
+                  Decline
                 </button>
               </div>
             )}

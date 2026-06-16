@@ -56,7 +56,7 @@ export default function TrustProfile() {
               <TrustPortfolio phoneVerified={!!profile.phone_number} />
               <ProfilePerformanceStats />
            </div>
-           <ReliabilityScoreCard scoreBase={scoreBase} onReportClick={() => setIsReportModalOpen(true)} />
+           <ReliabilityScoreCard scoreBase={scoreBase} userId={profile.id} onReportClick={() => setIsReportModalOpen(true)} />
         </div>
 
         <TrustEndorsements />

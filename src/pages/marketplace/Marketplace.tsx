@@ -34,6 +34,11 @@ export default function Marketplace() {
     lat: undefined as number | undefined,
     lng: undefined as number | undefined,
     isUrgent: undefined as boolean | undefined,
+    startingSoon: undefined as boolean | undefined,
+    beginnerFriendly: undefined as boolean | undefined,
+    verifiedHost: undefined as boolean | undefined,
+    highTrust: undefined as boolean | undefined,
+    newActivities: undefined as boolean | undefined,
   });
 
   // Correctly handle geolocation side effect
@@ -53,7 +58,16 @@ export default function Marketplace() {
     queryKey: ['activities', filters, queryParam],
     queryFn: async () => {
       const { data } = await api.get('/activities', { 
-        params: { ...filters, query: queryParam, isUrgent: filters.isUrgent } 
+        params: { 
+          ...filters, 
+          query: queryParam, 
+          isUrgent: filters.isUrgent,
+          startingSoon: filters.startingSoon,
+          beginnerFriendly: filters.beginnerFriendly,
+          verifiedHost: filters.verifiedHost,
+          highTrust: filters.highTrust,
+          newActivities: filters.newActivities,
+        } 
       });
       return data;
     },
@@ -66,8 +80,8 @@ export default function Marketplace() {
     setFilters(prev => ({ ...prev, category: category === 'All' ? '' : category.toUpperCase() }));
   };
 
-  const handleUrgentToggle = () => {
-    setFilters(prev => ({ ...prev, isUrgent: prev.isUrgent ? undefined : true }));
+  const handleFilterToggle = (filterKey: keyof typeof filters) => {
+    setFilters(prev => ({ ...prev, [filterKey]: prev[filterKey] ? undefined : true }));
   };
 
   const handleCardClick = (id: string) => {
@@ -122,8 +136,8 @@ export default function Marketplace() {
 
       {/* Sticky Horizontal Filter Bar */}
       <MarketplaceFilterBar 
-        filters={filters}
-        onUrgentToggle={handleUrgentToggle}
+        filters={filters as any}
+        onFilterToggle={handleFilterToggle as any}
         onCategoryChange={handleCategoryChange}
       />
 
@@ -157,6 +171,9 @@ export default function Marketplace() {
                 window.history.pushState({}, '', url);
                 window.dispatchEvent(new PopStateEvent('popstate'));
               }}
+              currentLat={filters.lat}
+              currentLng={filters.lng}
+              currentRadius={filters.distance / 1000} // converting to km
             />
           </div>
         </div>

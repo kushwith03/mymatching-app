@@ -4,6 +4,7 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useMyScheduleCounts } from '@/hooks/useMySchedule';
+import { useAuthStore } from '@/store/authStore';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -14,12 +15,18 @@ export const BottomNav = () => {
   const { unreadCount } = useNotifications();
   const { data: scheduleCounts } = useMyScheduleCounts();
 
+  const { user } = useAuthStore();
+
   const navItems = [
     { icon: LayoutGrid, label: 'Explore', path: '/' },
-    { icon: Calendar, label: 'Activities', path: '/activities', badge: scheduleCounts?.pending },
-    { icon: MessageSquare, label: 'Chat', path: '/messages' },
-    { icon: ShieldCheck, label: 'Trust', path: '/trust' },
-    { icon: Bell, label: 'Alerts', path: '/notifications', badge: unreadCount },
+    ...(user ? [
+      { icon: Calendar, label: 'Activities', path: '/activities', badge: scheduleCounts?.pending },
+      { icon: MessageSquare, label: 'Chat', path: '/messages' },
+      { icon: ShieldCheck, label: 'Trust', path: '/trust' },
+      { icon: Bell, label: 'Alerts', path: '/notifications', badge: unreadCount },
+    ] : [
+      { icon: ShieldCheck, label: 'Login', path: '/auth/login' }
+    ]),
   ];
 
   return (

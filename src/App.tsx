@@ -7,8 +7,9 @@ import VerifyOTP from '@/pages/auth/VerifyOTP';
 import Marketplace from '@/pages/marketplace/Marketplace';
 import ActivityDetail from '@/pages/activities/ActivityDetail';
 import CreateActivity from '@/pages/activities/CreateActivity';
-import EditActivity from '@/pages/activities/EditActivity';
-import MyActivities from '@/pages/activities/MyActivities';
+import EditActivity from './pages/activities/EditActivity';
+import CheckInFlow from './pages/activities/CheckInFlow';
+import MyActivities from './pages/activities/MyActivities';
 import GroupsDirectory from './pages/groups/GroupsDirectory';
 import CreateGroup from './pages/groups/CreateGroup';
 import GroupDetail from './pages/groups/GroupDetail';
@@ -29,6 +30,7 @@ import CommunityGuidelines from '@/pages/legal/content/CommunityGuidelines';
 import CookiePolicy from '@/pages/legal/content/CookiePolicy';
 import SafetyGuidelines from '@/pages/legal/content/SafetyGuidelines';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import AdminDashboard from '@/pages/admin/AdminDashboard';
 
 const queryClient = new QueryClient();
 
@@ -53,16 +55,27 @@ function App() {
               <Route path="safety_guidelines" element={<SafetyGuidelines />} />
             </Route>
 
-            <Route element={<ProtectedRoute />}>
-              <Route path="/" element={<AppLayout />}>
-                <Route index element={<Marketplace />} />
+            {/* Admin Routes */}
+            <Route path="/admin" element={<ProtectedRoute />}>
+              <Route element={<AppLayout />}>
+                <Route path="demand-signals" element={<AdminDashboard />} />
+              </Route>
+            </Route>
+
+            {/* Public routes wrapped in AppLayout */}
+            <Route element={<AppLayout />}>
+              <Route index element={<Marketplace />} />
+              <Route path="activities/:id" element={<ActivityDetail />} />
+              <Route path="/groups" element={<GroupsDirectory />} />
+              <Route path="/groups/:id" element={<GroupDetail />} />
+              
+              {/* Protected routes wrapped in AppLayout */}
+              <Route element={<ProtectedRoute />}>
                 <Route path="activities/create" element={<CreateActivity />} />
-                <Route path="activities/:id" element={<ActivityDetail />} />
                 <Route path="activities/:id/edit" element={<EditActivity />} />
+                <Route path="activities/:id/check-in" element={<CheckInFlow />} />
                 <Route path="activities" element={<MyActivities />} />
-                <Route path="/groups" element={<GroupsDirectory />} />
                 <Route path="/groups/new" element={<CreateGroup />} />
-                <Route path="/groups/:id" element={<GroupDetail />} />
                 <Route path="/friends" element={<FriendsDirectory />} />
                 <Route path="trust" element={<TrustDashboard />} />
                 <Route path="trust/profile/:username" element={<TrustProfile />} />
