@@ -62,11 +62,6 @@ function App() {
               </Route>
             </Route>
 
-            {/* Protected Full Screen Routes */}
-            <Route element={<ProtectedRoute />}>
-              <Route path="/auth/verify-identity" element={<VerificationFlow />} />
-            </Route>
-
             {/* Public routes wrapped in AppLayout */}
             <Route element={<AppLayout />}>
               <Route index element={<Marketplace />} />
@@ -87,6 +82,7 @@ function App() {
                 <Route path="messages" element={<MessagesInbox />} />
                 <Route path="messages/dm/:roomId" element={<DirectMessage />} />
                 <Route path="profile" element={<ProfileSettings />} />
+                <Route path="verify-identity" element={<VerificationFlow />} />
                 <Route path="profile/:username" element={<TrustProfile />} />
                 <Route path="notifications" element={<Notifications />} />
               </Route>
