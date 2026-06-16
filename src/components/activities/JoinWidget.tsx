@@ -17,6 +17,7 @@ interface JoinWidgetProps {
   getRequirementLabel: () => string | null;
   onJoin: () => void;
   onWithdraw: () => void;
+  onCheckIn?: () => void;
 }
 
 export default function JoinWidget({
@@ -29,6 +30,7 @@ export default function JoinWidget({
   getRequirementLabel,
   onJoin,
   onWithdraw,
+  onCheckIn,
 }: JoinWidgetProps) {
   const navigate = useNavigate();
   const spotsLeft = activityData.max_participants - activityData.approved_count;
@@ -98,17 +100,28 @@ export default function JoinWidget({
               "p-4 rounded-xl lg:rounded-2xl text-center border font-bold uppercase text-[9px] lg:text-[10px] tracking-widest",
               status === 'APPROVED' ? "bg-emerald-50 border-emerald-100 text-emerald-700" :
               status === 'PENDING' ? "bg-amber-50 border-amber-100 text-amber-700" :
+              status === 'EXPIRED' ? "bg-red-50 border-red-100 text-red-600" :
               "bg-gray-100 border-gray-200 text-gray-500"
             )}>
               Status: {status}
             </div>
             {(status === 'PENDING' || status === 'APPROVED') && (
-              <button 
-                onClick={onWithdraw}
-                className="w-full py-3 border border-red-100 text-red-600 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-red-50 transition-colors"
-              >
-                {status === 'APPROVED' ? 'Withdraw Participation' : 'Cancel Request'}
-              </button>
+              <div className="flex flex-col lg:flex-row items-center gap-3 w-full">
+                {status === 'APPROVED' && onCheckIn && (
+                  <button 
+                    onClick={onCheckIn}
+                    className="flex-1 w-full py-3 bg-[#064E3B] text-white rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-[#064E3B]/90 transition-colors"
+                  >
+                    Check In
+                  </button>
+                )}
+                <button 
+                  onClick={onWithdraw}
+                  className="flex-1 w-full py-3 border border-red-100 text-red-600 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-red-50 transition-colors"
+                >
+                  {status === 'APPROVED' ? 'Withdraw Participation' : 'Cancel Request'}
+                </button>
+              </div>
             )}
           </div>
         )}

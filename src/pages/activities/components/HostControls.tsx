@@ -174,6 +174,17 @@ export default function HostControls({
                       <p className="text-[9px] lg:text-[10px] font-medium text-gray-500 mt-0.5 truncate">{activityData.venue_name}</p>
                     </div>
                  </div>
+
+                 <div className="flex items-start gap-4">
+                    <div className="p-2.5 bg-gray-50 rounded-xl text-gray-400 shrink-0">
+                      <ShieldCheck size={16} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Check-In PIN</p>
+                      <p className="text-xs lg:text-sm font-bold text-gray-900 mt-1 uppercase tracking-[0.2em]">{activityData.check_in_pin || 'N/A'}</p>
+                      <p className="text-[9px] lg:text-[10px] font-medium text-gray-500 mt-0.5 truncate">Share with guests at venue</p>
+                    </div>
+                 </div>
               </div>
 
               <div className="pt-6 border-t border-gray-100 flex items-center justify-between">

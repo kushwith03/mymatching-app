@@ -12,6 +12,7 @@ function cn(...inputs: ClassValue[]) {
 import { useAuthStore } from '@/store/authStore';
 import { useTrustRestrictions } from '@/hooks/useTrustInsights';
 import CommitmentModal from './CommitmentModal';
+import PinCheckInModal from '@/components/activities/PinCheckInModal';
 import HostControls from './components/HostControls';
 import MessageBoard from './components/MessageBoard';
 import ActivityLocationMap from './components/ActivityLocationMap';
@@ -29,6 +30,8 @@ export default function ActivityDetail() {
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const [isCommitModalOpen, setIsCommitModalOpen] = useState(false);
+  const [isPinModalOpen, setIsPinModalOpen] = useState(false);
+  const [checkInError, setCheckInError] = useState<string | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<'details' | 'coordination'>(
     searchParams.get('tab') === 'coordination' ? 'coordination' : 'details'
@@ -92,6 +95,21 @@ export default function ActivityDetail() {
       queryClient.invalidateQueries({ queryKey: ['participants', id] });
       queryClient.invalidateQueries({ queryKey: ['activity', id] });
     },
+  });
+
+  const checkInMutation = useMutation({
+    mutationFn: async (pin: string) => {
+      const { data } = await api.post(`/activities/${id}/attendance/check-in/pin`, { pin });
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['participation', id] });
+      setIsPinModalOpen(false);
+      setCheckInError(null);
+    },
+    onError: (error: any) => {
+      setCheckInError(error.response?.data?.error || 'Invalid check-in PIN or rate limit exceeded');
+    }
   });
 
   if (isActivityLoading) return <ActivityDetailSkeleton />;
@@ -181,6 +199,10 @@ export default function ActivityDetail() {
               activityData={activityData} status={status} hasRestriction={hasRestriction} canRequest={canRequest}
               meetsScoreReq={meetsScoreReq} meetsTierReq={meetsTierReq} getRequirementLabel={getRequirementLabel}
               onJoin={() => setIsCommitModalOpen(true)} onWithdraw={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
+              onCheckIn={() => {
+                setCheckInError(null);
+                setIsPinModalOpen(true);
+              }}
             />
             <ActivityLocationMap activityData={activityData} isRevealed={isRevealed} />
           </div>
@@ -188,6 +210,7 @@ export default function ActivityDetail() {
       </div>
 
       <CommitmentModal isOpen={isCommitModalOpen} onClose={() => setIsCommitModalOpen(false)} isLoading={joinMutation.isPending} onConfirm={(message) => joinMutation.mutate(message)} />
+      <PinCheckInModal isOpen={isPinModalOpen} onClose={() => setIsPinModalOpen(false)} isLoading={checkInMutation.isPending} error={checkInError} onConfirm={(pin) => checkInMutation.mutate(pin)} />
 
       {/* Mobile Sticky Action Bar */}
       {!isHost && activeTab === 'details' && (
@@ -220,8 +243,10 @@ export default function ActivityDetail() {
                     "w-full max-w-[200px] py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-colors shadow-sm truncate px-2",
                     status === 'APPROVED' ? "bg-emerald-50 border border-emerald-100 text-emerald-700 hover:bg-red-50 hover:text-red-600 hover:border-red-100" :
                     status === 'PENDING' ? "bg-amber-50 border border-amber-100 text-amber-700 hover:bg-red-50 hover:text-red-600 hover:border-red-100" :
+                    status === 'EXPIRED' ? "bg-red-50 border border-red-100 text-red-600" :
                     "bg-surface-dim border border-surface-dim text-text-secondary"
                   )}
+                  disabled={status === 'EXPIRED' || status === 'REJECTED' || status === 'CANCELLED'}
                 >
                   {status === 'APPROVED' ? 'Withdraw' : status === 'PENDING' ? 'Cancel Request' : status}
                 </button>
