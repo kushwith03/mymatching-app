@@ -46,15 +46,15 @@ export const BottomNav = () => {
               <div className="absolute -top-3 w-8 h-0.5 bg-primary rounded-b-full shadow-[0_2px_8px_rgba(45,90,76,0.5)]" />
             )}
             <div className="relative">
-              <item.icon size={22} strokeWidth={isActive ? 2.5 : 2} className={cn(isActive && "drop-shadow-sm")} />
+              <item.icon size={22} strokeWidth={isActive ? 2 : 1.5} className={cn(isActive && "drop-shadow-sm")} />
               {item.badge !== undefined && item.badge > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-destructive-red text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-elevation-1">
+                <span className="absolute -top-1.5 -right-1.5 bg-destructive-red text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-sm">
                   {item.badge > 9 ? '9+' : item.badge}
                 </span>
               )}
             </div>
             <span className={cn(
-              "text-[9px] font-bold uppercase tracking-widest",
+              "text-[10px] font-medium",
               isActive ? "opacity-100" : "opacity-0 h-0 overflow-hidden"
             )}>
               {item.label}

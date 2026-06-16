@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useTrustOutcomes } from '@/hooks/useTrustInsights';
 import ReviewPrompt from '@/pages/activities/ReviewPrompt';
+import TrustDashboardSkeleton from './components/TrustDashboardSkeleton';
 import { useMemo } from 'react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -35,7 +36,7 @@ export default function TrustDashboard() {
     ];
   }, []);
 
-  if (isTrustLoading) return <div className="p-12 animate-pulse text-trust-blue font-medium">Loading reputation data...</div>;
+  if (isTrustLoading) return <TrustDashboardSkeleton />;
 
   const { reliability_score, identity_tier, completed_activities_count } = trustData;
   const scoreBase = Math.round(reliability_score * 200); // Normalize 5.0 to 1000
@@ -47,7 +48,7 @@ export default function TrustDashboard() {
       {/* 1. Page Header */}
       <div className="mb-6 lg:mb-10">
         <h1 className="text-xl lg:text-2xl font-bold text-gray-900 tracking-tight">Trust & Reputation</h1>
-        <p className="text-gray-500 text-[10px] lg:text-sm mt-1 uppercase font-bold tracking-widest opacity-60">Your fulfillment history and verification status.</p>
+        <p className="text-gray-500 text-sm mt-1">Your fulfillment history and verification status.</p>
       </div>
 
       <div className="space-y-6 lg:space-y-8 max-w-[1400px] mx-auto">
@@ -58,9 +59,7 @@ export default function TrustDashboard() {
           
           {/* 2. Primary Trust Card - Refined with Gradient & Pattern */}
           <div className="col-span-12 lg:col-span-5 bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-3xl p-8 lg:p-10 flex flex-col items-center justify-center relative overflow-hidden shadow-soft-xl">
-            {/* Premium Background Decor */}
-            <div className="absolute inset-0 bg-[radial-gradient(#064E3B_0.5px,transparent_1px)] [background-size:16px_16px] opacity-[0.03]" />
-            <div className="absolute inset-0 bg-gradient-to-br from-[#064E3B]/[0.02] via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-br from-gray-50 to-white" />
             
             <div className="relative z-10 text-center space-y-4 lg:space-y-6">
               <div className="relative inline-flex items-center justify-center">
@@ -90,7 +89,7 @@ export default function TrustDashboard() {
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center space-y-1">
                   <span className="text-4xl lg:text-5xl font-black text-gray-900 tracking-tighter">{scoreBase}</span>
-                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">/ 1000</span>
+                  <span className="text-[12px] font-medium text-gray-400">/ 1000</span>
                 </div>
               </div>
 
@@ -106,8 +105,7 @@ export default function TrustDashboard() {
                 </p>
               </div>
             </div>
-            {/* Background Decoration - Smaller on Mobile */}
-            <ShieldCheck className="absolute -right-8 -bottom-8 lg:-right-12 lg:-bottom-12 text-[#064E3B]/[0.05] rotate-12" size={240} />
+            {/* Removed loud background decoration */}
           </div>
 
           {/* 3. Verification Center (Stacked on mobile) */}
@@ -134,7 +132,7 @@ export default function TrustDashboard() {
                     </div>
                     <div className="min-w-0 flex-1 sm:flex-none">
                       <p className={cn(
-                        "text-[10px] font-black uppercase tracking-widest",
+                        "text-xs font-semibold",
                         item.checked ? "text-gray-400" : "text-amber-500"
                       )}>{item.label}</p>
                       <p className={cn(
@@ -183,7 +181,7 @@ export default function TrustDashboard() {
                 <stat.icon size={20} />
               </div>
               <div className="space-y-1">
-                <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">{stat.label}</p>
+                <p className="text-[12px] font-semibold text-gray-500">{stat.label}</p>
                 <p className="text-xl lg:text-2xl font-bold text-gray-900">{stat.value}</p>
                 <p className="text-[10px] text-gray-500 font-medium leading-tight">{stat.sub}</p>
               </div>
@@ -196,7 +194,7 @@ export default function TrustDashboard() {
           <div className="p-6 lg:p-8 border-b border-[#E5E7EB] flex items-center justify-between">
             <div className="flex items-center gap-3">
               <History className="text-[#064E3B]" size={18} />
-              <h2 className="text-base lg:text-lg font-bold text-gray-900 uppercase tracking-tight">Marketplace Record</h2>
+              <h2 className="text-base lg:text-lg font-semibold text-gray-900">Marketplace Record</h2>
             </div>
           </div>
           <div className="divide-y divide-[#F3F4F6]">

@@ -80,31 +80,19 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
           className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700" 
         />
         
-        {/* Top-Left: Trust & Urgency */}
+        {/* Top-Left: Urgency Indicator */}
         <div className="absolute top-3 left-3 flex flex-col gap-2 items-start">
-          <Badge variant="verified" className="bg-surface/90 backdrop-blur-md shadow-elevation-1">
-            <ShieldCheck size={14} className="mr-1.5" />
-            Verified Host
-          </Badge>
-
           {activity.is_urgent && (
-            <Badge variant="urgent" className="bg-destructive-red text-surface shadow-elevation-2 animate-bounce border-none px-3 py-1">
-              <Clock size={14} className="mr-1.5" />
+            <div className="bg-white/95 backdrop-blur-md text-destructive-red text-[11px] font-semibold px-2.5 py-1 rounded-full flex items-center shadow-sm border border-destructive-red/10">
+              <span className="w-1.5 h-1.5 rounded-full bg-destructive-red mr-1.5 animate-pulse" />
               {countdownText}
-            </Badge>
+            </div>
           )}
-        </div>
-
-        {/* Top-Right: Host Rating */}
-        <div className="absolute top-3 right-3 flex flex-col gap-2 items-end">
-          <Badge className="bg-surface/90 backdrop-blur-md text-text-primary shadow-elevation-1 font-black px-3 py-1">
-            {activity.host_reliability_score || '4.9'} ★
-          </Badge>
         </div>
       </div>
 
       <CardContent className="p-5 space-y-4 pt-5">
-        <h3 className="text-xl font-bold text-text-primary line-clamp-1 leading-tight tracking-tight group-hover:text-primary transition-colors">
+        <h3 className="text-lg font-semibold text-text-primary line-clamp-1 leading-tight tracking-tight group-hover:text-primary transition-colors">
           {activity.title}
         </h3>
 
@@ -131,14 +119,13 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
 
         <div className="pt-1">
           {spotsLeft <= 3 && spotsLeft > 0 ? (
-            <Badge variant="urgent" className="shadow-none border-reliability-amber/20 px-3 py-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-reliability-amber mr-2 animate-pulse" />
+            <div className="inline-flex items-center text-[12px] font-medium text-reliability-amber bg-reliability-amber/10 px-2 py-0.5 rounded-md">
               Only {spotsLeft} spots left
-            </Badge>
+            </div>
           ) : (
-            <Badge variant="outline" className="text-text-secondary bg-canvas border-none px-3 py-1">
+            <div className="inline-flex items-center text-[12px] font-medium text-text-secondary bg-surface-dim px-2 py-0.5 rounded-md">
               {spotsLeft === 0 ? 'Fully Booked' : `${spotsLeft} spots open`}
-            </Badge>
+            </div>
           )}
         </div>
 
@@ -164,9 +151,19 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
             onClick={(e) => e.stopPropagation()}
             className="flex items-center gap-2 group/host hover:opacity-80 transition-all"
           >
-            <span className="text-[10px] font-bold text-text-secondary uppercase tracking-tight group-hover/host:text-primary transition-colors">{hostName}</span>
-            <div className="w-7 h-7 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center text-[11px] font-black text-primary uppercase shadow-elevation-1">
-              {hostName.slice(0, 1)}
+            <div className="flex flex-col items-end justify-center">
+              <div className="flex items-center gap-1">
+                <span className="text-[12px] font-semibold text-text-primary group-hover/host:text-primary transition-colors">
+                  {hostName}
+                </span>
+                <ShieldCheck size={12} className="text-primary" />
+              </div>
+              <span className="text-[10px] text-text-secondary font-medium">
+                {activity.host_reliability_score || '4.9'} ★ Host
+              </span>
+            </div>
+            <div className="w-8 h-8 rounded-full bg-surface-dim flex items-center justify-center text-[12px] font-semibold text-text-secondary shadow-sm">
+              {hostName.slice(0, 1).toUpperCase()}
             </div>
           </Link>
         </div>

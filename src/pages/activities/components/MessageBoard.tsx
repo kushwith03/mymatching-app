@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useActivityMessages } from '@/hooks/useActivityMessages';
 import { useAuthStore } from '@/store/authStore';
-import { Pin, Trash2, Edit2, Send, Clock, ShieldCheck } from 'lucide-react';
+import { Pin, Trash2, Edit2, Send, Clock, ShieldCheck, Reply, X } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -31,7 +31,8 @@ export default function MessageBoard({ activityId, isHost, status, hostId }: Mes
   const [content, setContent] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState('');
-  const [isTyping, setIsTyping] = useState(false); // Simulated typing state
+  const [replyTo, setReplyTo] = useState<{id: string, content: string, displayName: string} | null>(null);
+  
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const isReadOnly = ['COMPLETED', 'CANCELLED'].includes(status);
@@ -43,11 +44,12 @@ export default function MessageBoard({ activityId, isHost, status, hostId }: Mes
     }
   }, [messages]);
 
-  const handlePost = (e: React.FormEvent) => {
+  const handlePost = (e: React.FormEvent | React.KeyboardEvent) => {
     e.preventDefault();
     if (!content.trim() || content.length < 3 || isPosting || isReadOnly) return;
-    postMessage(content.trim());
+    postMessage({ content: content.trim(), replyToId: replyTo?.id });
     setContent('');
+    setReplyTo(null);
   };
 
   const handleSaveEdit = (msgId: string) => {
@@ -63,157 +65,188 @@ export default function MessageBoard({ activityId, isHost, status, hostId }: Mes
   };
 
   if (isLoading && messages.length === 0) {
-    return <div className="p-12 animate-pulse text-text-primary font-black uppercase tracking-widest text-center">Syncing Coordination Board...</div>;
+    return <div className="p-12 animate-pulse text-text-primary font-medium text-sm text-center">Syncing Coordination Board...</div>;
   }
 
   return (
-    <div className="flex flex-col h-[600px] bg-surface border border-surface-dim rounded-xl shadow-elevation-1 overflow-hidden">
+    <div className="flex flex-col h-[600px] bg-[#EFEAE2] border border-surface-dim rounded-xl shadow-elevation-1 overflow-hidden relative">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-surface-dim bg-canvas/30 flex items-center justify-between">
+      <div className="px-6 py-4 border-b border-surface-dim bg-white flex items-center justify-between z-10 shadow-sm">
         <div className="flex items-center gap-2">
            <ShieldCheck className="text-primary" size={18} />
-           <h3 className="text-xs font-black uppercase tracking-widest text-text-primary">Coordination & Updates</h3>
+           <h3 className="text-sm font-semibold text-gray-900">Coordination Chat</h3>
         </div>
         {isReadOnly && (
-          <span className="text-[8px] font-black bg-surface-dim text-text-secondary px-2 py-1 rounded uppercase tracking-tighter">Read Only</span>
+          <span className="text-xs font-medium bg-gray-100 text-gray-500 px-2 py-1 rounded">Read Only</span>
         )}
       </div>
 
       {/* Message List */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-6 scroll-smooth">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4 scroll-smooth">
         {messages.length > 0 ? (
           messages.map((msg) => {
             const isMsgHost = msg.user_id === hostId;
+            const isMe = msg.user_id === user?.id;
+            
             return (
               <div key={msg.id} className={cn(
-                "flex items-start gap-4 group",
-                msg.is_pinned && "bg-amber-50/50 p-4 -mx-4 rounded-lg border-y border-amber-100",
-                isMsgHost && !msg.is_pinned && "bg-primary/5 p-4 -mx-4 rounded-lg border-l-4 border-l-primary"
+                "flex w-full group",
+                isMe ? "justify-end" : "justify-start"
               )}>
                 <div className={cn(
-                  "w-10 h-10 rounded-lg flex items-center justify-center shrink-0 font-black text-xs uppercase shadow-elevation-1",
-                  isMsgHost ? "bg-primary text-white border border-primary/20" : "bg-surface text-text-secondary border border-surface-dim"
+                  "flex max-w-[85%] sm:max-w-[75%] flex-col gap-1 relative",
+                  isMe ? "items-end" : "items-start"
                 )}>
-                  {msg.display_name?.slice(0, 2) || '??'}
-                </div>
-                
-                <div className="flex-1 space-y-1">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <p className="text-[10px] font-black text-text-primary uppercase tracking-tight">{msg.display_name}</p>
-                    {isMsgHost && <ShieldCheck size={12} className="text-primary" />}
-                    <p className="text-[8px] font-black text-text-secondary uppercase tracking-widest opacity-60">@{msg.username}</p>
-                    {msg.user_id === user?.id && <span className="text-[7px] font-black text-primary uppercase tracking-tighter opacity-50">(You)</span>}
-                    {msg.is_pinned && <Pin size={10} className="text-amber-500 fill-amber-500" />}
-                  </div>
-                  <div className="flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                    {!isReadOnly && isHost && (
-                      <button onClick={() => togglePin({ msgId: msg.id, isPinned: !msg.is_pinned })} className={cn("text-text-secondary hover:text-amber-500", msg.is_pinned && "text-amber-500")}>
-                        <Pin size={12} />
-                      </button>
+                  {!isMe && (
+                    <div className="flex items-center gap-1.5 ml-1">
+                      <p className="text-[11px] font-semibold text-gray-600">{msg.display_name}</p>
+                      {isMsgHost && <ShieldCheck size={12} className="text-primary" />}
+                    </div>
+                  )}
+                  
+                  <div className={cn(
+                    "relative px-3.5 py-2 shadow-sm group",
+                    msg.is_pinned && "border-2 border-amber-400",
+                    isMe 
+                      ? "bg-[#d9fdd3] text-gray-900 rounded-2xl rounded-tr-sm" 
+                      : "bg-white text-gray-900 rounded-2xl rounded-tl-sm border border-gray-100"
+                  )}>
+                    {/* Quoted Reply Box */}
+                    {msg.reply_to_id && (
+                      <div className="mb-1.5 p-2 rounded-lg bg-black/5 border-l-4 border-l-primary flex flex-col gap-0.5 cursor-pointer hover:bg-black/10 transition-colors">
+                        <span className="text-[11px] font-semibold text-primary">{msg.reply_to_display_name || 'Unknown'}</span>
+                        <span className="text-xs opacity-80 line-clamp-3 leading-relaxed">{msg.reply_to_content || 'Message deleted'}</span>
+                      </div>
                     )}
-                    {!isReadOnly && canEdit(msg) && (
-                      <button onClick={() => { setEditingId(msg.id); setEditContent(msg.content); }} className="text-text-secondary hover:text-primary">
-                        <Edit2 size={12} />
-                      </button>
+                    
+                    {/* Message Content */}
+                    {editingId === msg.id ? (
+                      <div className="space-y-2 min-w-[200px]">
+                        <textarea 
+                          value={editContent}
+                          onChange={(e) => setEditContent(e.target.value)}
+                          className="w-full p-2 bg-white/50 border border-primary/30 rounded-lg text-sm focus:outline-none resize-none font-medium"
+                          maxLength={500}
+                        />
+                        <div className="flex gap-3 justify-end">
+                           <button onClick={() => setEditingId(null)} className="text-[10px] font-semibold text-gray-500 hover:text-gray-700 uppercase">Cancel</button>
+                           <button onClick={() => handleSaveEdit(msg.id)} className="text-[10px] font-semibold text-primary hover:text-primary-hover uppercase">Save</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-[15px] font-medium leading-relaxed whitespace-pre-wrap">{msg.content}</p>
                     )}
-                    {(isHost || msg.user_id === user?.id) && (
-                      <button onClick={() => deleteMessage(msg.id)} className="text-text-secondary hover:text-destructive-red">
-                        <Trash2 size={12} />
-                      </button>
-                    )}
-                  </div>
-                </div>
+                    
+                    {/* Timestamp */}
+                    <div className={cn(
+                      "flex items-center gap-1 mt-0.5 justify-end", 
+                      isMe ? "text-green-800/60" : "text-gray-400"
+                    )}>
+                       {msg.is_pinned && <Pin size={10} className="text-amber-500 fill-amber-500 mr-1" />}
+                       {msg.updated_at !== msg.created_at && (
+                         <p className="text-[10px] font-medium italic">Edited</p>
+                       )}
+                       <p className="text-[10px] font-medium">
+                         {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                       </p>
+                    </div>
 
-                {editingId === msg.id ? (
-                  <div className="space-y-2 pt-1">
-                    <textarea 
-                      value={editContent}
-                      onChange={(e) => setEditContent(e.target.value)}
-                      className="w-full p-3 bg-canvas border border-primary/30 rounded-lg text-sm focus:outline-none resize-none font-medium"
-                      maxLength={500}
-                    />
-                    <div className="flex gap-2">
-                       <button onClick={() => handleSaveEdit(msg.id)} className="text-[9px] font-black text-primary uppercase tracking-widest hover:underline">Save</button>
-                       <button onClick={() => setEditingId(null)} className="text-[9px] font-black text-text-secondary uppercase tracking-widest hover:underline">Cancel</button>
+                    {/* Floating Action Menu (Hover) */}
+                    <div className={cn(
+                      "absolute top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 px-1 py-1 bg-white/90 backdrop-blur-md rounded-xl shadow-md border border-gray-100/50 z-10",
+                      isMe ? "right-[102%]" : "left-[102%]"
+                    )}>
+                       {!isReadOnly && (
+                         <button 
+                           onClick={() => setReplyTo({ id: msg.id, content: msg.content, displayName: msg.display_name || 'Unknown' })} 
+                           className="p-1.5 text-gray-500 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors"
+                           title="Reply"
+                         >
+                           <Reply size={16} />
+                         </button>
+                       )}
+                       {!isReadOnly && isHost && (
+                         <button 
+                           onClick={() => togglePin({ msgId: msg.id, isPinned: !msg.is_pinned })} 
+                           className={cn("p-1.5 hover:bg-amber-50 rounded-lg transition-colors", msg.is_pinned ? "text-amber-500" : "text-gray-500 hover:text-amber-500")}
+                           title="Pin"
+                         >
+                           <Pin size={16} />
+                         </button>
+                       )}
+                       {!isReadOnly && canEdit(msg) && (
+                         <button 
+                           onClick={() => { setEditingId(msg.id); setEditContent(msg.content); }} 
+                           className="p-1.5 text-gray-500 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors"
+                           title="Edit"
+                         >
+                           <Edit2 size={16} />
+                         </button>
+                       )}
+                       {(isHost || isMe) && (
+                         <button 
+                           onClick={() => deleteMessage(msg.id)} 
+                           className="p-1.5 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                           title="Delete"
+                         >
+                           <Trash2 size={16} />
+                         </button>
+                       )}
                     </div>
                   </div>
-                ) : (
-                  <p className="text-sm text-text-primary font-medium leading-relaxed whitespace-pre-wrap">{msg.content}</p>
-                )}
-                
-                <div className="flex items-center gap-2 pt-1">
-                   <p className="text-[8px] font-bold text-text-secondary opacity-60 uppercase tracking-widest">
-                     {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                   </p>
-                   {msg.updated_at !== msg.created_at && (
-                     <p className="text-[8px] font-bold text-text-secondary opacity-40 uppercase tracking-widest italic">Edited</p>
-                   )}
                 </div>
               </div>
-            </div>
             );
           })
         ) : (
-          <div className="h-full flex flex-col items-center justify-center space-y-4 opacity-30 italic">
-            <Clock size={40} className="text-text-secondary" />
-            <p className="text-xs font-black text-text-primary uppercase tracking-[0.2em]">Queue Empty</p>
-          </div>
-        )}
-        
-        {/* Typing Indicator Placeholder */}
-        {isTyping && (
-          <div className="flex items-start gap-4 opacity-50 animate-in fade-in duration-300">
-             <div className="w-10 h-10 rounded-lg bg-surface-dim flex items-center justify-center shrink-0 border border-surface-dim">
-                <div className="flex gap-1">
-                   <div className="w-1.5 h-1.5 bg-text-secondary rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                   <div className="w-1.5 h-1.5 bg-text-secondary rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                   <div className="w-1.5 h-1.5 bg-text-secondary rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                </div>
-             </div>
-             <div className="pt-2">
-                <p className="text-[10px] font-black text-text-secondary uppercase tracking-tight">Someone is typing...</p>
-             </div>
+          <div className="h-full flex flex-col items-center justify-center space-y-3 opacity-40">
+            <Clock size={32} className="text-gray-500" />
+            <p className="text-sm font-medium text-gray-600">No messages yet. Start the conversation!</p>
           </div>
         )}
       </div>
 
       {/* Input Area */}
       {!isReadOnly && (
-        <form onSubmit={handlePost} className="p-6 border-t border-surface-dim bg-canvas">
-          <div className="relative">
+        <form onSubmit={handlePost} className="p-4 bg-[#f0f2f5] flex flex-col gap-2">
+          {replyTo && (
+            <div className="flex items-start justify-between p-3 bg-white border-l-4 border-l-primary rounded-lg shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-200">
+              <div className="flex flex-col pr-4">
+                <span className="text-[11px] font-bold text-primary">Replying to {replyTo.displayName}</span>
+                <span className="text-[13px] text-gray-600 line-clamp-1 mt-0.5">{replyTo.content}</span>
+              </div>
+              <button 
+                type="button" 
+                onClick={() => setReplyTo(null)} 
+                className="p-1 text-gray-400 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-colors shrink-0"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          )}
+          
+          <div className="relative flex items-end gap-2">
             <textarea
               value={content}
-              onChange={(e) => {
-                 setContent(e.target.value);
-                 // Simulate typing indicator for local UX preview (would be real socket event)
-                 if (e.target.value.length > 0 && !isTyping) setIsTyping(true);
-                 if (e.target.value.length === 0) setIsTyping(false);
+              onChange={(e) => setContent(e.target.value)}
+              onKeyDown={(e) => { 
+                if(e.key === 'Enter' && !e.shiftKey) { 
+                  e.preventDefault(); 
+                  handlePost(e); 
+                } 
               }}
-              onBlur={() => setIsTyping(false)}
-              onKeyDown={(e) => { if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handlePost(e); setIsTyping(false); } }}
-              placeholder={isHost ? "Post coordination instruction..." : "Post an update (e.g. running 5 mins late)..."}
-              className="w-full pl-5 pr-14 py-4 rounded-xl border border-surface-dim focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all resize-none text-sm font-medium leading-relaxed bg-surface text-text-primary"
-              rows={2}
+              placeholder={isHost ? "Post a coordination update..." : "Message the group..."}
+              className="flex-1 min-h-[44px] max-h-[120px] px-4 py-3 rounded-2xl focus:outline-none resize-none text-[15px] font-medium bg-white text-gray-900 shadow-sm leading-relaxed"
+              rows={1}
               maxLength={500}
             />
             <button 
               type="submit"
               disabled={!content.trim() || content.length < 3 || isPosting}
-              className="absolute right-3 bottom-3 p-3 bg-primary text-surface rounded-lg shadow-elevation-1 hover:bg-primary-hover active:scale-[0.95] transition-all disabled:opacity-30"
+              className="h-[44px] w-[44px] shrink-0 flex items-center justify-center bg-primary text-white rounded-full shadow-sm hover:bg-primary-hover active:scale-95 transition-all disabled:opacity-40 disabled:hover:bg-primary"
             >
-              <Send size={18} />
+              <Send size={18} className="ml-1" />
             </button>
-          </div>
-          <div className="flex justify-between items-center mt-2 px-1">
-            <p className="text-[8px] font-black text-text-secondary opacity-60 uppercase tracking-widest">
-              {content.length} / 500 characters
-            </p>
-            {isHost && (
-              <p className="text-[8px] font-black text-amber-500 uppercase tracking-widest">
-                Host Post: All participants notified
-              </p>
-            )}
           </div>
         </form>
       )}

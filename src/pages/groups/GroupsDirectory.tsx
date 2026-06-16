@@ -3,6 +3,7 @@ import { useGroups, useMyGroups, useJoinGroup, useLeaveGroup } from '@/hooks/use
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, Plus, Users, Shield, ArrowRight, LogOut, Check } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
+import GroupCardSkeleton from './components/GroupCardSkeleton';
 
 export default function GroupsDirectory() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -108,18 +109,7 @@ export default function GroupsDirectory() {
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[...Array(6)].map((_, i) => (
-            <div key={i} className="bg-white border border-gray-100 rounded-2xl p-6 animate-pulse">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 bg-gray-200 rounded-xl" />
-                <div className="flex-1">
-                  <div className="h-4 bg-gray-200 rounded w-2/3 mb-2" />
-                  <div className="h-3 bg-gray-200 rounded w-1/3" />
-                </div>
-              </div>
-              <div className="h-3 bg-gray-200 rounded w-full mb-2" />
-              <div className="h-3 bg-gray-200 rounded w-5/6 mb-4" />
-              <div className="h-9 bg-gray-200 rounded-xl w-full" />
-            </div>
+            <GroupCardSkeleton key={i} />
           ))}
         </div>
       ) : groupsToDisplay && groupsToDisplay.length > 0 ? (

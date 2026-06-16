@@ -73,14 +73,14 @@ export default function MarketplaceFeed({
             <Search size={28} className="text-surface-dim" />
           </div>
           <div className="space-y-2">
-            <p className="text-lg font-bold text-text-primary uppercase tracking-tight">No results</p>
-            <p className="text-[10px] text-text-secondary leading-relaxed max-w-[240px] mx-auto uppercase font-bold tracking-widest opacity-60">
-              No intents match "{queryParam}"
+            <p className="text-xl font-semibold text-text-primary tracking-tight">No results</p>
+            <p className="text-sm text-text-secondary leading-relaxed max-w-[240px] mx-auto opacity-80">
+              We couldn't find anything matching "{queryParam}".
             </p>
           </div>
           <button 
             onClick={onClearSearch}
-            className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline"
+            className="text-sm font-medium text-primary hover:underline"
           >
             Clear Search
           </button>

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { ShieldAlert, TrendingUp, MapPin } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import AdminSkeleton from './components/AdminSkeleton';
 
 export default function AdminDashboard() {
   const { data, isLoading } = useQuery({
@@ -13,11 +14,7 @@ export default function AdminDashboard() {
   });
 
   if (isLoading) {
-    return (
-      <div className="p-8 text-center text-text-secondary animate-pulse">
-        Loading intelligence data...
-      </div>
-    );
+    return <AdminSkeleton />;
   }
 
   return (

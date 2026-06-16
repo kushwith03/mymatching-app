@@ -12,6 +12,9 @@ export interface ActivityMessage {
   display_name: string;
   username: string;
   profile_photo_url: string | null;
+  reply_to_id?: string | null;
+  reply_to_content?: string | null;
+  reply_to_display_name?: string | null;
 }
 
 export function useActivityMessages(activityId: string, enabled: boolean) {
@@ -28,8 +31,8 @@ export function useActivityMessages(activityId: string, enabled: boolean) {
   });
 
   const postMutation = useMutation({
-    mutationFn: async (content: string) => {
-      const { data } = await api.post(`/activities/${activityId}/messages`, { content });
+    mutationFn: async ({ content, replyToId }: { content: string, replyToId?: string | null }) => {
+      const { data } = await api.post(`/activities/${activityId}/messages`, { content, reply_to_id: replyToId });
       return data.message;
     },
     onSuccess: () => {

@@ -51,8 +51,8 @@ export default function CreateActivity() {
     <div className="w-full min-h-screen bg-[#F9FAFB]">
       <header className="px-6 lg:px-12 py-6 lg:py-8 bg-white border-b border-[#E5E7EB] flex items-center justify-between sticky top-0 z-50">
         <div className="space-y-1">
-          <h1 className="text-xl lg:text-2xl font-bold text-gray-900 tracking-tight uppercase">Launch Intent</h1>
-          <p className="text-[10px] font-bold text-[#064E3B] uppercase tracking-widest opacity-60">Identity-Verified Marketplace Entry</p>
+          <h1 className="text-xl lg:text-2xl font-bold text-gray-900 tracking-tight">Create Activity</h1>
+          <p className="text-sm font-medium text-gray-500">Host a trusted match in your city</p>
         </div>
         <Link to="/" className="flex items-center gap-2 text-gray-400 hover:text-[#064E3B] transition-colors font-bold uppercase tracking-widest text-[10px]">
           <ChevronLeft size={16} />
@@ -79,17 +79,17 @@ export default function CreateActivity() {
                     <p className="text-xs text-amber-700 font-bold uppercase leading-loose">
                       To ensure marketplace safety, all hosts must be Government ID verified (Tier 2).
                     </p>
-                    <Link to="/profile" className="block w-full text-center py-4 bg-amber-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg shadow-amber-200">
-                      Verify Trust Resume
+                    <Link to="/profile" className="block w-full text-center py-4 bg-amber-600 text-white rounded-2xl font-semibold text-sm shadow-md shadow-amber-200/50">
+                      Get Verified
                     </Link>
                   </div>
                 )}
 
                 <section className="p-8 lg:p-10 bg-[#064E3B] rounded-[24px] lg:rounded-[40px] text-white shadow-soft-xl space-y-8 relative overflow-hidden">
                   <div className="space-y-2 relative z-10">
-                    <h3 className="text-xl font-bold uppercase tracking-tight">Marketplace Protocol</h3>
-                    <p className="text-[10px] text-white/50 font-medium leading-relaxed uppercase tracking-widest">
-                      Automated outcome detection is active. Failure to host may result in platform restriction.
+                    <h3 className="text-xl font-bold tracking-tight">Trust Guidelines</h3>
+                    <p className="text-sm text-white/70 font-medium leading-relaxed">
+                      To keep our community safe, please ensure you show up. Consistent no-shows may affect your ability to host.
                     </p>
                   </div>
 
@@ -97,8 +97,8 @@ export default function CreateActivity() {
                      <div className="flex gap-4 p-4 bg-white/5 rounded-2xl border border-white/10">
                         <Info size={20} className="text-white/60 shrink-0" />
                         <div className="space-y-1">
-                           <p className="text-[10px] font-black uppercase tracking-widest text-white">Location Privacy</p>
-                           <p className="text-[11px] text-white/50 leading-relaxed">Exact coordinates are only revealed to participants you approve.</p>
+                           <p className="text-sm font-semibold text-white">Location Privacy</p>
+                           <p className="text-xs text-white/70 leading-relaxed">Exact coordinates are only revealed to participants you approve.</p>
                         </div>
                      </div>
                   </div>
@@ -114,14 +114,14 @@ export default function CreateActivity() {
                     <button 
                       type="submit"
                       disabled={loading || isBelowTier2}
-                      className="w-full bg-white text-[#064E3B] py-5 rounded-[24px] font-black shadow-xl hover:bg-gray-50 transition-all text-sm uppercase tracking-[0.2em] flex items-center justify-center gap-3 disabled:opacity-50"
+                      className="w-full bg-white text-[#064E3B] py-4 rounded-[24px] font-semibold shadow-md hover:bg-gray-50 transition-all text-sm flex items-center justify-center gap-3 disabled:opacity-50"
                     >
                       {loading ? (
                         <Loader2 className="animate-spin" size={20} />
                       ) : (
                         <>
                           <Save size={20} />
-                          Launch Registry
+                          Create Activity
                         </>
                       )}
                     </button>

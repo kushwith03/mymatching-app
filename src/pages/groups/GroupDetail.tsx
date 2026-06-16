@@ -15,6 +15,7 @@ import {
 import GroupChat from './components/GroupChat';
 import GroupMembersList from './components/GroupMembersList';
 import GroupActivitiesList from './components/GroupActivitiesList';
+import GroupDetailSkeleton from './components/GroupDetailSkeleton';
 
 export default function GroupDetail() {
   const { id } = useParams<{ id: string }>();
@@ -44,14 +45,7 @@ export default function GroupDetail() {
   const isOwner = userRole === 'OWNER';
 
   if (isLoadingDetails) {
-    return (
-      <div className="w-full h-screen flex items-center justify-center bg-[#F9FAFB]">
-        <div className="text-center space-y-4">
-          <div className="w-10 h-10 border-4 border-[#064E3B] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-[#064E3B] font-bold uppercase tracking-widest text-[10px]">Loading Group Details...</p>
-        </div>
-      </div>
-    );
+    return <GroupDetailSkeleton />;
   }
 
   if (!details) {

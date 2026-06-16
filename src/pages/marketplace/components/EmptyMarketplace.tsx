@@ -48,9 +48,9 @@ export default function EmptyMarketplace({ currentLat, currentLng, currentRadius
         <SearchX size={40} />
       </div>
       
-      <div className="space-y-4 max-w-lg mb-10">
-        <h2 className="text-3xl font-black text-text-primary tracking-tight uppercase">No Activities Found</h2>
-        <p className="text-sm font-medium text-text-secondary leading-relaxed px-4">
+      <div className="space-y-3 max-w-lg mb-10">
+        <h2 className="text-2xl font-semibold text-text-primary tracking-tight">No Activities Found</h2>
+        <p className="text-sm text-text-secondary leading-relaxed px-4">
           There are no upcoming activities in this area right now. 
           Register your intent, and we'll notify you when someone hosts something you might like!
         </p>
@@ -58,8 +58,8 @@ export default function EmptyMarketplace({ currentLat, currentLng, currentRadius
 
       <div className="w-full max-w-md bg-surface border border-surface-dim rounded-3xl p-6 lg:p-8 shadow-elevation-1 space-y-8">
         <div className="space-y-4 text-left">
-          <p className="text-[10px] font-black text-text-secondary uppercase tracking-[0.2em] flex items-center gap-2">
-            <Target size={12} className="text-primary" />
+          <p className="text-[13px] font-medium text-text-secondary flex items-center gap-2">
+            <Target size={14} className="text-primary" />
             What are you looking for?
           </p>
           <div className="flex flex-wrap gap-2">
@@ -67,9 +67,9 @@ export default function EmptyMarketplace({ currentLat, currentLng, currentRadius
               <button
                 key={category}
                 onClick={() => setSelectedCategory(category)}
-                className={`px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${
+                className={`px-4 py-2 rounded-xl text-[12px] font-medium transition-all ${
                   selectedCategory === category 
-                    ? 'bg-primary text-white shadow-md' 
+                    ? 'bg-primary text-white shadow-sm' 
                     : 'bg-canvas text-text-secondary hover:bg-surface-dim hover:text-text-primary'
                 }`}
               >
@@ -82,13 +82,13 @@ export default function EmptyMarketplace({ currentLat, currentLng, currentRadius
         {demandMutation.isSuccess ? (
           <div className="bg-reliability-green/10 text-reliability-green p-4 rounded-xl flex items-center justify-center gap-3 animate-in slide-in-from-bottom-4">
             <CheckCircle2 size={20} />
-            <span className="text-xs font-bold uppercase tracking-widest">Intent Registered</span>
+            <span className="text-sm font-medium">Intent Registered</span>
           </div>
         ) : (
           <button
             onClick={() => demandMutation.mutate()}
             disabled={demandMutation.isPending}
-            className="w-full py-4 bg-primary text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-elevation-1 hover:shadow-elevation-2 active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center"
+            className="w-full py-4 bg-primary text-white rounded-xl font-medium text-sm shadow-sm hover:shadow-md active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center"
           >
             {demandMutation.isPending ? <Loader className="animate-spin" size={16} /> : 'Notify Me When Added'}
           </button>
