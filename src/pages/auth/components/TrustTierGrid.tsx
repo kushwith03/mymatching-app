@@ -85,7 +85,7 @@ export default function TrustTierGrid({ user, phone, setPhone, loading, onVerify
           </p>
           <form onSubmit={onVerifyPhone} className="flex gap-2">
             <div className="relative flex items-center flex-1 group">
-              <div className="absolute left-3 text-[10px] font-black text-amber-600/40 group-focus-within:text-amber-600 transition-colors border-r border-amber-100 pr-2 h-4 flex items-center select-none">
+              <div className="absolute left-3 text-[10px] font-black text-amber-600/40 group-focus-within:text-amber-600 transition-colors border-r border-amber-100 pr-2 h-4 flex items-center select-none pointer-events-none">
                 +91
               </div>
               <input 
