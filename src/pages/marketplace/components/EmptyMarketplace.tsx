@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Target, SearchX, CheckCircle2, Loader } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import api from '@/lib/api';
@@ -14,19 +14,15 @@ interface EmptyMarketplaceProps {
 
 export default function EmptyMarketplace({ currentLat, currentLng, currentRadius }: EmptyMarketplaceProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('SPORTS');
-  const [sessionId, setSessionId] = useState<string>('');
-  const user = useAuthStore((state) => state.user);
-
-  useEffect(() => {
-    if (!user) {
-      let sid = localStorage.getItem('anon_session_id');
-      if (!sid) {
-        sid = Math.random().toString(36).substring(2, 15);
-        localStorage.setItem('anon_session_id', sid);
-      }
-      setSessionId(sid);
+  const [sessionId] = useState<string>(() => {
+    let sid = localStorage.getItem('anon_session_id');
+    if (!sid) {
+      sid = Math.random().toString(36).substring(2, 15);
+      localStorage.setItem('anon_session_id', sid);
     }
-  }, [user]);
+    return sid;
+  });
+  const user = useAuthStore((state) => state.user);
 
   const demandMutation = useMutation({
     mutationFn: async () => {

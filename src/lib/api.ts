@@ -2,7 +2,7 @@ import axios from 'axios';
 import { useAuthStore } from '@/store/authStore';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:4000/v1',
+  baseURL: import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/v1' : 'http://localhost:4000/v1'),
   withCredentials: true,
   headers: {
     'X-CSRF-Protection': '1',

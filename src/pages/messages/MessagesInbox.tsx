@@ -4,7 +4,7 @@ import { MessageSquare, Users, ChevronRight, Inbox, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 
 function cn(...inputs: ClassValue[]) {
@@ -58,7 +58,7 @@ export default function MessagesInbox() {
   // This allows progressive rendering.
   const isInitialLoad = (hostingLoading && !hostingData) && (upcomingLoading && !upcomingData) && (dmsLoading && !dmsData);
 
-  const now = useMemo(() => Date.now(), []);
+  const [now] = useState(() => Date.now());
 
   return (
     <div className="w-full min-h-screen bg-canvas">

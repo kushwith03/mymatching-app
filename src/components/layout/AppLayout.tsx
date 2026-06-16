@@ -7,12 +7,17 @@ import { NotificationToast } from '../notifications/NotificationToast';
 import { Search, Plus, User, Settings } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 
+import { useUser } from '@/hooks/useUser';
+
 export const AppLayout = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [searchValue, setSearchValue] = useState(searchParams.get('q') || '');
   const debounceTimerRef = useRef<any>(null);
   const { user } = useAuthStore();
+  
+  // Silently fetch user profile on app load to sync OAuth logins
+  useUser();
 
   // Sync internal state with URL params (e.g. if navigated back)
   useEffect(() => {

@@ -36,7 +36,7 @@ export default function Login() {
   };
 
   const handleGoogleLogin = () => {
-    const apiUrl = import.meta.env.VITE_API_URL || '/v1';
+    const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/v1' : 'http://localhost:4000/v1');
     window.location.href = `${apiUrl}/auth/google`;
   };
 
