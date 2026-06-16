@@ -100,7 +100,7 @@ export default function VerificationSourceList({ user, onConnectGoogle, onStartA
               <Check size={14} /> Verified
             </div>
           ) : (
-            <button onClick={onStartAadhaar} className="px-3 py-1.5 bg-trust-green text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-md shadow-trust-green/10 hover:opacity-90 transition-all">
+            <button onClick={onStartAadhaar} className="px-3 py-1.5 bg-amber-500 text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-md hover:opacity-90 transition-all text-center">
               Verify ID
             </button>
           )}

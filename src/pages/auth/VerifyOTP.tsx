@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import api from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
@@ -22,15 +22,7 @@ export default function VerifyOTP() {
     }
   }, []);
 
-  // Auto-submit when OTP is complete
-  useEffect(() => {
-    const code = otp.join('');
-    if (code.length === 6 && !loading) {
-      handleAutoSubmit(code);
-    }
-  }, [otp]);
-
-  const handleAutoSubmit = async (code: string) => {
+  const handleAutoSubmit = useCallback(async (code: string) => {
     setLoading(true);
     setError('');
     try {
@@ -42,7 +34,15 @@ export default function VerifyOTP() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [phone, navigate, setUser]);
+
+  // Auto-submit when OTP is complete
+  useEffect(() => {
+    const code = otp.join('');
+    if (code.length === 6 && !loading) {
+      handleAutoSubmit(code);
+    }
+  }, [otp, handleAutoSubmit, loading]);
 
   const handleChange = (index: number, value: string) => {
     // Only allow digits

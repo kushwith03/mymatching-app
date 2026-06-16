@@ -68,20 +68,13 @@ export const Sidebar = () => {
         </div>
 
         <div className="space-y-2">
-          {user ? (
+          {user && (
             <Link 
               to="/activities/create"
               className="flex items-center gap-3 px-3 py-2 bg-primary text-white rounded-md text-sm font-bold hover:bg-primary-hover transition-all shadow-elevation-1 w-full"
             >
               <Plus size={16} />
               <span>Launch Intent</span>
-            </Link>
-          ) : (
-            <Link 
-              to="/auth/login"
-              className="flex items-center gap-3 px-3 py-2 bg-primary text-white rounded-md text-sm font-bold hover:bg-primary-hover transition-all shadow-elevation-1 w-full justify-center"
-            >
-              <span>Log in to Join</span>
             </Link>
           )}
           <button 
