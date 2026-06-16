@@ -1,6 +1,5 @@
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ChevronLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import MapSkeleton from '@/components/ui/MapSkeleton';
 
 export default function ActivityDetailSkeleton() {
