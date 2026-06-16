@@ -63,6 +63,13 @@ export default function ProfileSettings() {
             user={user} 
             onConnectGoogle={handleConnectGoogle}
             onStartAadhaar={() => setIsAadhaarModalOpen(true)}
+            onStartPhoneVerification={() => {
+              const input = document.getElementById('phone-verification-input');
+              if (input) {
+                input.focus();
+                input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }}
           />
           <TrustTierGrid 
             user={user}

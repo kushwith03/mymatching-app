@@ -12,9 +12,10 @@ interface VerificationSourceListProps {
   user: any;
   onConnectGoogle: () => void;
   onStartAadhaar: () => void;
+  onStartPhoneVerification?: () => void;
 }
 
-export default function VerificationSourceList({ user, onConnectGoogle, onStartAadhaar }: VerificationSourceListProps) {
+export default function VerificationSourceList({ user, onConnectGoogle, onStartAadhaar, onStartPhoneVerification }: VerificationSourceListProps) {
   const isGoogleVerified = !!user?.primary_email;
   const isPhoneVerified = !!user?.phone_number;
   const isGovVerified = user?.verification_details?.status === 'VERIFIED';
@@ -75,7 +76,7 @@ export default function VerificationSourceList({ user, onConnectGoogle, onStartA
               <Link to="/auth/verify-identity?action=change" className="text-[10px] font-black text-gray-400 hover:text-trust-green uppercase tracking-widest underline decoration-gray-300 underline-offset-2 transition-colors">Change</Link>
             </div>
           ) : (
-            <Link to="/auth/verify-identity" className="px-3 py-1.5 bg-amber-500 text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-md hover:opacity-90 transition-all text-center">Verify</Link>
+            <button onClick={onStartPhoneVerification} className="px-3 py-1.5 bg-amber-500 text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-md hover:opacity-90 transition-all text-center">Verify</button>
           )}
         </div>
 
