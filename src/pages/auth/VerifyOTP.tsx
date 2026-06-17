@@ -23,7 +23,7 @@ export default function VerifyOTP() {
     }
   }, []);
 
-  const handleAutoSubmit = useCallback(async (code: string) => {
+  const handleAutoSubmit = async (code: string) => {
     if (isSubmitting.current) return;
     isSubmitting.current = true;
     setLoading(true);
@@ -38,15 +38,7 @@ export default function VerifyOTP() {
     } finally {
       setLoading(false);
     }
-  }, [phone, navigate, setUser]);
-
-  // Auto-submit when OTP is complete
-  useEffect(() => {
-    const code = otp.join('');
-    if (code.length === 6 && !loading) {
-      handleAutoSubmit(code);
-    }
-  }, [otp, handleAutoSubmit, loading]);
+  };
 
   const handleChange = (index: number, value: string) => {
     // Only allow digits
@@ -60,6 +52,10 @@ export default function VerifyOTP() {
     // Auto-focus next
     if (digit && index < 5) {
       inputRefs.current[index + 1]?.focus();
+    }
+
+    if (newOtp.join('').length === 6) {
+      handleAutoSubmit(newOtp.join(''));
     }
   };
 
@@ -83,6 +79,10 @@ export default function VerifyOTP() {
     // Focus last filled or next empty
     const nextIndex = pastedData.length < 6 ? pastedData.length : 5;
     inputRefs.current[nextIndex]?.focus();
+
+    if (newOtp.join('').length === 6) {
+      handleAutoSubmit(newOtp.join(''));
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
