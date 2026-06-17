@@ -14,20 +14,12 @@ export default function MapEmptyOverlay({ isVisible }: MapEmptyOverlayProps) {
 
   if (!user) {
     return (
-      <div className="absolute inset-0 z-[1000] flex items-center justify-center bg-gray-50/60 backdrop-blur-[4px] pointer-events-none">
-        <div className="bg-white p-12 rounded-3xl shadow-2xl border border-[#E5E7EB] text-center space-y-6 max-w-sm pointer-events-auto">
-          <div className="w-20 h-20 bg-primary/5 rounded-full flex items-center justify-center mx-auto text-primary">
-             <Search size={40} className="opacity-80" />
+      <div className="absolute inset-0 z-[1000] flex items-center justify-center bg-surface/40 backdrop-blur-[4px] pointer-events-none">
+        <div className="flex flex-col items-center justify-center space-y-3 opacity-60">
+          <div className="w-16 h-16 bg-surface-dim/50 rounded-full flex items-center justify-center text-text-secondary">
+             <Search size={32} />
           </div>
-          <div className="space-y-2">
-            <h4 className="text-xl font-black text-gray-900 uppercase tracking-tight">Community Map</h4>
-            <p className="text-xs text-gray-500 font-medium leading-relaxed uppercase tracking-wider">
-              Some activities require a Trust Tier to view. Sign in to explore all hidden activities in this area.
-            </p>
-          </div>
-          <Link to="/auth" className="inline-block w-full bg-primary text-white px-10 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:opacity-90 transition-all shadow-xl shadow-primary/20">
-            Log In to Explore
-          </Link>
+          <h4 className="text-sm font-black text-text-secondary uppercase tracking-widest">Map Hidden</h4>
         </div>
       </div>
     );
