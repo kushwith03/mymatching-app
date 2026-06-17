@@ -13,6 +13,7 @@ export default function VerifyOTP() {
   const setUser = useAuthStore((state) => state.setUser);
   
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const isSubmitting = useRef(false);
   const phone = searchParams.get('phone') || '';
 
   useEffect(() => {
@@ -23,6 +24,8 @@ export default function VerifyOTP() {
   }, []);
 
   const handleAutoSubmit = useCallback(async (code: string) => {
+    if (isSubmitting.current) return;
+    isSubmitting.current = true;
     setLoading(true);
     setError('');
     try {
@@ -31,6 +34,7 @@ export default function VerifyOTP() {
       navigate('/');
     } catch (err: any) {
       setError(err.response?.data?.error || 'Invalid access code');
+      isSubmitting.current = false;
     } finally {
       setLoading(false);
     }

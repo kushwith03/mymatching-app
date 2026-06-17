@@ -15,6 +15,7 @@ export default function VerificationFlow() {
   const [error, setError] = useState('');
   
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const isSubmitting = useRef(false);
 
   useEffect(() => {
     const isChanging = new URLSearchParams(window.location.search).get('action') === 'change';
@@ -50,6 +51,8 @@ export default function VerificationFlow() {
   };
 
   const handleVerifyOtp = async (code: string) => {
+    if (isSubmitting.current) return;
+    isSubmitting.current = true;
     setLoading(true);
     setError('');
     try {
@@ -58,6 +61,7 @@ export default function VerificationFlow() {
       setStep('success');
     } catch (err: any) {
       setError(err.response?.data?.error || 'Invalid verification code');
+      isSubmitting.current = false;
     } finally {
       setLoading(false);
     }
@@ -75,7 +79,7 @@ export default function VerificationFlow() {
       inputRefs.current[index + 1]?.focus();
     }
 
-    if (newOtp.join('').length === 6 && !loading) {
+    if (newOtp.join('').length === 6 && !isSubmitting.current) {
       handleVerifyOtp(newOtp.join(''));
     }
   };
