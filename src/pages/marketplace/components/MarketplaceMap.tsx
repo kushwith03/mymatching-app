@@ -9,6 +9,7 @@ import MapSkeleton from '@/components/ui/MapSkeleton';
 
 interface MarketplaceMapProps {
   activities: any[];
+  isLoading?: boolean;
   userLocation?: { lat: number; lng: number };
   activeActivityId?: string | null;
   hoveredActivityId?: string | null;
@@ -75,7 +76,7 @@ function MapController({ activities, activeActivityId }: { activities: any[], ac
   return null;
 }
 
-export default function MarketplaceMap({ activities, activeActivityId, hoveredActivityId, onActivityHover, onMarkerClick }: MarketplaceMapProps) {
+export default function MarketplaceMap({ activities, isLoading, activeActivityId, hoveredActivityId, onActivityHover, onMarkerClick }: MarketplaceMapProps) {
   const markerRefs = useRef<Record<string, L.Marker | null>>({});
   const prevActiveRef = useRef(activeActivityId);
 
@@ -114,9 +115,17 @@ export default function MarketplaceMap({ activities, activeActivityId, hoveredAc
   }, [activeActivityId, hoveredActivityId]);
 
   return (
-    <div className="h-full w-full relative">
-      <MapSkeleton />
-      <MapEmptyOverlay isVisible={activities.length === 0} />
+    <div className="h-full w-full relative bg-[#E8EAED]">
+      {/* Skeleton overlay for loading states */}
+      <div 
+        className={`absolute inset-0 z-20 transition-opacity duration-500 pointer-events-none ${
+          isLoading ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <MapSkeleton />
+      </div>
+
+      <MapEmptyOverlay isVisible={!isLoading && activities.length === 0} />
       <div className="h-full w-full rounded-none overflow-hidden relative z-10">
         <MapContainer 
           center={[12.9716, 77.5946]} zoom={13} scrollWheelZoom={true} zoomControl={false}
