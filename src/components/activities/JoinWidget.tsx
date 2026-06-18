@@ -18,6 +18,7 @@ interface JoinWidgetProps {
   onAccept?: () => void;
   onWithdraw: () => void;
   onCheckIn?: () => void;
+  isHost?: boolean;
 }
 
 export default function JoinWidget({
@@ -32,6 +33,7 @@ export default function JoinWidget({
   onAccept,
   onWithdraw,
   onCheckIn,
+  isHost,
 }: JoinWidgetProps) {
   const spotsLeft = activityData.max_participants - activityData.approved_count;
 
@@ -85,7 +87,14 @@ export default function JoinWidget({
           </div>
         )}
 
-        {!status ? (
+        {isHost ? (
+          <button 
+            disabled
+            className="w-full py-4 bg-gray-100 text-gray-400 rounded-xl lg:rounded-2xl font-bold text-sm uppercase tracking-widest cursor-not-allowed"
+          >
+            You are the Host
+          </button>
+        ) : !status ? (
           <button 
             onClick={onJoin}
             disabled={hasRestriction || activityData.status !== 'OPEN' || (!canRequest && getRequirementLabel() !== 'Verify Mobile to Join' && getRequirementLabel() !== 'Log in to Join')}

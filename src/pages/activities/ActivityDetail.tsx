@@ -232,6 +232,7 @@ export default function ActivityDetail() {
               onAccept={() => transitionMutation.mutate({ participationId: participationData.id, status: 'APPROVED' })}
               onWithdraw={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
               onCheckIn={() => navigate(`/activities/${id}/check-in`)}
+              isHost={isHost}
             />
             <ActivityLocationMap activityData={activityData} isRevealed={isRevealed} />
           </div>
