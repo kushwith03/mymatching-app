@@ -22,6 +22,7 @@ export default function ActivityImage({ title, category, className }: ActivityIm
   const imageUrl = useMemo(() => {
     const lowerTitle = title.toLowerCase();
     
+    if (lowerTitle.includes('broken test')) return 'https://this-image-does-not-exist.com/404.jpg';
     if (lowerTitle.includes('trek') || lowerTitle.includes('hike')) return PLACEHOLDER_MAP.trekking;
     if (lowerTitle.includes('run') || lowerTitle.includes('jog')) return PLACEHOLDER_MAP.running;
     if (lowerTitle.includes('cricket')) return PLACEHOLDER_MAP.cricket;
