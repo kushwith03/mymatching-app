@@ -36,7 +36,7 @@ export default function IdentityHeader({ user, setUser }: IdentityHeaderProps) {
         try {
           const { data } = await api.get(`/users/check-username?username=${editUsername}`);
           setUsernameAvailable(data.available);
-        } catch (e) {
+        } catch {
           setUsernameAvailable(null);
         } finally {
           setIsCheckingUsername(false);

@@ -7,6 +7,24 @@ interface ActivityFormSectionsProps {
   setFormData: (data: any) => void;
 }
 
+const CATEGORIES = [
+  { id: 'SPORTS', label: 'Sports', icon: '🏃‍♂️' },
+  { id: 'SOCIAL', label: 'Social', icon: '🤝' },
+  { id: 'PARTY', label: 'Party', icon: '🎉' },
+  { id: 'ENTERTAINMENT', label: 'Entertainment', icon: '🎬' },
+  { id: 'TRAVEL', label: 'Travel', icon: '✈️' },
+  { id: 'LIFESTYLE', label: 'Lifestyle', icon: '🎨' },
+];
+
+const SUBCATEGORIES: Record<string, string[]> = {
+  SPORTS: ['Cricket', 'Football', 'Badminton', 'Tennis', 'Running', 'Yoga', 'Other'],
+  SOCIAL: ['Coffee', 'Dining', 'Networking', 'Book Club', 'Board Games', 'Other'],
+  PARTY: ['Clubbing', 'House Party', 'Pub Hopping', 'Live Music', 'Other'],
+  ENTERTAINMENT: ['Movie', 'Standup Comedy', 'Concert', 'Gaming', 'Other'],
+  TRAVEL: ['Weekend Getaway', 'Trekking', 'Road Trip', 'Camping', 'Other'],
+  LIFESTYLE: ['Photography', 'Cooking', 'Art Exhibition', 'Workshop', 'Other']
+};
+
 export default function ActivityFormSections({ formData, setFormData }: ActivityFormSectionsProps) {
   const handleLocationSelect = (loc: { lat: number; lng: number; address: string; locality: string }) => {
     setFormData((prev: any) => ({
@@ -39,18 +57,50 @@ export default function ActivityFormSections({ formData, setFormData }: Activity
             />
           </div>
           
-          <div>
-            <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Category</label>
-            <select 
-              value={formData.category}
-              onChange={(e) => setFormData({...formData, category: e.target.value})}
-              className="w-full px-5 py-4 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all bg-white font-bold"
-            >
-              <option value="INDOOR">Indoor</option>
-              <option value="OUTDOOR">Outdoor</option>
-              <option value="TRAVEL">Travel</option>
-            </select>
+          <div className="sm:col-span-2">
+            <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4 text-left">Category</label>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              {CATEGORIES.map(cat => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setFormData({...formData, category: cat.id, sub_category: ''})}
+                  className={`flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 transition-all ${
+                    formData.category === cat.id 
+                      ? 'border-[#064E3B] bg-[#064E3B]/5 text-[#064E3B]' 
+                      : 'border-gray-100 bg-white hover:border-[#064E3B]/30 hover:bg-gray-50 text-gray-500'
+                  }`}
+                >
+                  <span className="text-2xl">{cat.icon}</span>
+                  <span className="text-xs font-bold uppercase tracking-wider">{cat.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
+
+          {formData.category && SUBCATEGORIES[formData.category] && (
+            <div className="sm:col-span-2 animate-in fade-in slide-in-from-top-4 duration-300">
+              <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3 text-left">
+                Specific Activity
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {SUBCATEGORIES[formData.category].map(sub => (
+                  <button
+                    key={sub}
+                    type="button"
+                    onClick={() => setFormData({...formData, sub_category: sub})}
+                    className={`px-4 py-2 rounded-full border text-xs font-bold uppercase tracking-wider transition-colors ${
+                      formData.sub_category === sub
+                        ? 'bg-[#064E3B] text-white border-[#064E3B]'
+                        : 'bg-white text-gray-500 border-gray-200 hover:border-[#064E3B] hover:text-[#064E3B]'
+                    }`}
+                  >
+                    {sub}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div>
             <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Max Spots</label>
@@ -166,7 +216,6 @@ export default function ActivityFormSections({ formData, setFormData }: Activity
                 min="0"
                 max="5"
                 step="0.1"
-                required
                 value={formData.min_reliability_score === 0 ? '' : formData.min_reliability_score}
                 onChange={(e) => {
                   const val = parseFloat(e.target.value) || 0;

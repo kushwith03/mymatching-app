@@ -12,6 +12,7 @@ interface User {
   reliability_score: number | null;
   completed_activities_count: number;
   identity_tier: number;
+  interests?: string[];
   username_changed_at?: string | null;
   verification_details?: {
     status: string;

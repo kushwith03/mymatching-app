@@ -20,6 +20,8 @@ interface MarketplaceFeedProps {
   currentLat?: number;
   currentLng?: number;
   currentRadius?: number;
+  recommendedActivities?: ActivitySummary[];
+  trendingActivities?: ActivitySummary[];
 }
 
 export default function MarketplaceFeed({
@@ -36,7 +38,9 @@ export default function MarketplaceFeed({
   onClearSearch,
   currentLat,
   currentLng,
-  currentRadius
+  currentRadius,
+  recommendedActivities,
+  trendingActivities
 }: MarketplaceFeedProps) {
   if (isLoading) {
     return (
@@ -99,7 +103,49 @@ export default function MarketplaceFeed({
 
   return (
     <>
-      <div className="flex items-center justify-between px-2">
+      {recommendedActivities && recommendedActivities.length > 0 && (
+        <div className="mb-10">
+          <div className="flex items-center justify-between px-2 mb-4">
+            <h4 className="text-sm font-black text-text-primary uppercase tracking-tight">Recommended For You</h4>
+          </div>
+          <div className="flex overflow-x-auto gap-4 pb-4 px-2 custom-scrollbar snap-x snap-mandatory">
+            {recommendedActivities.map(activity => (
+              <div key={activity.id} className="min-w-[280px] w-[85%] max-w-[320px] shrink-0 snap-center">
+                <ActivityCard 
+                  ref={el => { cardRefs.current[activity.id] = el; }}
+                  activity={activity} 
+                  isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
+                  onHover={onHoverActivity}
+                  onClick={onCardClick}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {trendingActivities && trendingActivities.length > 0 && (
+        <div className="mb-10">
+          <div className="flex items-center justify-between px-2 mb-4">
+            <h4 className="text-sm font-black text-text-primary uppercase tracking-tight">Trending This Week</h4>
+          </div>
+          <div className="flex overflow-x-auto gap-4 pb-4 px-2 custom-scrollbar snap-x snap-mandatory">
+            {trendingActivities.map(activity => (
+              <div key={activity.id} className="min-w-[280px] w-[85%] max-w-[320px] shrink-0 snap-center">
+                <ActivityCard 
+                  ref={el => { cardRefs.current[activity.id] = el; }}
+                  activity={activity} 
+                  isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
+                  onHover={onHoverActivity}
+                  onClick={onCardClick}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="flex items-center justify-between px-2 mb-4">
         <p className="text-[9px] font-black text-text-secondary uppercase tracking-[0.2em]">Verified Results</p>
         {queryParam && <p className="text-[9px] font-bold text-primary uppercase italic">"{queryParam}"</p>}
       </div>
