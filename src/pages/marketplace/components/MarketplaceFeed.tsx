@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import ActivityCard, { ActivitySummary } from '@/components/activities/ActivityCard';
 import ActivityCardSkeleton from '@/components/activities/ActivityCardSkeleton';
 import EmptyMarketplace from './EmptyMarketplace';
+import { useCategorizedActivities } from '@/hooks/useCategorizedActivities';
 
 interface MarketplaceFeedProps {
   isLoading: boolean;
@@ -101,15 +102,7 @@ export default function MarketplaceFeed({
     );
   }
 
-  const isStartingSoon = (a: ActivitySummary) => {
-    const start = new Date(a.start_time).getTime();
-    const now = Date.now();
-    return start > now && start <= now + 24 * 60 * 60 * 1000;
-  };
-
-  const urgentActivities = activities.filter(a => a.is_urgent);
-  const startingSoonActivities = activities.filter(a => !a.is_urgent && isStartingSoon(a));
-  const generalActivities = activities.filter(a => !a.is_urgent && !isStartingSoon(a));
+  const { urgentActivities, startingSoonActivities, generalActivities } = useCategorizedActivities(activities);
 
   return (
     <>

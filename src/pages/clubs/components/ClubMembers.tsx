@@ -1,13 +1,14 @@
-import { useClubMembers, useApproveClubMember } from '@/hooks/useClubs';
-import { useAuthStore } from '@/store/authStore';
+import { useClubPermissions } from '@/hooks/useClubPermissions';
+import { useFilteredClubMembers } from '@/hooks/useFilteredClubMembers';
+import { useApproveMemberFlow } from '@/hooks/useClubFlows';
 import { ShieldAlert, ShieldCheck, Check, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 
 export default function ClubMembers({ clubId }: { clubId: string }) {
-  const { user } = useAuthStore();
-  const { data: members, isLoading } = useClubMembers(clubId);
-  const approveMutation = useApproveClubMember();
+  const { isAdmin } = useClubPermissions(clubId);
+  const { pendingMembers, approvedMembers, isLoading } = useFilteredClubMembers(clubId);
+  const { handleApprove, isPending } = useApproveMemberFlow();
 
   if (isLoading) {
     return (
@@ -17,18 +18,8 @@ export default function ClubMembers({ clubId }: { clubId: string }) {
     );
   }
 
-  const myMember = members?.find((m: any) => m.user_id === user?.id);
-  const isAdmin = ['OWNER', 'ADMIN'].includes(myMember?.role);
-
-  const pendingMembers = members?.filter((m: any) => m.status === 'PENDING') || [];
-  const approvedMembers = members?.filter((m: any) => m.status === 'APPROVED') || [];
-
-  const handleApprove = async (userId: string) => {
-    try {
-      await approveMutation.mutateAsync({ clubId, userId });
-    } catch (err) {
-      console.error('Failed to approve:', err);
-    }
+  const onApprove = async (userId: string) => {
+    await handleApprove(clubId, userId);
   };
 
   const getRoleIcon = (role: string) => {
@@ -67,8 +58,8 @@ export default function ClubMembers({ clubId }: { clubId: string }) {
                 </div>
                 <div className="flex items-center gap-2">
                   <button 
-                    onClick={() => handleApprove(member.user_id)}
-                    disabled={approveMutation.isPending}
+                    onClick={() => onApprove(member.user_id)}
+                    disabled={isPending}
                     className="p-2 bg-[#064E3B]/10 text-[#064E3B] hover:bg-[#064E3B]/20 rounded-lg transition-colors"
                   >
                     <Check size={18} />

@@ -1,49 +1,12 @@
-import { useState } from 'react';
 import { Heart, Loader2 } from 'lucide-react';
-import api from '@/lib/api';
-import { useAuthStore } from '@/store/authStore';
+import { useProfileInterests } from '@/hooks/useProfileInterests';
 
 const CATEGORIES = [
   'SPORTS', 'SOCIAL', 'PARTY', 'ENTERTAINMENT', 'OUTDOOR', 'WELLNESS'
 ];
 
 export default function ProfileInterests() {
-  const { user, setUser } = useAuthStore();
-  const [saving, setSaving] = useState(false);
-
-  let parsedInterests: string[] = [];
-  if (typeof user?.interests === 'string') {
-    try {
-      parsedInterests = JSON.parse(user.interests);
-      if (!Array.isArray(parsedInterests)) parsedInterests = [];
-    } catch {
-      parsedInterests = [];
-    }
-  } else if (Array.isArray(user?.interests)) {
-    parsedInterests = user.interests;
-  }
-
-  const toggleInterest = async (category: string) => {
-    if (!user) return;
-    
-    setSaving(true);
-    let newInterests;
-    
-    if (parsedInterests.includes(category)) {
-      newInterests = parsedInterests.filter((c: string) => c !== category);
-    } else {
-      newInterests = [...parsedInterests, category];
-    }
-    
-    try {
-      const res = await api.patch('/users/me', { interests: newInterests });
-      setUser({ ...user, interests: res.data.user.interests });
-    } catch (error) {
-      console.error('Failed to update interests', error);
-    } finally {
-      setSaving(false);
-    }
-  };
+  const { parsedInterests, toggleInterest, saving } = useProfileInterests();
 
   return (
     <div className="bg-white rounded-[24px] lg:rounded-[32px] p-6 lg:p-10 shadow-soft border border-[#E5E7EB]">

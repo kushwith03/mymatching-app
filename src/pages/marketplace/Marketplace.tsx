@@ -9,7 +9,7 @@ import { ActivitySummary } from '@/components/activities/ActivityCard';
 import MarketplaceMap from './components/MarketplaceMap';
 import MarketplaceFilterBar from './components/MarketplaceFilterBar';
 import MarketplaceFeed from './components/MarketplaceFeed';
-
+import { useDateRangeFilter } from '@/hooks/useDateRangeFilter';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -57,28 +57,11 @@ export default function Marketplace() {
     }
   }, []);
 
-  const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['activities', filters, queryParam],
-    queryFn: async () => {
-      let startDate, endDate;
-      const now = new Date();
-      if (filters.datePreset === 'today') {
-        startDate = new Date(now.setHours(0,0,0,0)).toISOString();
-        endDate = new Date(now.setHours(23,59,59,999)).toISOString();
-      } else if (filters.datePreset === 'tomorrow') {
-        const tomorrow = new Date();
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        startDate = new Date(tomorrow.setHours(0,0,0,0)).toISOString();
-        endDate = new Date(tomorrow.setHours(23,59,59,999)).toISOString();
-      } else if (filters.datePreset === 'weekend') {
-        const nextSaturday = new Date();
-        nextSaturday.setDate(now.getDate() + (6 - now.getDay()) % 7);
-        const nextSunday = new Date(nextSaturday);
-        nextSunday.setDate(nextSaturday.getDate() + 1);
-        startDate = new Date(nextSaturday.setHours(0,0,0,0)).toISOString();
-        endDate = new Date(nextSunday.setHours(23,59,59,999)).toISOString();
-      }
+  const { startDate, endDate } = useDateRangeFilter(filters.datePreset);
 
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: ['activities', filters, queryParam, startDate, endDate],
+    queryFn: async () => {
       const { data } = await api.get('/activities', { 
         params: { 
           ...filters, 

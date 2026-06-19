@@ -1,21 +1,17 @@
 import { useState } from 'react';
-import { useClubFeed, useCreateClubPost, useClubMembers } from '@/hooks/useClubs';
-import { useAuthStore } from '@/store/authStore';
+import { useClubFeed } from '@/hooks/useClubs';
+import { useClubPermissions } from '@/hooks/useClubPermissions';
+import { useCreatePostFlow } from '@/hooks/useClubFlows';
 import { Send, Image as ImageIcon, Bell, MessageSquare } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 
 export default function ClubFeed({ clubId, isPrivate }: { clubId: string; isPrivate: boolean }) {
-  const { user } = useAuthStore();
   const { data: posts, isLoading } = useClubFeed(clubId);
-  const { data: members } = useClubMembers(clubId);
-  const createPost = useCreateClubPost();
+  const { isApproved, isAdmin } = useClubPermissions(clubId);
+  const { handleCreatePost, isPending } = useCreatePostFlow(clubId);
   
   const [content, setContent] = useState('');
   const [isAnnouncement, setIsAnnouncement] = useState(false);
-
-  const myMember = members?.find((m: any) => m.user_id === user?.id);
-  const isApproved = myMember?.status === 'APPROVED';
-  const isAdmin = ['OWNER', 'ADMIN'].includes(myMember?.role);
 
   if (isPrivate && !isApproved) {
     return (
@@ -33,13 +29,10 @@ export default function ClubFeed({ clubId, isPrivate }: { clubId: string; isPriv
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!content.trim()) return;
-    try {
-      await createPost.mutateAsync({ clubId, payload: { content, is_announcement: isAnnouncement } });
+    const success = await handleCreatePost(content, isAnnouncement);
+    if (success) {
       setContent('');
       setIsAnnouncement(false);
-    } catch (err) {
-      console.error('Failed to post', err);
     }
   };
 
@@ -76,10 +69,10 @@ export default function ClubFeed({ clubId, isPrivate }: { clubId: string; isPriv
             </div>
             <button
               type="submit"
-              disabled={!content.trim() || createPost.isPending}
+              disabled={!content.trim() || isPending}
               className="bg-[#064E3B] text-white px-5 py-2 rounded-xl font-bold text-sm hover:bg-[#043427] transition-all disabled:opacity-50 flex items-center gap-2"
             >
-              <span>{createPost.isPending ? 'Posting...' : 'Post'}</span>
+              <span>{isPending ? 'Posting...' : 'Post'}</span>
               <Send size={16} />
             </button>
           </div>

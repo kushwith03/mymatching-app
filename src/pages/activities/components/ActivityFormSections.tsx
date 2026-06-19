@@ -1,7 +1,7 @@
 import { LayoutGrid, Users, Clock, MapPin, ShieldCheck, Star } from 'lucide-react';
 import LocationPicker from '@/components/activities/LocationPicker';
 import DateTimePicker from '@/components/ui/DateTimePicker';
-import { useMyClubs } from '@/hooks/useClubs';
+import { useEligibleClubsForHosting } from '@/hooks/useEligibleClubsForHosting';
 
 interface ActivityFormSectionsProps {
   formData: any;
@@ -27,9 +27,7 @@ const SUBCATEGORIES: Record<string, string[]> = {
 };
 
 export default function ActivityFormSections({ formData, setFormData }: ActivityFormSectionsProps) {
-  const { data: myClubs } = useMyClubs();
-  
-  const eligibleClubs = myClubs?.filter((c: any) => c.my_role === 'OWNER' || c.my_role === 'ADMIN') || [];
+  const { eligibleClubs } = useEligibleClubsForHosting();
   const handleLocationSelect = (loc: { lat: number; lng: number; address: string; locality: string }) => {
     setFormData((prev: any) => ({
       ...prev,

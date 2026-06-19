@@ -1,6 +1,22 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 
+export interface CreateClubPayload {
+  name: string;
+  description: string;
+  category: string;
+  city: string;
+  is_private: boolean;
+  rules?: string;
+  cover_image_url?: string;
+  logo_url?: string;
+}
+
+export interface CreateClubPostPayload {
+  content: string;
+  is_announcement?: boolean;
+}
+
 export const useClubs = (search?: string, category?: string, city?: string) => {
   return useQuery({
     queryKey: ['clubs', search, category, city],
@@ -73,7 +89,7 @@ export const useClubActivities = (clubId: string) => {
 export const useCreateClub = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: any) => {
+    mutationFn: async (payload: CreateClubPayload) => {
       const { data } = await api.post('/clubs', payload);
       return data.club;
     },
@@ -113,7 +129,7 @@ export const useApproveClubMember = () => {
 export const useCreateClubPost = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ clubId, payload }: { clubId: string, payload: any }) => {
+    mutationFn: async ({ clubId, payload }: { clubId: string, payload: CreateClubPostPayload }) => {
       const { data } = await api.post(`/clubs/${clubId}/feed`, payload);
       return data.post;
     },
