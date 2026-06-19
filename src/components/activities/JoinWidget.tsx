@@ -97,7 +97,7 @@ export default function JoinWidget({
         ) : !status ? (
           <button 
             onClick={onJoin}
-            disabled={hasRestriction || activityData.status !== 'OPEN' || (!canRequest && getRequirementLabel() !== 'Verify Mobile to Join' && getRequirementLabel() !== 'Log in to Join')}
+            disabled={hasRestriction || (activityData.status !== 'OPEN' && activityData.status !== 'PUBLISHED') || (!canRequest && getRequirementLabel() !== 'Verify Mobile to Join' && getRequirementLabel() !== 'Log in to Join')}
             className="w-full py-4 bg-[#064E3B] text-white rounded-xl lg:rounded-2xl font-bold text-sm uppercase tracking-widest shadow-lg shadow-[#064E3B]/20 transition-all hover:opacity-95 active:scale-95 disabled:opacity-50 disabled:grayscale"
           >
             {activityData.status === 'FULL' ? 'Activity Full' : getRequirementLabel() || 'Request to Join'}

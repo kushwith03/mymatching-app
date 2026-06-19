@@ -260,7 +260,7 @@ export default function ActivityDetail() {
               {!status ? (
                 <button 
                   onClick={handleJoinClick}
-                  disabled={hasRestriction || activityData.status !== 'OPEN' || (!canRequest && getRequirementLabel() !== 'Verify Mobile to Join' && getRequirementLabel() !== 'Log in to Join')}
+                  disabled={hasRestriction || (activityData.status !== 'OPEN' && activityData.status !== 'PUBLISHED') || (!canRequest && getRequirementLabel() !== 'Verify Mobile to Join' && getRequirementLabel() !== 'Log in to Join')}
                   className="w-full max-w-[200px] py-2.5 bg-primary text-white rounded-lg font-bold text-xs uppercase tracking-widest shadow-elevation-1 transition-all hover:bg-primary-hover active:scale-95 disabled:opacity-50 disabled:grayscale truncate px-2"
                 >
                   {activityData.status === 'FULL' ? 'Activity Full' : getRequirementLabel() || 'Request to Join'}
