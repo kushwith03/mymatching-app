@@ -100,14 +100,25 @@ export default function ScheduleCard({ activity, tab }: ScheduleCardProps) {
             </div>
             <p className="text-[9px] font-black text-gray-400 uppercase tracking-tighter">Host: {activity.host_display_name}</p>
           </div>
-        ) : tab === 'past' && !activity.review_id ? (
-          <div className="flex items-center gap-1 text-amber-500 font-black text-[8px] uppercase tracking-widest">
-            <Star size={10} /> Review Needed
+        ) : tab === 'past' ? (
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded bg-trust-green/10 flex items-center justify-center text-trust-green font-black text-[8px] uppercase">
+                {activity.host_display_name?.[0] || 'H'}
+              </div>
+              <p className="text-[9px] font-black text-gray-400 uppercase tracking-tighter">
+                Host: {activity.host_display_name}
+              </p>
+            </div>
+            {!activity.review_id && activity.outcome === 'ATTENDED' && (
+              <div className="flex items-center gap-1 text-amber-500 font-black text-[8px] uppercase tracking-widest">
+                <Star size={10} /> Review Needed
+              </div>
+            )}
           </div>
         ) : (
           <div />
         )}
-        
         <ChevronRight size={16} className="text-gray-200 group-hover:text-trust-green transition-colors" />
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { MutableRefObject } from 'react';
-import { Search, AlertCircle } from 'lucide-react';
+import { Search, AlertCircle, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import ActivityCard, { ActivitySummary } from '@/components/activities/ActivityCard';
 import ActivityCardSkeleton from '@/components/activities/ActivityCardSkeleton';
@@ -101,8 +101,19 @@ export default function MarketplaceFeed({
     );
   }
 
+  const isStartingSoon = (a: ActivitySummary) => {
+    const start = new Date(a.start_time).getTime();
+    const now = Date.now();
+    return start > now && start <= now + 24 * 60 * 60 * 1000;
+  };
+
+  const urgentActivities = activities.filter(a => a.is_urgent);
+  const startingSoonActivities = activities.filter(a => !a.is_urgent && isStartingSoon(a));
+  const generalActivities = activities.filter(a => !a.is_urgent && !isStartingSoon(a));
+
   return (
     <>
+      {/* 1. Recommended For You */}
       {recommendedActivities && recommendedActivities.length > 0 && (
         <div className="mb-10">
           <div className="flex items-center justify-between px-2 mb-4">
@@ -124,6 +135,51 @@ export default function MarketplaceFeed({
         </div>
       )}
 
+      {/* 2. Need Players Now */}
+      {urgentActivities.length > 0 && (
+        <div className="mb-10">
+          <div className="flex items-center gap-2 px-2 mb-4">
+            <div className="w-2 h-2 rounded-full bg-reliability-amber animate-pulse" />
+            <h4 className="text-[11px] font-black text-reliability-amber uppercase tracking-widest">Need Players Now</h4>
+          </div>
+          <div className="grid grid-cols-1 gap-6">
+            {urgentActivities.map(activity => (
+              <ActivityCard 
+                key={activity.id} 
+                ref={el => { cardRefs.current[activity.id] = el; }}
+                activity={activity} 
+                isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
+                onHover={onHoverActivity}
+                onClick={onCardClick}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 3. Starting Soon */}
+      {startingSoonActivities.length > 0 && (
+        <div className="mb-10">
+          <div className="flex items-center gap-2 px-2 mb-4">
+            <Clock size={14} className="text-primary" />
+            <h4 className="text-[11px] font-black text-primary uppercase tracking-widest">Starting Soon</h4>
+          </div>
+          <div className="grid grid-cols-1 gap-6">
+            {startingSoonActivities.map(activity => (
+              <ActivityCard 
+                key={activity.id} 
+                ref={el => { cardRefs.current[activity.id] = el; }}
+                activity={activity} 
+                isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
+                onHover={onHoverActivity}
+                onClick={onCardClick}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 4. Trending This Week */}
       {trendingActivities && trendingActivities.length > 0 && (
         <div className="mb-10">
           <div className="flex items-center justify-between px-2 mb-4">
@@ -145,35 +201,15 @@ export default function MarketplaceFeed({
         </div>
       )}
 
+      {/* 5. Nearby Activities */}
       <div className="flex items-center justify-between px-2 mb-4">
-        <p className="text-[9px] font-black text-text-secondary uppercase tracking-[0.2em]">Verified Results</p>
+        <p className="text-[9px] font-black text-text-secondary uppercase tracking-[0.2em]">Nearby Activities</p>
         {queryParam && <p className="text-[9px] font-bold text-primary uppercase italic">"{queryParam}"</p>}
       </div>
 
-      {activities.filter(a => a.is_urgent).length > 0 && (
-        <div className="mb-8">
-          <div className="flex items-center gap-2 px-2 mb-4">
-            <div className="w-2 h-2 rounded-full bg-reliability-amber animate-pulse" />
-            <h4 className="text-[11px] font-black text-reliability-amber uppercase tracking-widest">Need Players Now</h4>
-          </div>
-          <div className="grid grid-cols-1 gap-6">
-            {activities.filter(a => a.is_urgent).map(activity => (
-              <ActivityCard 
-                key={activity.id} 
-                ref={el => { cardRefs.current[activity.id] = el; }}
-                activity={activity} 
-                isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
-                onHover={onHoverActivity}
-                onClick={onCardClick}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {activities.filter(a => !a.is_urgent).length > 0 && (
+      {generalActivities.length > 0 && (
         <div className="grid grid-cols-1 gap-6">
-          {activities.filter(a => !a.is_urgent).map(activity => (
+          {generalActivities.map(activity => (
             <ActivityCard 
               key={activity.id} 
               ref={el => { cardRefs.current[activity.id] = el; }}

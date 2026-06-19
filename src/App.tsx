@@ -18,6 +18,9 @@ import TrustProfile from '@/pages/trust/TrustProfile';
 import ProfileSettings from '@/pages/auth/ProfileSettings';
 import VerificationFlow from '@/pages/auth/VerificationFlow';
 import DirectMessage from '@/pages/messages/DirectMessage';
+import DiscoverClubs from './pages/clubs/DiscoverClubs';
+import CreateClub from './pages/clubs/CreateClub';
+import ClubProfile from './pages/clubs/ClubProfile';
 import React from 'react';
 
 const FriendsDirectory = React.lazy(() => import('./pages/friends/FriendsDirectory'));
@@ -68,6 +71,8 @@ function App() {
               <Route path="activities/:id" element={<ActivityDetail />} />
               <Route path="/groups" element={<GroupsDirectory />} />
               <Route path="/groups/:id" element={<GroupDetail />} />
+              <Route path="/clubs" element={<DiscoverClubs />} />
+              <Route path="/clubs/:idOrSlug" element={<ClubProfile />} />
               
               {/* Protected routes wrapped in AppLayout */}
               <Route element={<ProtectedRoute />}>
@@ -76,6 +81,7 @@ function App() {
                 <Route path="activities/:id/check-in" element={<CheckInFlow />} />
                 <Route path="activities" element={<MyActivities />} />
                 <Route path="/groups/new" element={<CreateGroup />} />
+                <Route path="/clubs/create" element={<CreateClub />} />
                 <Route path="/friends" element={<FriendsDirectory />} />
                 <Route path="trust" element={<TrustDashboard />} />
                 <Route path="trust/profile/:username" element={<TrustProfile />} />

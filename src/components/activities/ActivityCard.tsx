@@ -20,6 +20,7 @@ export interface ActivitySummary {
   host_username?: string;
   username?: string;
   host_display_name?: string;
+  club_id?: string | null;
 }
 
 interface ActivityCardProps {
@@ -86,6 +87,12 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
             <div className="bg-white/95 backdrop-blur-md text-destructive-red text-[11px] font-semibold px-2.5 py-1 rounded-full flex items-center shadow-sm border border-destructive-red/10">
               <span className="w-1.5 h-1.5 rounded-full bg-destructive-red mr-1.5 animate-pulse" />
               {countdownText}
+            </div>
+          )}
+          {activity.club_id && (
+            <div className="bg-white/95 backdrop-blur-md text-[#064E3B] text-[11px] font-semibold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm border border-[#064E3B]/10">
+              <ShieldCheck size={12} />
+              Club Event
             </div>
           )}
         </div>

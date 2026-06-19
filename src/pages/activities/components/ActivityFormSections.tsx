@@ -1,6 +1,7 @@
 import { LayoutGrid, Users, Clock, MapPin, ShieldCheck, Star } from 'lucide-react';
 import LocationPicker from '@/components/activities/LocationPicker';
 import DateTimePicker from '@/components/ui/DateTimePicker';
+import { useMyClubs } from '@/hooks/useClubs';
 
 interface ActivityFormSectionsProps {
   formData: any;
@@ -26,6 +27,9 @@ const SUBCATEGORIES: Record<string, string[]> = {
 };
 
 export default function ActivityFormSections({ formData, setFormData }: ActivityFormSectionsProps) {
+  const { data: myClubs } = useMyClubs();
+  
+  const eligibleClubs = myClubs?.filter((c: any) => c.my_role === 'OWNER' || c.my_role === 'ADMIN') || [];
   const handleLocationSelect = (loc: { lat: number; lng: number; address: string; locality: string }) => {
     setFormData((prev: any) => ({
       ...prev,
@@ -56,6 +60,22 @@ export default function ActivityFormSections({ formData, setFormData }: Activity
               className="w-full px-5 py-4 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all text-lg font-bold"
             />
           </div>
+
+          {eligibleClubs.length > 0 && (
+            <div className="sm:col-span-2">
+              <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Host as Club (Optional)</label>
+              <select
+                value={formData.club_id || ''}
+                onChange={(e) => setFormData({...formData, club_id: e.target.value || null})}
+                className="w-full px-5 py-4 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all font-bold text-gray-700"
+              >
+                <option value="">Host as individual</option>
+                {eligibleClubs.map((club: any) => (
+                  <option key={club.id} value={club.id}>{club.name}</option>
+                ))}
+              </select>
+            </div>
+          )}
           
           <div className="sm:col-span-2">
             <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4 text-left">Category</label>
@@ -194,7 +214,7 @@ export default function ActivityFormSections({ formData, setFormData }: Activity
         
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
           <div>
-            <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Required Identity Tier</label>
+            <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Required Identity Tier (Optional)</label>
             <select 
               value={formData.require_identity_tier}
               onChange={(e) => setFormData({...formData, require_identity_tier: parseInt(e.target.value)})}
@@ -208,7 +228,7 @@ export default function ActivityFormSections({ formData, setFormData }: Activity
           </div>
 
           <div>
-            <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Min Reliability Score (0-5)</label>
+            <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 text-left">Min Reliability Score (Optional)</label>
             <div className="relative">
               <Star className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
               <input 
