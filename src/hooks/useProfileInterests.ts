@@ -19,7 +19,7 @@ export function useProfileInterests() {
       return user.interests;
     }
     return [];
-  }, [user?.interests]);
+  }, [user]);
 
   const updateInterestsMutation = useMutation({
     mutationFn: async (newInterests: string[]) => {

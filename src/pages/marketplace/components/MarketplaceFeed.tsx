@@ -43,6 +43,8 @@ export default function MarketplaceFeed({
   recommendedActivities,
   trendingActivities
 }: MarketplaceFeedProps) {
+  const { urgentActivities, startingSoonActivities, generalActivities } = useCategorizedActivities(activities);
+
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -102,7 +104,6 @@ export default function MarketplaceFeed({
     );
   }
 
-  const { urgentActivities, startingSoonActivities, generalActivities } = useCategorizedActivities(activities);
 
   return (
     <>

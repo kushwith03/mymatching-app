@@ -13,7 +13,6 @@ export default function DiscoverClubs() {
 
   const { data: allClubs, isLoading: isLoadingAll } = useClubs(searchQuery);
   const { data: myClubs, isLoading: isLoadingMy } = useMyClubs();
-  const { data: myClubs, isLoading: isLoadingMy } = useMyClubs();
 
   const clubsToDisplay = activeTab === 'explore' ? allClubs : myClubs;
   const isLoading = activeTab === 'explore' ? isLoadingAll : isLoadingMy;
