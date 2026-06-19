@@ -134,13 +134,13 @@ export default function DateTimePicker({ value, onChange, placeholder = "Select 
                 onDateSelect={setSelectedDate}
               />
 
-              {/* Time Section */}
               <DateTimePickerTime
                 hours={hours}
                 minutes={minutes}
                 selectedHour={selectedHour}
                 selectedMinute={selectedMinute}
                 amPm={amPm}
+                selectedDate={selectedDate}
                 onHourSelect={setSelectedHour}
                 onMinuteSelect={setSelectedMinute}
                 onAmPmSelect={setAmPm}

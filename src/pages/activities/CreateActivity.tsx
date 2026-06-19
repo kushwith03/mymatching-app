@@ -44,10 +44,19 @@ export default function CreateActivity() {
         delete payload.venue_locality;
       }
       
+      const startDate = new Date(formData.start_time);
+      const endDate = new Date(formData.end_time);
+      
+      if (endDate.getTime() <= startDate.getTime()) {
+        setError('End time must be later than the start time.');
+        setLoading(false);
+        return;
+      }
+      
       const { data } = await api.post('/activities', {
         ...payload,
-        start_time: new Date(formData.start_time),
-        end_time: new Date(formData.end_time),
+        start_time: startDate,
+        end_time: endDate,
       });
       navigate(`/activities/${data.activity.id}`);
     } catch (err: any) {
@@ -84,10 +93,10 @@ export default function CreateActivity() {
                   <div className="p-8 lg:p-10 bg-amber-50 border border-amber-100 rounded-[24px] lg:rounded-[40px] space-y-4 shadow-soft">
                     <div className="flex items-center gap-3 text-amber-600">
                       <ShieldAlert size={28} />
-                      <h4 className="text-sm font-black uppercase tracking-widest">Aadhaar Required</h4>
+                      <h4 className="text-sm font-black uppercase tracking-widest">Get Verified (Recommended)</h4>
                     </div>
                     <p className="text-xs text-amber-700 font-bold uppercase leading-loose">
-                      To ensure marketplace safety, all hosts must be Government ID verified (Tier 2).
+                      Build trust and attract more participants by verifying your Government ID. It's not required to host, but highly recommended!
                     </p>
                     <Link to="/profile" className="block w-full text-center py-4 bg-amber-600 text-white rounded-2xl font-semibold text-sm shadow-md shadow-amber-200/50">
                       Get Verified
@@ -123,7 +132,7 @@ export default function CreateActivity() {
 
                     <button 
                       type="submit"
-                      disabled={loading || isBelowTier2}
+                      disabled={loading}
                       className="w-full bg-white text-[#064E3B] py-4 rounded-[24px] font-semibold shadow-md hover:bg-gray-50 transition-all text-sm flex items-center justify-center gap-3 disabled:opacity-50"
                     >
                       {loading ? (

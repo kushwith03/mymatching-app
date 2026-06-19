@@ -5,8 +5,6 @@ export const CATEGORIES = [
   { id: 'ENTERTAINMENT', label: 'Entertainment', icon: '🎬' },
   { id: 'TRAVEL', label: 'Travel', icon: '✈️' },
   { id: 'LIFESTYLE', label: 'Lifestyle', icon: '🎨' },
-  { id: 'INDOOR', label: 'Indoor', icon: '🏠' },
-  { id: 'OUTDOOR', label: 'Outdoor', icon: '🌳' },
 ];
 
 export const SUBCATEGORIES: Record<string, string[]> = {
@@ -16,7 +14,5 @@ export const SUBCATEGORIES: Record<string, string[]> = {
   ENTERTAINMENT: ['Movie', 'Concert', 'Standup Comedy', 'Gaming', 'Other'],
   TRAVEL: ['Weekend Getaway', 'Trekking', 'Road Trip', 'Other'],
   LIFESTYLE: ['Photography', 'Reading', 'Art & Craft', 'Volunteering', 'Other'],
-  INDOOR: ['Board Games', 'Cooking', 'Other'],
-  OUTDOOR: ['Cycling', 'Hiking', 'Other'],
 };
 
