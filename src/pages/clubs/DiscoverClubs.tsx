@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useClubs, useMyClubs } from '@/hooks/useClubs';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Search, Plus, Users } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import ClubCard from './components/ClubCard';
@@ -8,7 +8,6 @@ import ClubCard from './components/ClubCard';
 export default function DiscoverClubs() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'explore' | 'my-clubs'>('explore');
-  const navigate = useNavigate();
   const { user } = useAuthStore();
 
   const { data: allClubs, isLoading: isLoadingAll } = useClubs(searchQuery);

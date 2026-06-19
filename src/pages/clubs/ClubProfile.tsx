@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useClub } from '@/hooks/useClubs';
 import { useJoinClubFlow } from '@/hooks/useClubFlows';
 import { useAuthStore } from '@/store/authStore';
