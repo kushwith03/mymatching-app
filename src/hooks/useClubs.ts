@@ -27,7 +27,7 @@ export const useClubs = (search?: string, category?: string, city?: string) => {
       if (city) params.append('city', city);
       
       const { data } = await api.get(`/clubs?${params.toString()}`);
-      return data.clubs; // Should return { clubs, total }
+      return { clubs: data.clubs, total: data.total }; // Support pagination and total count
     },
   });
 };

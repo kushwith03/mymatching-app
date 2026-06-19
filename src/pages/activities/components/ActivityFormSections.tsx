@@ -1,4 +1,5 @@
 import { LayoutGrid, Users, Clock, MapPin, ShieldCheck, Star } from 'lucide-react';
+import { CATEGORIES, SUBCATEGORIES } from '@/constants/activityCategories';
 import LocationPicker from '@/components/activities/LocationPicker';
 import DateTimePicker from '@/components/ui/DateTimePicker';
 import { useEligibleClubsForHosting } from '@/hooks/useEligibleClubsForHosting';
@@ -8,23 +9,6 @@ interface ActivityFormSectionsProps {
   setFormData: (data: any) => void;
 }
 
-const CATEGORIES = [
-  { id: 'SPORTS', label: 'Sports', icon: '🏃‍♂️' },
-  { id: 'SOCIAL', label: 'Social', icon: '🤝' },
-  { id: 'PARTY', label: 'Party', icon: '🎉' },
-  { id: 'ENTERTAINMENT', label: 'Entertainment', icon: '🎬' },
-  { id: 'TRAVEL', label: 'Travel', icon: '✈️' },
-  { id: 'LIFESTYLE', label: 'Lifestyle', icon: '🎨' },
-];
-
-const SUBCATEGORIES: Record<string, string[]> = {
-  SPORTS: ['Cricket', 'Football', 'Badminton', 'Tennis', 'Running', 'Yoga', 'Other'],
-  SOCIAL: ['Coffee', 'Dining', 'Networking', 'Book Club', 'Board Games', 'Other'],
-  PARTY: ['Clubbing', 'House Party', 'Pub Hopping', 'Live Music', 'Other'],
-  ENTERTAINMENT: ['Movie', 'Standup Comedy', 'Concert', 'Gaming', 'Other'],
-  TRAVEL: ['Weekend Getaway', 'Trekking', 'Road Trip', 'Camping', 'Other'],
-  LIFESTYLE: ['Photography', 'Cooking', 'Art Exhibition', 'Workshop', 'Other']
-};
 
 export default function ActivityFormSections({ formData, setFormData }: ActivityFormSectionsProps) {
   const { eligibleClubs } = useEligibleClubsForHosting();

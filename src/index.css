@@ -58,12 +58,12 @@ body {
 }
 
 .leaflet-pane {
-  z-index: 10 !important;
+  z-index: 10;
 }
 
 .leaflet-top,
 .leaflet-bottom {
-  z-index: 10 !important;
+  z-index: 10;
 }
 
 /* Custom Soft Shadows (New Elevation System) */

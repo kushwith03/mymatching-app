@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useJoinClub, useCreateClub, useCreateClubPost, useApproveClubMember, CreateClubPayload } from '@/hooks/useClubs';
+import { reportError } from '@/lib/errorReporting';
 
 export function useJoinClubFlow() {
   const navigate = useNavigate();
@@ -13,7 +14,7 @@ export function useJoinClubFlow() {
     try {
       await joinMutation.mutateAsync(clubId);
     } catch (error) {
-      console.error('Failed to join club:', error);
+      reportError('Failed to join club:', error, { clubId });
     }
   };
 
@@ -31,7 +32,7 @@ export function useCreateClubFlow() {
         navigate(`/clubs/${newClub.id}`);
       }
     } catch (error) {
-      console.error('Failed to create club:', error);
+      reportError('Failed to create club:', error, { payload });
       throw error;
     }
   };
@@ -48,7 +49,7 @@ export function useCreatePostFlow(clubId: string) {
       await createPost.mutateAsync({ clubId, payload: { content, is_announcement: isAnnouncement } });
       return true;
     } catch (err) {
-      console.error('Failed to post', err);
+      reportError('Failed to post', err, { clubId, isAnnouncement });
       return false;
     }
   };
@@ -63,7 +64,7 @@ export function useApproveMemberFlow() {
     try {
       await approveMutation.mutateAsync({ clubId, userId });
     } catch (err) {
-      console.error('Failed to approve:', err);
+      reportError('Failed to approve:', err, { clubId, userId });
     }
   };
 

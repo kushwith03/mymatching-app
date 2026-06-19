@@ -1,9 +1,6 @@
 import { Heart, Loader2 } from 'lucide-react';
 import { useProfileInterests } from '@/hooks/useProfileInterests';
-
-const CATEGORIES = [
-  'SPORTS', 'SOCIAL', 'PARTY', 'ENTERTAINMENT', 'OUTDOOR', 'WELLNESS'
-];
+import { CATEGORIES } from '@/constants/activityCategories';
 
 export default function ProfileInterests() {
   const { parsedInterests, toggleInterest, saving } = useProfileInterests();
@@ -21,19 +18,20 @@ export default function ProfileInterests() {
 
       <div className="flex flex-wrap gap-3">
         {CATEGORIES.map(cat => {
-          const isSelected = parsedInterests.includes(cat);
+          const isSelected = parsedInterests.includes(cat.id);
           return (
             <button
-              key={cat}
-              onClick={() => toggleInterest(cat)}
+              key={cat.id}
+              onClick={() => toggleInterest(cat.id)}
               disabled={saving}
-              className={`px-5 py-3 rounded-full border-2 text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`px-5 py-3 rounded-full border-2 text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${
                 isSelected
                   ? 'bg-rose-50 border-rose-500 text-rose-600'
                   : 'bg-white border-gray-100 text-gray-400 hover:border-gray-300 hover:text-gray-600'
               }`}
             >
-              {cat}
+              <span>{cat.icon}</span>
+              <span>{cat.label}</span>
             </button>
           );
         })}

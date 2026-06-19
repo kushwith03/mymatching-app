@@ -10,10 +10,10 @@ export default function DiscoverClubs() {
   const [activeTab, setActiveTab] = useState<'explore' | 'my-clubs'>('explore');
   const { user } = useAuthStore();
 
-  const { data: allClubs, isLoading: isLoadingAll } = useClubs(searchQuery);
+  const { data: allClubsResponse, isLoading: isLoadingAll } = useClubs(searchQuery);
   const { data: myClubs, isLoading: isLoadingMy } = useMyClubs();
 
-  const clubsToDisplay = activeTab === 'explore' ? allClubs : myClubs;
+  const clubsToDisplay = activeTab === 'explore' ? (allClubsResponse?.clubs || []) : (myClubs || []);
   const isLoading = activeTab === 'explore' ? isLoadingAll : isLoadingMy;
 
   const isMember = (clubId: string) => {

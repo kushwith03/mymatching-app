@@ -1,13 +1,5 @@
 import { MapPin, Tag, Camera } from 'lucide-react';
-
-const CATEGORIES = [
-  { id: 'SPORTS', label: 'Sports', icon: '🏃‍♂️' },
-  { id: 'SOCIAL', label: 'Social', icon: '🤝' },
-  { id: 'PARTY', label: 'Party', icon: '🎉' },
-  { id: 'ENTERTAINMENT', label: 'Entertainment', icon: '🎬' },
-  { id: 'TRAVEL', label: 'Travel', icon: '✈️' },
-  { id: 'LIFESTYLE', label: 'Lifestyle', icon: '🎨' },
-];
+import { CATEGORIES } from '@/constants/activityCategories';
 
 interface ClubBasicInfoFormProps {
   formData: any;
