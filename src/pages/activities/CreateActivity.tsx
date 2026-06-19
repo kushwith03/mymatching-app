@@ -16,7 +16,7 @@ export default function CreateActivity() {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    category: 'INDOOR',
+    category: 'SPORTS',
     venue_name: '',
     venue_locality: '',
     latitude: 12.9716,

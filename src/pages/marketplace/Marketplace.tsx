@@ -9,7 +9,7 @@ import { ActivitySummary } from '@/components/activities/ActivityCard';
 import MarketplaceMap from './components/MarketplaceMap';
 import MarketplaceFilterBar from './components/MarketplaceFilterBar';
 import MarketplaceFeed from './components/MarketplaceFeed';
-
+import { useDateRangeFilter } from '@/hooks/useDateRangeFilter';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -30,6 +30,8 @@ export default function Marketplace() {
   
   const [filters, setFilters] = useState({
     category: '',
+    subCategory: '',
+    sortBy: '',
     distance: 20000000,
     lat: undefined as number | undefined,
     lng: undefined as number | undefined,
@@ -39,6 +41,7 @@ export default function Marketplace() {
     verifiedHost: undefined as boolean | undefined,
     highTrust: undefined as boolean | undefined,
     newActivities: undefined as boolean | undefined,
+    datePreset: 'all' as 'today' | 'tomorrow' | 'weekend' | 'all',
   });
 
   // Correctly handle geolocation side effect
@@ -54,13 +57,19 @@ export default function Marketplace() {
     }
   }, []);
 
+  const { startDate, endDate } = useDateRangeFilter(filters.datePreset);
+
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['activities', filters, queryParam],
+    queryKey: ['activities', filters, queryParam, startDate, endDate],
     queryFn: async () => {
       const { data } = await api.get('/activities', { 
         params: { 
           ...filters, 
           query: queryParam, 
+          startDate,
+          endDate,
+          subCategory: filters.subCategory,
+          sortBy: filters.sortBy,
           isUrgent: filters.isUrgent,
           startingSoon: filters.startingSoon,
           beginnerFriendly: filters.beginnerFriendly,
@@ -74,7 +83,29 @@ export default function Marketplace() {
     retry: 1,
   });
 
+  const { data: recommendedData } = useQuery({
+    queryKey: ['activities-recommended', filters.lat, filters.lng],
+    queryFn: async () => {
+      const { data } = await api.get('/activities', { 
+        params: { sortBy: 'recommended', limit: 5, lat: filters.lat, lng: filters.lng } 
+      });
+      return data;
+    },
+  });
+
+  const { data: trendingData } = useQuery({
+    queryKey: ['activities-trending', filters.lat, filters.lng],
+    queryFn: async () => {
+      const { data } = await api.get('/activities', { 
+        params: { sortBy: 'trending', limit: 5, lat: filters.lat, lng: filters.lng } 
+      });
+      return data;
+    },
+  });
+
   const activities: ActivitySummary[] = data?.activities || [];
+  
+  const isDefaultView = !queryParam && !filters.category && !filters.subCategory && filters.datePreset === 'all' && !filters.isUrgent && !filters.startingSoon && !filters.beginnerFriendly && !filters.verifiedHost && !filters.highTrust && !filters.newActivities && (!filters.sortBy || filters.sortBy === 'affinity');
 
   const handleCategoryChange = (category: string) => {
     setFilters(prev => ({ ...prev, category: category === 'All' ? '' : category.toUpperCase() }));
@@ -139,7 +170,10 @@ export default function Marketplace() {
         filters={filters as any}
         onFilterToggle={handleFilterToggle as any}
         onCategoryChange={handleCategoryChange}
+        onSubCategoryChange={(subCategory) => setFilters(prev => ({ ...prev, subCategory }))}
+        onSortChange={(sortBy) => setFilters(prev => ({ ...prev, sortBy }))}
         onDistanceChange={(distance) => setFilters(prev => ({ ...prev, distance }))}
+        onDateChange={(datePreset) => setFilters(prev => ({ ...prev, datePreset: datePreset as any }))}
       />
 
       {/* Page Split-View */}
@@ -174,7 +208,9 @@ export default function Marketplace() {
               }}
               currentLat={filters.lat}
               currentLng={filters.lng}
-              currentRadius={filters.distance / 1000} // converting to km
+              currentRadius={filters.distance / 1000}
+              recommendedActivities={isDefaultView ? (recommendedData?.activities || []) : []}
+              trendingActivities={isDefaultView ? (trendingData?.activities || []) : []}
             />
           </div>
         </div>

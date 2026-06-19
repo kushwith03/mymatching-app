@@ -8,6 +8,7 @@ import IdentityHeader from './components/IdentityHeader';
 import VerifiedIdentityCard from './components/VerifiedIdentityCard';
 import VerificationSourceList from './components/VerificationSourceList';
 import TrustTierGrid from './components/TrustTierGrid';
+import ProfileInterests from './components/ProfileInterests';
 
 export default function ProfileSettings() {
   const { user, setUser } = useAuthStore();
@@ -80,6 +81,8 @@ export default function ProfileSettings() {
             error={error}
           />
         </div>
+
+        <ProfileInterests />
         
         <div className="flex justify-center pt-8 border-t border-gray-100">
           <button 

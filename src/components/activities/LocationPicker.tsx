@@ -113,7 +113,7 @@ export default function LocationPicker({ onLocationSelect, initialLat, initialLn
       </div>
 
       <div className="h-64 w-full rounded-2xl overflow-hidden border border-gray-100 shadow-inner">
-        <MapContainer center={position} zoom={15} className="h-full w-full">
+        <MapContainer center={position} zoom={15} className="h-full w-full relative z-0">
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

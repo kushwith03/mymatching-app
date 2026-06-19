@@ -44,7 +44,7 @@ export const Sidebar = () => {
     { icon: LayoutGrid, label: 'Explore', path: '/' },
     ...(user ? [
       { icon: Calendar, label: 'My Activities', path: '/activities', badge: scheduleCounts?.pending },
-      { icon: Users, label: 'Groups & Clubs', path: '/groups' },
+      { icon: Users, label: 'Clubs & Squads', path: '/clubs' },
       { icon: Users, label: 'Friends', path: '/friends' },
       { icon: ShieldCheck, label: 'Trust Dashboard', path: '/trust' },
       { icon: MessageSquare, label: 'Messages', path: '/messages' },

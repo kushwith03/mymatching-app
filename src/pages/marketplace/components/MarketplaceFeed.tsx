@@ -1,9 +1,10 @@
 import { MutableRefObject } from 'react';
-import { Search, AlertCircle } from 'lucide-react';
+import { Search, AlertCircle, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import ActivityCard, { ActivitySummary } from '@/components/activities/ActivityCard';
 import ActivityCardSkeleton from '@/components/activities/ActivityCardSkeleton';
 import EmptyMarketplace from './EmptyMarketplace';
+import { useCategorizedActivities } from '@/hooks/useCategorizedActivities';
 
 interface MarketplaceFeedProps {
   isLoading: boolean;
@@ -20,6 +21,8 @@ interface MarketplaceFeedProps {
   currentLat?: number;
   currentLng?: number;
   currentRadius?: number;
+  recommendedActivities?: ActivitySummary[];
+  trendingActivities?: ActivitySummary[];
 }
 
 export default function MarketplaceFeed({
@@ -36,8 +39,12 @@ export default function MarketplaceFeed({
   onClearSearch,
   currentLat,
   currentLng,
-  currentRadius
+  currentRadius,
+  recommendedActivities,
+  trendingActivities
 }: MarketplaceFeedProps) {
+  const { urgentActivities, startingSoonActivities, generalActivities } = useCategorizedActivities(activities);
+
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -97,21 +104,40 @@ export default function MarketplaceFeed({
     );
   }
 
+
   return (
     <>
-      <div className="flex items-center justify-between px-2">
-        <p className="text-[9px] font-black text-text-secondary uppercase tracking-[0.2em]">Verified Results</p>
-        {queryParam && <p className="text-[9px] font-bold text-primary uppercase italic">"{queryParam}"</p>}
-      </div>
+      {/* 1. Recommended For You */}
+      {recommendedActivities && recommendedActivities.length > 0 && (
+        <div className="mb-10">
+          <div className="flex items-center justify-between px-2 mb-4">
+            <h4 className="text-sm font-black text-text-primary uppercase tracking-tight">Recommended For You</h4>
+          </div>
+          <div className="flex overflow-x-auto gap-4 pb-4 px-2 custom-scrollbar snap-x snap-mandatory">
+            {recommendedActivities.map(activity => (
+              <div key={activity.id} className="min-w-[280px] w-[85%] max-w-[320px] shrink-0 snap-center">
+                <ActivityCard 
+                  ref={el => { cardRefs.current[activity.id] = el; }}
+                  activity={activity} 
+                  isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
+                  onHover={onHoverActivity}
+                  onClick={onCardClick}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
-      {activities.filter(a => a.is_urgent).length > 0 && (
-        <div className="mb-8">
+      {/* 2. Need Players Now */}
+      {urgentActivities.length > 0 && (
+        <div className="mb-10">
           <div className="flex items-center gap-2 px-2 mb-4">
             <div className="w-2 h-2 rounded-full bg-reliability-amber animate-pulse" />
             <h4 className="text-[11px] font-black text-reliability-amber uppercase tracking-widest">Need Players Now</h4>
           </div>
           <div className="grid grid-cols-1 gap-6">
-            {activities.filter(a => a.is_urgent).map(activity => (
+            {urgentActivities.map(activity => (
               <ActivityCard 
                 key={activity.id} 
                 ref={el => { cardRefs.current[activity.id] = el; }}
@@ -125,9 +151,59 @@ export default function MarketplaceFeed({
         </div>
       )}
 
-      {activities.filter(a => !a.is_urgent).length > 0 && (
+      {/* 3. Starting Soon */}
+      {startingSoonActivities.length > 0 && (
+        <div className="mb-10">
+          <div className="flex items-center gap-2 px-2 mb-4">
+            <Clock size={14} className="text-primary" />
+            <h4 className="text-[11px] font-black text-primary uppercase tracking-widest">Starting Soon</h4>
+          </div>
+          <div className="grid grid-cols-1 gap-6">
+            {startingSoonActivities.map(activity => (
+              <ActivityCard 
+                key={activity.id} 
+                ref={el => { cardRefs.current[activity.id] = el; }}
+                activity={activity} 
+                isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
+                onHover={onHoverActivity}
+                onClick={onCardClick}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 4. Trending This Week */}
+      {trendingActivities && trendingActivities.length > 0 && (
+        <div className="mb-10">
+          <div className="flex items-center justify-between px-2 mb-4">
+            <h4 className="text-sm font-black text-text-primary uppercase tracking-tight">Trending This Week</h4>
+          </div>
+          <div className="flex overflow-x-auto gap-4 pb-4 px-2 custom-scrollbar snap-x snap-mandatory">
+            {trendingActivities.map(activity => (
+              <div key={activity.id} className="min-w-[280px] w-[85%] max-w-[320px] shrink-0 snap-center">
+                <ActivityCard 
+                  ref={el => { cardRefs.current[activity.id] = el; }}
+                  activity={activity} 
+                  isActive={activeActivityId === activity.id || hoveredActivityId === activity.id}
+                  onHover={onHoverActivity}
+                  onClick={onCardClick}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 5. Nearby Activities */}
+      <div className="flex items-center justify-between px-2 mb-4">
+        <p className="text-[9px] font-black text-text-secondary uppercase tracking-[0.2em]">Nearby Activities</p>
+        {queryParam && <p className="text-[9px] font-bold text-primary uppercase italic">"{queryParam}"</p>}
+      </div>
+
+      {generalActivities.length > 0 && (
         <div className="grid grid-cols-1 gap-6">
-          {activities.filter(a => !a.is_urgent).map(activity => (
+          {generalActivities.map(activity => (
             <ActivityCard 
               key={activity.id} 
               ref={el => { cardRefs.current[activity.id] = el; }}

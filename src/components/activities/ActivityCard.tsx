@@ -10,6 +10,7 @@ export interface ActivitySummary {
   id: string;
   title: string;
   category: string;
+  sub_category?: string;
   start_time: string;
   max_participants: number;
   approved_count: number;
@@ -19,6 +20,7 @@ export interface ActivitySummary {
   host_username?: string;
   username?: string;
   host_display_name?: string;
+  club_id?: string | null;
 }
 
 interface ActivityCardProps {
@@ -87,13 +89,34 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
               {countdownText}
             </div>
           )}
+          {activity.club_id && (
+            <div className="bg-white/95 backdrop-blur-md text-[#064E3B] text-[11px] font-semibold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm border border-[#064E3B]/10">
+              <ShieldCheck size={12} />
+              Club Event
+            </div>
+          )}
         </div>
       </div>
 
       <CardContent className="p-5 space-y-4 pt-5">
-        <h3 className="text-lg font-semibold text-text-primary line-clamp-1 leading-tight tracking-tight group-hover:text-primary transition-colors">
-          {activity.title}
-        </h3>
+        <div className="flex justify-between items-start gap-3">
+          <h3 className="text-lg font-semibold text-text-primary line-clamp-2 leading-tight tracking-tight group-hover:text-primary transition-colors flex-1">
+            {activity.title}
+          </h3>
+          <span className="shrink-0 px-2.5 py-1.5 rounded bg-surface-dim text-[9px] font-black uppercase tracking-widest text-text-secondary border border-surface flex items-center gap-1.5">
+            <span className="text-[12px] leading-none">{
+              {
+                SPORTS: '🏏',
+                SOCIAL: '☕',
+                PARTY: '🎉',
+                ENTERTAINMENT: '🎬',
+                TRAVEL: '🏕',
+                LIFESTYLE: '🧘'
+              }[activity.category] || '📌'
+            }</span>
+            <span>{activity.sub_category || activity.category}</span>
+          </span>
+        </div>
 
         <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-text-secondary">
           <div className="flex items-center gap-1.5">
