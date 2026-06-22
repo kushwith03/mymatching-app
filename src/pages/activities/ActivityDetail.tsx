@@ -176,7 +176,7 @@ export default function ActivityDetail() {
                     />
                   </div>
                 )}
-                <ActivityDetailHeader title={activityData.title} category={activityData.category} startTime={startTime} venueLocality={activityData.venue_locality} />
+                <ActivityDetailHeader title={activityData.title} category={activityData.category} subCategory={activityData.sub_category} startTime={startTime} venueLocality={activityData.venue_locality} />
                 {isHost && (
                   <div className="hidden lg:block mt-8">
                     <HostControls 

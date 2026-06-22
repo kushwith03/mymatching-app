@@ -78,6 +78,7 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
         <ActivityImage 
           title={activity.title} 
           category={activity.category} 
+          subCategory={activity.sub_category}
           className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700" 
         />
         
