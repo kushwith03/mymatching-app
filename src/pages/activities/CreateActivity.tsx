@@ -143,7 +143,7 @@ export default function CreateActivity() {
 
                     <button 
                       type="submit"
-                      disabled={loading}
+                      disabled={loading || isBelowTier2}
                       className="w-full bg-white text-[#064E3B] py-4 rounded-[24px] font-semibold shadow-md hover:bg-gray-50 transition-all text-sm flex items-center justify-center gap-3 disabled:opacity-50"
                     >
                       {loading ? (

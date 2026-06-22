@@ -27,38 +27,41 @@ const PLACEHOLDER_MAP: Record<string, string> = {
   lifestyle: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&q=80&w=800',
 };
 
+const KEYWORD_MAPPINGS = [
+  { keywords: ['cricket'], image: PLACEHOLDER_MAP.cricket },
+  { keywords: ['football', 'soccer'], image: PLACEHOLDER_MAP.football },
+  { keywords: ['basketball'], image: PLACEHOLDER_MAP.basketball },
+  { keywords: ['tennis'], image: PLACEHOLDER_MAP.tennis },
+  { keywords: ['badminton'], image: PLACEHOLDER_MAP.badminton },
+  { keywords: ['trek', 'hike'], image: PLACEHOLDER_MAP.trekking },
+  { keywords: ['run', 'jog'], image: PLACEHOLDER_MAP.running },
+  { keywords: ['party'], image: PLACEHOLDER_MAP.party },
+  { keywords: ['meetup', 'talk', 'startup'], image: PLACEHOLDER_MAP.meetup },
+  { keywords: ['travel', 'trip'], image: PLACEHOLDER_MAP.travel },
+  { keywords: ['study', 'work', 'code'], image: PLACEHOLDER_MAP.study },
+];
+
 export default function ActivityImage({ title, category, subCategory, className }: ActivityImageProps) {
   const imageUrl = useMemo(() => {
     const lowerTitle = title.toLowerCase();
     
     if (lowerTitle.includes('broken test')) return 'https://this-image-does-not-exist.com/404.jpg';
 
+    const findImage = (text: string) => {
+      const lowerText = text.toLowerCase();
+      const match = KEYWORD_MAPPINGS.find(m => m.keywords.some(k => lowerText.includes(k)));
+      return match?.image;
+    };
+
     // 1. Explicit Sub-Category Match (Highest Priority)
     if (subCategory) {
-      const lowerSub = subCategory.toLowerCase();
-      if (lowerSub.includes('cricket')) return PLACEHOLDER_MAP.cricket;
-      if (lowerSub.includes('football')) return PLACEHOLDER_MAP.football;
-      if (lowerSub.includes('basketball')) return PLACEHOLDER_MAP.basketball;
-      if (lowerSub.includes('tennis')) return PLACEHOLDER_MAP.tennis;
-      if (lowerSub.includes('badminton')) return PLACEHOLDER_MAP.badminton;
-      if (lowerSub.includes('trek')) return PLACEHOLDER_MAP.trekking;
-      if (lowerSub.includes('run')) return PLACEHOLDER_MAP.running;
-      if (lowerSub.includes('party')) return PLACEHOLDER_MAP.party;
-      if (lowerSub.includes('meetup')) return PLACEHOLDER_MAP.meetup;
-      if (lowerSub.includes('travel')) return PLACEHOLDER_MAP.travel;
+      const subMatch = findImage(subCategory);
+      if (subMatch) return subMatch;
     }
 
     // 2. Title Match (Fallback if sub-category is "Other" or missing)
-    if (lowerTitle.includes('trek') || lowerTitle.includes('hike')) return PLACEHOLDER_MAP.trekking;
-    if (lowerTitle.includes('run') || lowerTitle.includes('jog')) return PLACEHOLDER_MAP.running;
-    if (lowerTitle.includes('cricket')) return PLACEHOLDER_MAP.cricket;
-    if (lowerTitle.includes('basketball')) return PLACEHOLDER_MAP.basketball;
-    if (lowerTitle.includes('badminton')) return PLACEHOLDER_MAP.badminton;
-    if (lowerTitle.includes('football')) return PLACEHOLDER_MAP.football;
-    if (lowerTitle.includes('tennis')) return PLACEHOLDER_MAP.tennis;
-    if (lowerTitle.includes('study') || lowerTitle.includes('work') || lowerTitle.includes('code')) return PLACEHOLDER_MAP.study;
-    if (lowerTitle.includes('meetup') || lowerTitle.includes('talk') || lowerTitle.includes('startup')) return PLACEHOLDER_MAP.meetup;
-    if (lowerTitle.includes('travel') || lowerTitle.includes('trip')) return PLACEHOLDER_MAP.travel;
+    const titleMatch = findImage(title);
+    if (titleMatch) return titleMatch;
     
     // 3. Category Match (Lowest Priority)
     const catKey = category.toLowerCase();
