@@ -4,6 +4,7 @@ import api from '@/lib/api';
 import { ChevronLeft, ShieldAlert, Loader2, Save, Info } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import ActivityFormSections from './components/ActivityFormSections';
+import { validateActivityTimes } from '@/lib/validation';
 
 export default function CreateActivity() {
   const navigate = useNavigate();
@@ -44,10 +45,20 @@ export default function CreateActivity() {
         delete payload.venue_locality;
       }
       
+      const startDate = new Date(formData.start_time);
+      const endDate = new Date(formData.end_time);
+      
+      const timeError = validateActivityTimes(startDate, endDate);
+      if (timeError) {
+        setError(timeError);
+        setLoading(false);
+        return;
+      }
+      
       const { data } = await api.post('/activities', {
         ...payload,
-        start_time: new Date(formData.start_time),
-        end_time: new Date(formData.end_time),
+        start_time: startDate,
+        end_time: endDate,
       });
       navigate(`/activities/${data.activity.id}`);
     } catch (err: any) {
@@ -84,10 +95,10 @@ export default function CreateActivity() {
                   <div className="p-8 lg:p-10 bg-amber-50 border border-amber-100 rounded-[24px] lg:rounded-[40px] space-y-4 shadow-soft">
                     <div className="flex items-center gap-3 text-amber-600">
                       <ShieldAlert size={28} />
-                      <h4 className="text-sm font-black uppercase tracking-widest">Aadhaar Required</h4>
+                      <h4 className="text-sm font-black uppercase tracking-widest">Get Verified (Recommended)</h4>
                     </div>
                     <p className="text-xs text-amber-700 font-bold uppercase leading-loose">
-                      To ensure marketplace safety, all hosts must be Government ID verified (Tier 2).
+                      Build trust and attract more participants by verifying your Government ID. It is required to host activities!
                     </p>
                     <Link to="/profile" className="block w-full text-center py-4 bg-amber-600 text-white rounded-2xl font-semibold text-sm shadow-md shadow-amber-200/50">
                       Get Verified
