@@ -4,6 +4,7 @@ import api from '@/lib/api';
 import { ChevronLeft, ShieldAlert, Loader2, Save, Info } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import ActivityFormSections from './components/ActivityFormSections';
+import { validateActivityTimes } from '@/lib/validation';
 
 export default function CreateActivity() {
   const navigate = useNavigate();
@@ -47,8 +48,9 @@ export default function CreateActivity() {
       const startDate = new Date(formData.start_time);
       const endDate = new Date(formData.end_time);
       
-      if (endDate.getTime() <= startDate.getTime()) {
-        setError('End time must be later than the start time.');
+      const timeError = validateActivityTimes(startDate, endDate);
+      if (timeError) {
+        setError(timeError);
         setLoading(false);
         return;
       }
@@ -96,7 +98,7 @@ export default function CreateActivity() {
                       <h4 className="text-sm font-black uppercase tracking-widest">Get Verified (Recommended)</h4>
                     </div>
                     <p className="text-xs text-amber-700 font-bold uppercase leading-loose">
-                      Build trust and attract more participants by verifying your Government ID. It's not required to host, but highly recommended!
+                      Build trust and attract more participants by verifying your Government ID. It is required to host activities!
                     </p>
                     <Link to="/profile" className="block w-full text-center py-4 bg-amber-600 text-white rounded-2xl font-semibold text-sm shadow-md shadow-amber-200/50">
                       Get Verified
@@ -132,7 +134,7 @@ export default function CreateActivity() {
 
                     <button 
                       type="submit"
-                      disabled={loading}
+                      disabled={loading || isBelowTier2}
                       className="w-full bg-white text-[#064E3B] py-4 rounded-[24px] font-semibold shadow-md hover:bg-gray-50 transition-all text-sm flex items-center justify-center gap-3 disabled:opacity-50"
                     >
                       {loading ? (
