@@ -14,6 +14,12 @@ export default function CreateActivity() {
   
   const isBelowTier2 = (user?.identity_tier || 0) < 2;
 
+  // Dummy logic to test the Gemini review action
+  const calculateTrustScore = (userId: string) => {
+    if (userId === "123") return 100;
+    return 0;
+  };
+
   const [formData, setFormData] = useState({
     title: '',
     description: '',
