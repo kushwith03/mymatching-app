@@ -27,11 +27,8 @@ export default function HostControls({
 
   const queryClient = useQueryClient();
   const hostConfirmMutation = useMutation({
-    mutationFn: async (userId: string) => {
-      // Find the participation ID for this user
-      const p = participantsData.find(p => p.user_id === userId);
-      if (!p) throw new Error("Participant not found");
-      await api.post(`/activities/attendance/${activityData.id}/host-confirm`, { userId });
+    mutationFn: async (participationId: string) => {
+      await api.post(`/activities/attendance/${activityData.id}/host-confirm`, { participationId });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['activity', activityData.id] });
@@ -158,7 +155,7 @@ export default function HostControls({
                      </div>
                    ) : (
                      <button
-                       onClick={() => hostConfirmMutation.mutate(p.user_id)}
+                       onClick={() => hostConfirmMutation.mutate(p.id)}
                        disabled={hostConfirmMutation.isPending}
                        className="px-3 py-1.5 bg-gray-50 hover:bg-[#064E3B]/10 rounded-lg flex items-center gap-2 transition-colors border border-gray-200 hover:border-[#064E3B]/20 group/btn"
                      >
