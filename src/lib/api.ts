@@ -24,9 +24,12 @@ api.interceptors.response.use(
       try {
         await api.post('/auth/refresh');
         return api(originalRequest);
-      } catch (refreshError) {
-        // Clear auth state and redirect to login if refresh fails
-        useAuthStore.getState().logout();
+      } catch (refreshError: any) {
+        // Only clear auth state if the refresh explicitly failed (e.g. 401/403), 
+        // not if the server is just temporarily offline (Network Error / 5xx)
+        if (refreshError.response && refreshError.response.status >= 400 && refreshError.response.status < 500) {
+          useAuthStore.getState().logout();
+        }
         return Promise.reject(refreshError);
       }
     }

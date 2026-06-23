@@ -28,16 +28,49 @@ const CATEGORY_ICONS: Record<string, string> = {
   TREKKING: '🥾',
   STUDY: '📚',
   MEETUP: '🤝',
+  BASKETBALL: '🏀',
+  FOOTBALL: '⚽',
+  TENNIS: '🎾',
+  VOLLEYBALL: '🏐',
+  TABLE_TENNIS: '🏓',
+  CYCLING: '🚴',
+  SWIMMING: '🏊',
+  YOGA: '🧘',
+  GYM: '💪',
+  GAMING: '🎮',
+  BOARD_GAMES: '🎲',
+  MUSIC: '🎵',
+  MOVIES: '🎬',
+  PARTY: '🍻',
+  LIFESTYLE: '🛋️',
+  SOCIAL: '💬',
+  ENTERTAINMENT: '🎭',
+  SPORTS: '🏆',
+  OTHER: '📍',
 };
 
-const getCategoryIcon = (title: string, category: string) => {
+const getCategoryIcon = (title: string, category: string, subCategory?: string) => {
+  const sub = subCategory?.toUpperCase().replace(/\s+/g, '_') || '';
+  if (CATEGORY_ICONS[sub]) return CATEGORY_ICONS[sub];
+
   const t = title.toLowerCase();
   if (t.includes('badminton')) return CATEGORY_ICONS.BADMINTON;
   if (t.includes('cricket')) return CATEGORY_ICONS.CRICKET;
+  if (t.includes('football') || t.includes('soccer')) return CATEGORY_ICONS.FOOTBALL;
+  if (t.includes('basketball') || t.includes('hoops')) return CATEGORY_ICONS.BASKETBALL;
+  if (t.includes('tennis')) return CATEGORY_ICONS.TENNIS;
+  if (t.includes('volleyball')) return CATEGORY_ICONS.VOLLEYBALL;
+  if (t.includes('ping pong') || t.includes('table tennis')) return CATEGORY_ICONS.TABLE_TENNIS;
   if (t.includes('run') || t.includes('jog')) return CATEGORY_ICONS.RUNNING;
+  if (t.includes('cycle') || t.includes('bike')) return CATEGORY_ICONS.CYCLING;
+  if (t.includes('swim')) return CATEGORY_ICONS.SWIMMING;
+  if (t.includes('yoga') || t.includes('meditat')) return CATEGORY_ICONS.YOGA;
+  if (t.includes('gym') || t.includes('workout') || t.includes('lift')) return CATEGORY_ICONS.GYM;
   if (t.includes('trek') || t.includes('hike')) return CATEGORY_ICONS.TREKKING;
   if (t.includes('study') || t.includes('work') || t.includes('code')) return CATEGORY_ICONS.STUDY;
-  if (t.includes('meetup') || t.includes('talk')) return CATEGORY_ICONS.MEETUP;
+  if (t.includes('game') || t.includes('play')) return CATEGORY_ICONS.GAMING;
+  if (t.includes('meetup') || t.includes('talk') || t.includes('hang')) return CATEGORY_ICONS.MEETUP;
+  
   return CATEGORY_ICONS[category.toUpperCase()] || '📍';
 };
 
@@ -48,7 +81,7 @@ export default function ActivityMarker({ activity, isActive, onHover, onClick, m
   const position = parsePoint(activity.location_blurred);
   if (!position) return null;
 
-  const categoryIcon = getCategoryIcon(activity.title, activity.category);
+  const categoryIcon = getCategoryIcon(activity.title, activity.category, activity.sub_category);
   const spotsLeft = activity.max_participants - activity.approved_count;
   const isNew = activity.approved_count === 0;
 
@@ -88,7 +121,7 @@ export default function ActivityMarker({ activity, isActive, onHover, onClick, m
       <Popup className="activity-discovery-popup" minWidth={320}>
         <div className="overflow-hidden rounded-2xl bg-white">
           <div className="relative h-36 w-full">
-            <ActivityImage title={activity.title} category={activity.category} className="h-full w-full object-cover" />
+            <ActivityImage title={activity.title} category={activity.category} subCategory={activity.sub_category} className="h-full w-full object-cover" />
             <div className="absolute top-4 left-4 flex gap-2">
                {isNew && <span className="px-2.5 py-1 bg-[#064E3B] text-[9px] font-bold text-white uppercase tracking-widest rounded-lg shadow-lg">New Activity</span>}
             </div>

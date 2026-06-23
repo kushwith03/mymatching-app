@@ -5,14 +5,15 @@ interface ActivityDetailHeaderProps {
   title: string;
   category: string;
   startTime: Date;
+  subCategory?: string;
   venueLocality?: string;
 }
 
-export default function ActivityDetailHeader({ title, category, startTime, venueLocality }: ActivityDetailHeaderProps) {
+export default function ActivityDetailHeader({ title, category, subCategory, startTime, venueLocality }: ActivityDetailHeaderProps) {
   return (
     <>
       <div className="relative aspect-video lg:aspect-[21/9] w-full rounded-[24px] lg:rounded-[32px] overflow-hidden shadow-soft-xl bg-gray-200">
-        <ActivityImage title={title} category={category} className="w-full h-full object-cover" />
+        <ActivityImage title={title} category={category} subCategory={subCategory} className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
       </div>
 

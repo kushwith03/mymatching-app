@@ -62,7 +62,16 @@ export default function CreateActivity() {
       });
       navigate(`/activities/${data.activity.id}`);
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to launch activity');
+      let errorMessage = err.response?.data?.error || 'Failed to launch activity';
+      try {
+        const parsedError = JSON.parse(errorMessage);
+        if (Array.isArray(parsedError)) {
+          errorMessage = parsedError.map((e: any) => e.message).join(' • ');
+        }
+      } catch (e) {
+        // Not a JSON string, leave it as is
+      }
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -98,7 +107,7 @@ export default function CreateActivity() {
                       <h4 className="text-sm font-black uppercase tracking-widest">Get Verified (Recommended)</h4>
                     </div>
                     <p className="text-xs text-amber-700 font-bold uppercase leading-loose">
-                      Build trust and attract more participants by verifying your Government ID. It is required to host activities!
+                      Build trust and attract more participants by verifying your Government ID. It is highly recommended for hosting activities!
                     </p>
                     <Link to="/profile" className="block w-full text-center py-4 bg-amber-600 text-white rounded-2xl font-semibold text-sm shadow-md shadow-amber-200/50">
                       Get Verified
