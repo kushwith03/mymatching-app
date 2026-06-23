@@ -6,6 +6,7 @@ interface ActivityDetailHeaderProps {
   category: string;
   startTime: Date;
   subCategory?: string;
+  venueLocality?: string;
 }
 
 export default function ActivityDetailHeader({ title, category, subCategory, startTime, venueLocality }: ActivityDetailHeaderProps) {
