@@ -60,9 +60,6 @@ export default function ProfileSettings() {
             user={user}
             phone={phone}
             setPhone={setPhone}
-            loading={false}
-            onVerifyPhone={() => {}}
-            error=""
           />
         </div>
 

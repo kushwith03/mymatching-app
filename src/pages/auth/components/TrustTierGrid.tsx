@@ -16,12 +16,9 @@ interface TrustTierGridProps {
   user: any;
   phone: string;
   setPhone: (phone: string) => void;
-  loading: boolean;
-  onVerifyPhone: (e: React.FormEvent) => void;
-  error: string;
 }
 
-export default function TrustTierGrid({ user, phone, setPhone, loading, onVerifyPhone, error }: TrustTierGridProps) {
+export default function TrustTierGrid({ user, phone, setPhone }: TrustTierGridProps) {
   const isGoogleVerified = !!user?.primary_email;
   const isPhoneVerified = !!user?.phone_number;
   const isGovVerified = user?.verification_details?.status === 'VERIFIED';
@@ -34,7 +31,6 @@ export default function TrustTierGrid({ user, phone, setPhone, loading, onVerify
   const [isVerifying, setIsVerifying] = useState(false);
   const [inlineError, setInlineError] = useState('');
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
-  const isSubmitting = useRef(false);
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const { setUser } = useAuthStore();
   const queryClient = useQueryClient();
