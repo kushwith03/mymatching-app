@@ -148,6 +148,7 @@ export default function TrustTierGrid({ user, phone, setPhone }: TrustTierGridPr
                     +91
                   </div>
                   <input 
+                    id="phone-verification-input"
                     type="tel" 
                     inputMode="numeric"
                     placeholder="00000 00000"
