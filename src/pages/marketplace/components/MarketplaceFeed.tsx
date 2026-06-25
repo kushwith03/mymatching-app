@@ -1,6 +1,5 @@
 import { MutableRefObject } from 'react';
 import { Search, AlertCircle, Clock } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import ActivityCard, { ActivitySummary } from '@/components/activities/ActivityCard';
 import ActivityCardSkeleton from '@/components/activities/ActivityCardSkeleton';
 import ServerWakeupMessage from '@/components/ui/ServerWakeupMessage';
