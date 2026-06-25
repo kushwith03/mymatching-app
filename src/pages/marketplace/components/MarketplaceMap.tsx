@@ -4,6 +4,7 @@ import L from 'leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import MapZoomControls from './MapZoomControls';
 import MapEmptyOverlay from './MapEmptyOverlay';
+import MapErrorOverlay from './MapErrorOverlay';
 import ActivityMarker from './ActivityMarker';
 import MapSkeleton from '@/components/ui/MapSkeleton';
 import ServerWakeupMessage from '@/components/ui/ServerWakeupMessage';
@@ -11,6 +12,7 @@ import ServerWakeupMessage from '@/components/ui/ServerWakeupMessage';
 interface MarketplaceMapProps {
   activities: any[];
   isLoading?: boolean;
+  error?: Error | null;
   userLocation?: { lat: number; lng: number };
   activeActivityId?: string | null;
   hoveredActivityId?: string | null;
@@ -77,7 +79,7 @@ function MapController({ activities, activeActivityId }: { activities: any[], ac
   return null;
 }
 
-export default function MarketplaceMap({ activities, isLoading, activeActivityId, hoveredActivityId, onActivityHover, onMarkerClick }: MarketplaceMapProps) {
+export default function MarketplaceMap({ activities, isLoading, error, activeActivityId, hoveredActivityId, onActivityHover, onMarkerClick }: MarketplaceMapProps) {
   const markerRefs = useRef<Record<string, L.Marker | null>>({});
   const prevActiveRef = useRef(activeActivityId);
 
@@ -127,7 +129,8 @@ export default function MarketplaceMap({ activities, isLoading, activeActivityId
         {isLoading && <ServerWakeupMessage />}
       </div>
 
-      <MapEmptyOverlay isVisible={!isLoading && activities.length === 0} />
+      <MapErrorOverlay isVisible={!!error} />
+      <MapEmptyOverlay isVisible={!isLoading && !error && activities.length === 0} />
       <div className="h-full w-full rounded-none overflow-hidden relative z-10">
         <MapContainer 
           center={[12.9716, 77.5946]} zoom={13} scrollWheelZoom={true} zoomControl={false}

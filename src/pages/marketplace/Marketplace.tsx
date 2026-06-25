@@ -225,6 +225,7 @@ export default function Marketplace() {
           <MemoizedMap 
             activities={activities} 
             isLoading={isLoading}
+            error={error as Error | null}
             userLocation={filters.lat && filters.lng ? { lat: filters.lat, lng: filters.lng } : undefined}
             activeActivityId={activeActivityId}
             hoveredActivityId={hoveredActivityId}

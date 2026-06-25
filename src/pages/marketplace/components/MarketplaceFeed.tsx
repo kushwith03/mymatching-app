@@ -61,17 +61,22 @@ export default function MarketplaceFeed({
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 px-10">
-        <div className="w-16 h-16 bg-destructive-red/10 rounded-full flex items-center justify-center text-destructive-red">
-          <AlertCircle size={32} />
+      <div className="flex flex-col items-center justify-center py-20 px-6">
+        <div className="bg-white p-12 rounded-3xl shadow-xl shadow-black/[0.03] border border-[#E5E7EB] text-center space-y-6 max-w-sm w-full animate-in zoom-in-95 duration-500">
+          <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto text-red-400">
+             <AlertCircle size={40} />
+          </div>
+          <div className="space-y-2">
+            <h4 className="text-xl font-bold text-gray-900 uppercase tracking-tight">Connection Failed</h4>
+            <p className="text-[10px] text-gray-500 font-bold leading-relaxed uppercase tracking-widest">Please contact the developer.</p>
+          </div>
+          <button 
+            onClick={onRefetch} 
+            className="inline-block bg-red-50 text-red-600 px-10 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-red-100 transition-all shadow-xl shadow-red-500/10"
+          >
+            Retry Connection
+          </button>
         </div>
-        <div className="space-y-1">
-          <p className="font-bold text-text-primary uppercase tracking-tight text-sm">Sync Failure</p>
-          <p className="text-[10px] text-text-secondary leading-relaxed">We could not sync with the activity registry.</p>
-        </div>
-        <Button variant="secondary" onClick={onRefetch} className="mt-4">
-          Retry
-        </Button>
       </div>
     );
   }
