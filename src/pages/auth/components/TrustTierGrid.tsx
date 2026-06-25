@@ -1,12 +1,11 @@
 import { Phone, Check } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { useState, useRef, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useAuthStore } from '@/store/authStore';
 import api from '@/lib/api';
 import { auth } from '@/lib/firebase';
-import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult } from 'firebase/auth';
-import { useAuthStore } from '@/store/authStore';
-import { useQueryClient } from '@tanstack/react-query';
+import { usePhoneVerification } from '../hooks/usePhoneVerification';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -25,83 +24,24 @@ export default function TrustTierGrid({ user, phone, setPhone }: TrustTierGridPr
   const isFullyTier2 = isGovVerified && isPhoneVerified;
   const currentTier = user?.identity_tier ?? 0;
 
-  // Inline OTP state
-  const [step, setStep] = useState(1);
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
-  const [isVerifying, setIsVerifying] = useState(false);
-  const [inlineError, setInlineError] = useState('');
-  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
-  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
+  const {
+    step,
+    setStep,
+    otp,
+    setOtp,
+    isVerifying,
+    setIsVerifying,
+    inlineError,
+    setInlineError,
+    confirmationResult,
+    inputRefs,
+    handleRequestOtp,
+    handleOtpChange,
+    handleKeyDown
+  } = usePhoneVerification(auth);
+
   const { setUser } = useAuthStore();
   const queryClient = useQueryClient();
-
-  useEffect(() => {
-    let recaptchaVerifier: RecaptchaVerifier | null = null;
-    
-    if (!isPhoneVerified && step === 1) {
-      if (window.recaptchaVerifier) {
-        try { window.recaptchaVerifier.clear(); } catch (e) {}
-        window.recaptchaVerifier = null;
-      }
-      
-      const timer = setTimeout(() => {
-        try {
-          recaptchaVerifier = new RecaptchaVerifier(auth, 'inline-recaptcha-container', {
-            size: 'invisible',
-          });
-          window.recaptchaVerifier = recaptchaVerifier;
-        } catch (err) {
-          console.error("Failed to initialize RecaptchaVerifier:", err);
-        }
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-    
-    return () => {
-      if (window.recaptchaVerifier) {
-        try { window.recaptchaVerifier.clear(); } catch (e) {}
-        window.recaptchaVerifier = null;
-      }
-    };
-  }, [isPhoneVerified, step]);
-
-  useEffect(() => {
-    if (step === 2 && inputRefs.current[0]) {
-      inputRefs.current[0].focus();
-    }
-  }, [step]);
-
-  const handleRequestOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!phone || phone.length < 10) {
-      setInlineError('Please enter a valid 10-digit phone number');
-      return;
-    }
-    
-    setIsVerifying(true);
-    setInlineError('');
-    
-    try {
-      const phoneNumberStr = `+91${phone}`;
-      const appVerifier = window.recaptchaVerifier;
-      const result = await signInWithPhoneNumber(auth, phoneNumberStr, appVerifier);
-      setConfirmationResult(result);
-      setStep(2);
-    } catch (err: any) {
-      console.error(err);
-      setInlineError(err.message || 'Failed to send verification code. Please try again.');
-      
-      if (window.recaptchaVerifier) {
-        window.recaptchaVerifier.render().then((widgetId: any) => {
-          if (window.grecaptcha) {
-            window.grecaptcha.reset(widgetId);
-          }
-        });
-      }
-    } finally {
-      setIsVerifying(false);
-    }
-  };
 
   const handleVerifyOtp = async (code: string) => {
     if (isVerifying) return;
@@ -128,42 +68,6 @@ export default function TrustTierGrid({ user, phone, setPhone }: TrustTierGridPr
       setInlineError(errorMsg);
     } finally {
       setIsVerifying(false);
-    }
-  };
-
-  const handleOtpChange = (index: number, value: string) => {
-    // Handle pasting a full 6-digit code
-    if (value.length >= 6) {
-      const pastedCode = value.replace(/\D/g, '').slice(0, 6);
-      if (pastedCode.length === 6) {
-        const newOtp = pastedCode.split('');
-        setOtp(newOtp);
-        inputRefs.current[5]?.focus();
-        handleVerifyOtp(pastedCode);
-        return;
-      }
-    }
-
-    const digit = value.replace(/\D/g, '').slice(-1);
-    if (!digit && value !== '') return;
-
-    const newOtp = [...otp];
-    newOtp[index] = digit;
-    setOtp(newOtp);
-
-    if (digit && index < 5) {
-      inputRefs.current[index + 1]?.focus();
-    }
-
-    const currentCode = newOtp.join('');
-    if (currentCode.length === 6) {
-      handleVerifyOtp(currentCode);
-    }
-  };
-
-  const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !otp[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
     }
   };
 
@@ -238,7 +142,7 @@ export default function TrustTierGrid({ user, phone, setPhone }: TrustTierGridPr
               <p className="text-[11px] text-amber-700/80 font-bold leading-relaxed uppercase tracking-tight">
                 Required to unlock marketplace hosting and reach high-trust status.
               </p>
-              <form onSubmit={handleRequestOtp} className="flex gap-2">
+              <form onSubmit={(e) => { e.preventDefault(); handleRequestOtp(phone); }} className="flex gap-2">
                 <div className="relative flex items-center flex-1 group">
                   <div className="absolute left-3 text-[10px] font-black text-amber-600/40 group-focus-within:text-amber-600 transition-colors border-r border-amber-100 pr-2 h-4 flex items-center select-none pointer-events-none">
                     +91
@@ -282,7 +186,7 @@ export default function TrustTierGrid({ user, phone, setPhone }: TrustTierGridPr
                     inputMode="numeric"
                     value={digit}
                     disabled={isVerifying}
-                    onChange={(e) => handleOtpChange(idx, e.target.value)}
+                    onChange={(e) => handleOtpChange(idx, e.target.value, handleVerifyOtp)}
                     onKeyDown={(e) => handleKeyDown(idx, e)}
                     className="w-10 h-12 border-2 border-amber-200 bg-white rounded-xl text-center text-lg font-black focus:border-amber-500 focus:ring-4 focus:ring-amber-50 outline-none transition-all disabled:opacity-50"
                     maxLength={1}
