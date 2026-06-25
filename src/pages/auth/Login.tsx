@@ -1,14 +1,29 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '@/lib/api';
+import { useAuthStore } from '@/store/authStore';
 
 export default function Login() {
-  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [username, setUsername] = useState('');
+  const [interests, setInterests] = useState<string[]>([]);
+  const [isRegister, setIsRegister] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [agreed, setAgreed] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const setUser = useAuthStore((state: any) => state.setUser);
+
+  const AVAILABLE_INTERESTS = ['Football', 'Tennis', 'Badminton', 'Running', 'Gym', 'Yoga', 'Reading', 'Gaming', 'Music', 'Photography'];
+
+  const toggleInterest = (interest: string) => {
+    setInterests(prev => 
+      prev.includes(interest) ? prev.filter(i => i !== interest) : [...prev, interest]
+    );
+  };
 
   useEffect(() => {
     const oauthError = searchParams.get('error');
@@ -22,13 +37,26 @@ export default function Login() {
     setLoading(true);
     setError('');
     try {
-      await api.post('/auth/request-otp', { phone });
-      navigate(`/auth/verify?phone=${encodeURIComponent(phone)}`);
+      if (isRegister) {
+        const { data } = await api.post('/auth/register', { 
+          email, 
+          password,
+          displayName,
+          username,
+          interests
+        });
+        setUser(data.user);
+        navigate('/');
+      } else {
+        const { data } = await api.post('/auth/login/email', { email, password });
+        setUser(data.user);
+        navigate('/');
+      }
     } catch (err: any) {
       const errorData = err.response?.data?.error;
       const errorMessage = typeof errorData === 'string' 
         ? errorData 
-        : errorData?.message || 'Failed to request OTP';
+        : errorData?.message || 'Authentication failed';
       setError(errorMessage);
     } finally {
       setLoading(false);
@@ -45,7 +73,9 @@ export default function Login() {
       <div className="bg-white p-10 rounded-lg shadow-2xl shadow-black/[0.03] border border-gray-100 w-full max-w-md space-y-10">
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-black text-trust-green uppercase tracking-tighter">MyMatching</h1>
-          <p className="text-xs font-bold text-trust-blue uppercase tracking-widest opacity-60">Identity Verification</p>
+          <p className="text-xs font-bold text-trust-blue uppercase tracking-widest opacity-60">
+            {isRegister ? 'Create an Account' : 'Welcome Back'}
+          </p>
         </div>
         
         <div className="space-y-6">
@@ -67,31 +97,96 @@ export default function Login() {
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-gray-100"></div>
             </div>
-            <span className="relative px-4 bg-white text-[10px] font-black text-gray-300 uppercase tracking-widest">or phone number</span>
+            <span className="relative px-4 bg-white text-[10px] font-black text-gray-300 uppercase tracking-widest">or email</span>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-2">
-              <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
-                India Mobile Number
-              </label>
-              <div className="relative flex items-center group">
-                <div className="absolute left-4 text-lg font-black text-trust-green/40 group-focus-within:text-trust-green transition-colors border-r border-gray-100 pr-3 h-6 flex items-center select-none">
-                  +91
-                </div>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
+                  Email Address
+                </label>
                 <input
-                  type="tel"
-                  inputMode="numeric"
-                  value={phone}
-                  onChange={(e) => {
-                    const val = e.target.value.replace(/\D/g, '').slice(0, 10);
-                    setPhone(val);
-                  }}
-                  placeholder="00000 00000"
-                  className="w-full pl-16 pr-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-lg tracking-widest"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
                   required
                 />
               </div>
+
+              <div className="space-y-2">
+                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
+                  Password
+                </label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
+                  required
+                  minLength={6}
+                />
+              </div>
+
+              {isRegister && (
+                <>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      placeholder="John Doe"
+                      className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
+                      Username
+                    </label>
+                    <input
+                      type="text"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="johndoe_99"
+                      className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
+                      required
+                      pattern="^[a-zA-Z0-9_]+$"
+                      title="Only letters, numbers, and underscores allowed"
+                    />
+                  </div>
+                  <div className="space-y-3 pt-2">
+                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
+                      Interests (Optional)
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {AVAILABLE_INTERESTS.map(interest => {
+                        const isSelected = interests.includes(interest);
+                        return (
+                          <button
+                            key={interest}
+                            type="button"
+                            onClick={() => toggleInterest(interest)}
+                            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                              isSelected 
+                                ? 'bg-trust-green text-white shadow-md shadow-trust-green/20' 
+                                : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                            }`}
+                          >
+                            {interest}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
 
             {error && (
@@ -102,11 +197,21 @@ export default function Login() {
 
             <button
               type="submit"
-              disabled={loading || !agreed || phone.length !== 10}
+              disabled={loading || !agreed || !email || !password || (isRegister && (!displayName || !username))}
               className="w-full bg-trust-green text-white py-5 rounded-lg font-black uppercase tracking-widest shadow-xl shadow-trust-green/20 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm"
             >
-              {loading ? 'Authenticating...' : 'Get Access Code'}
+              {loading ? 'Authenticating...' : (isRegister ? 'Sign Up' : 'Log In')}
             </button>
+            
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => setIsRegister(!isRegister)}
+                className="text-xs font-bold text-trust-blue hover:text-trust-green uppercase tracking-widest transition-colors"
+              >
+                {isRegister ? 'Already have an account? Log In' : 'Need an account? Sign Up'}
+              </button>
+            </div>
           </form>
         </div>
 
@@ -135,3 +240,4 @@ export default function Login() {
     </div>
   );
 }
+
