@@ -70,7 +70,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-6">
-      <div className="bg-white p-10 rounded-lg shadow-2xl shadow-black/[0.03] border border-gray-100 w-full max-w-md space-y-10">
+      <div className={`bg-white p-10 rounded-lg shadow-2xl shadow-black/[0.03] border border-gray-100 w-full ${isRegister ? 'max-w-lg' : 'max-w-md'} transition-all duration-500 space-y-10`}>
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-black text-trust-green uppercase tracking-tighter">MyMatching</h1>
           <p className="text-xs font-bold text-trust-blue uppercase tracking-widest opacity-60">
@@ -102,6 +102,39 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-4">
+              {isRegister && (
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      placeholder="Rahul"
+                      className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
+                      Username
+                    </label>
+                    <input
+                      type="text"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="rahul_99"
+                      className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
+                      required
+                      pattern="^[a-zA-Z0-9_]+$"
+                      title="Only letters, numbers, and underscores allowed"
+                    />
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-2">
                 <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
                   Email Address
@@ -132,60 +165,30 @@ export default function Login() {
               </div>
 
               {isRegister && (
-                <>
-                  <div className="space-y-2">
-                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder="John Doe"
-                      className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
-                      required
-                    />
+                <div className="space-y-3 pt-2">
+                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
+                    Interests (Optional)
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {AVAILABLE_INTERESTS.map(interest => {
+                      const isSelected = interests.includes(interest);
+                      return (
+                        <button
+                          key={interest}
+                          type="button"
+                          onClick={() => toggleInterest(interest)}
+                          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                            isSelected 
+                              ? 'bg-trust-green text-white shadow-md shadow-trust-green/20' 
+                              : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                          }`}
+                        >
+                          {interest}
+                        </button>
+                      );
+                    })}
                   </div>
-                  <div className="space-y-2">
-                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
-                      Username
-                    </label>
-                    <input
-                      type="text"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      placeholder="johndoe_99"
-                      className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
-                      required
-                      pattern="^[a-zA-Z0-9_]+$"
-                      title="Only letters, numbers, and underscores allowed"
-                    />
-                  </div>
-                  <div className="space-y-3 pt-2">
-                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
-                      Interests (Optional)
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      {AVAILABLE_INTERESTS.map(interest => {
-                        const isSelected = interests.includes(interest);
-                        return (
-                          <button
-                            key={interest}
-                            type="button"
-                            onClick={() => toggleInterest(interest)}
-                            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
-                              isSelected 
-                                ? 'bg-trust-green text-white shadow-md shadow-trust-green/20' 
-                                : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                            }`}
-                          >
-                            {interest}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </>
+                </div>
               )}
             </div>
 
@@ -203,13 +206,16 @@ export default function Login() {
               {loading ? 'Authenticating...' : (isRegister ? 'Sign Up' : 'Log In')}
             </button>
             
-            <div className="text-center">
+            <div className="text-center pt-2">
+              <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mr-2">
+                {isRegister ? 'Already have an account?' : 'Need an account?'}
+              </span>
               <button
                 type="button"
                 onClick={() => setIsRegister(!isRegister)}
-                className="text-xs font-bold text-trust-blue hover:text-trust-green uppercase tracking-widest transition-colors"
+                className="text-[11px] font-black text-trust-blue hover:text-trust-green underline decoration-2 underline-offset-4 uppercase tracking-widest transition-colors"
               >
-                {isRegister ? 'Already have an account? Log In' : 'Need an account? Sign Up'}
+                {isRegister ? 'Log In Here' : 'Sign Up Here'}
               </button>
             </div>
           </form>
