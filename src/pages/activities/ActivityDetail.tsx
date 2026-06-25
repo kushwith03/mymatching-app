@@ -118,7 +118,7 @@ export default function ActivityDetail() {
   const approvedParticipants = participantsData?.filter((p: any) => p.status === 'APPROVED') || [];
 
   const userScore = user ? parseFloat((user as any).reliability_score || '5.0') * 200 : 0;
-  const isTier0 = user ? !user.phone_number : false;
+
   const meetsScoreReq = !activityData.min_reliability_score || userScore >= activityData.min_reliability_score;
   const meetsTierReq = !activityData.require_identity_tier || (user?.identity_tier || 0) >= activityData.require_identity_tier;
   const canRequest = !!user && meetsScoreReq && meetsTierReq;
