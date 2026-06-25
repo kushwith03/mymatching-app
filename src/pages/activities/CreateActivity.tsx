@@ -128,10 +128,26 @@ export default function CreateActivity() {
                       </div>
                     )}
 
+                    {isBelowTier1 && (
+                      <div className="p-4 bg-amber-500/20 border border-amber-500/30 rounded-xl flex flex-col gap-3 text-amber-100 mb-6">
+                        <div className="flex gap-3">
+                          <ShieldAlert size={18} className="shrink-0 text-amber-400" />
+                          <p className="text-xs font-bold uppercase tracking-tight text-amber-400">Verification Required</p>
+                        </div>
+                        <p className="text-xs text-amber-100/80 font-medium">You must link a mobile number to host activities. This helps keep our community safe.</p>
+                        <Link 
+                          to="/trust/verify-phone" 
+                          className="bg-amber-400 text-amber-950 font-bold text-[10px] uppercase tracking-widest py-3 px-4 rounded-xl text-center mt-2 hover:bg-amber-300 transition-colors"
+                        >
+                          Verify Mobile Number
+                        </Link>
+                      </div>
+                    )}
+
                     <button 
                       type="submit"
                       disabled={loading || isBelowTier1}
-                      className="w-full bg-white text-[#064E3B] py-4 rounded-[24px] font-semibold shadow-md hover:bg-gray-50 transition-all text-sm flex items-center justify-center gap-3 disabled:opacity-50"
+                      className="w-full bg-white text-[#064E3B] py-4 rounded-[24px] font-semibold shadow-md hover:bg-gray-50 transition-all text-sm flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {loading ? (
                         <Loader2 className="animate-spin" size={20} />

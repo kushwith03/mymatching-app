@@ -3,6 +3,7 @@ import { Search, AlertCircle, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import ActivityCard, { ActivitySummary } from '@/components/activities/ActivityCard';
 import ActivityCardSkeleton from '@/components/activities/ActivityCardSkeleton';
+import ServerWakeupMessage from '@/components/ui/ServerWakeupMessage';
 import EmptyMarketplace from './EmptyMarketplace';
 import { useCategorizedActivities } from '@/hooks/useCategorizedActivities';
 
@@ -47,9 +48,12 @@ export default function MarketplaceFeed({
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-6 relative">
+        <ServerWakeupMessage />
         {[1, 2, 3].map(i => (
-          <ActivityCardSkeleton key={i} />
+          <div key={i} className={i > 1 ? "opacity-50" : ""}>
+            <ActivityCardSkeleton />
+          </div>
         ))}
       </div>
     );

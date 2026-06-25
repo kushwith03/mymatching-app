@@ -6,6 +6,7 @@ import MapZoomControls from './MapZoomControls';
 import MapEmptyOverlay from './MapEmptyOverlay';
 import ActivityMarker from './ActivityMarker';
 import MapSkeleton from '@/components/ui/MapSkeleton';
+import ServerWakeupMessage from '@/components/ui/ServerWakeupMessage';
 
 interface MarketplaceMapProps {
   activities: any[];
@@ -123,6 +124,7 @@ export default function MarketplaceMap({ activities, isLoading, activeActivityId
         }`}
       >
         <MapSkeleton />
+        {isLoading && <ServerWakeupMessage />}
       </div>
 
       <MapEmptyOverlay isVisible={!isLoading && activities.length === 0} />

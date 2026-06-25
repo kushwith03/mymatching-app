@@ -3,7 +3,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import Login from '@/pages/auth/Login';
-import VerifyOTP from '@/pages/auth/VerifyOTP';
 import Marketplace from '@/pages/marketplace/Marketplace';
 import ActivityDetail from '@/pages/activities/ActivityDetail';
 import CreateActivity from '@/pages/activities/CreateActivity';
@@ -21,6 +20,7 @@ import DirectMessage from '@/pages/messages/DirectMessage';
 import DiscoverClubs from './pages/clubs/DiscoverClubs';
 import CreateClub from './pages/clubs/CreateClub';
 import ClubProfile from './pages/clubs/ClubProfile';
+import VerifyPhone from '@/pages/trust/VerifyPhone';
 import React from 'react';
 
 const FriendsDirectory = React.lazy(() => import('./pages/friends/FriendsDirectory'));
@@ -45,7 +45,6 @@ function App() {
           <Routes>
             <Route path="/auth">
               <Route path="login" element={<Login />} />
-              <Route path="verify" element={<VerifyOTP />} />
               <Route index element={<Navigate to="/auth/login" replace />} />
             </Route>
 
@@ -84,6 +83,7 @@ function App() {
                 <Route path="/clubs/create" element={<CreateClub />} />
                 <Route path="/friends" element={<FriendsDirectory />} />
                 <Route path="trust" element={<TrustDashboard />} />
+                <Route path="trust/verify-phone" element={<VerifyPhone />} />
                 <Route path="trust/profile/:username" element={<TrustProfile />} />
                 <Route path="messages" element={<MessagesInbox />} />
                 <Route path="messages/dm/:roomId" element={<DirectMessage />} />
