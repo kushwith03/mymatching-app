@@ -1,7 +1,7 @@
 import { Phone, Check } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
 import api from '@/lib/api';
 import { auth } from '@/lib/firebase';
@@ -43,8 +43,19 @@ export default function TrustTierGrid({ user, phone, setPhone }: TrustTierGridPr
   const { setUser } = useAuthStore();
   const queryClient = useQueryClient();
 
+  const verifyFirebaseMutation = useMutation({
+    mutationFn: async (idToken: string) => {
+      const { data } = await api.post('/auth/firebase-login', { idToken });
+      return data.user;
+    },
+    onSuccess: (user) => {
+      setUser(user);
+      queryClient.invalidateQueries({ queryKey: ['trust-profile'] });
+    }
+  });
+
   const handleVerifyOtp = async (code: string) => {
-    if (isVerifying) return;
+    if (isVerifying || verifyFirebaseMutation.isPending) return;
     
     if (!confirmationResult) {
       setInlineError('Verification session expired. Please click "Change Number" and try again.');
@@ -57,25 +68,13 @@ export default function TrustTierGrid({ user, phone, setPhone }: TrustTierGridPr
     try {
       const result = await confirmationResult.confirm(code);
       const idToken = await result.user.getIdToken();
-      
-      const { data } = await api.post('/auth/firebase-login', { idToken });
-      setUser(data.user);
-      queryClient.invalidateQueries({ queryKey: ['trust-profile'] });
-      
+      await verifyFirebaseMutation.mutateAsync(idToken);
     } catch (err: any) {
       console.error('OTP Verification Error:', err);
       const errorMsg = err.response?.data?.error || err.message || 'Invalid verification code';
       setInlineError(errorMsg);
     } finally {
       setIsVerifying(false);
-    }
-  };
-
-  // Add an explicit submit function for the button
-  const manuallySubmitOtp = () => {
-    const code = otp.join('');
-    if (code.length === 6) {
-      handleVerifyOtp(code);
     }
   };
 
@@ -201,20 +200,11 @@ export default function TrustTierGrid({ user, phone, setPhone }: TrustTierGridPr
                     setOtp(['', '', '', '', '', '']);
                     setInlineError('');
                   }}
-                  disabled={isVerifying}
+                  disabled={isVerifying || verifyFirebaseMutation.isPending}
                   className="text-[10px] font-black text-amber-600 hover:text-amber-700 transition-colors uppercase tracking-[0.2em] underline decoration-amber-200 underline-offset-4"
                 >
                   Change Number
                 </button>
-                {otp.join('').length === 6 && (
-                  <button
-                    onClick={manuallySubmitOtp}
-                    disabled={isVerifying}
-                    className="px-4 py-2 bg-amber-600 text-white rounded-xl font-black uppercase tracking-widest text-[9px] shadow-lg shadow-amber-200/50 transition-all active:scale-[0.95] disabled:opacity-50"
-                  >
-                    {isVerifying ? 'Verifying...' : 'Submit Code'}
-                  </button>
-                )}
               </div>
             </div>
           )}

@@ -48,7 +48,7 @@ export function usePhoneVerification(auth: Auth) {
     } catch (err: any) {
       console.error(err);
       if (err.code === 'auth/billing-not-enabled') {
-        setInlineError('SMS requires a paid Firebase plan. Use a test number (e.g. 7022579580) and test OTP (e.g. 567878) instead.');
+        setInlineError('SMS verification is currently unavailable. Please try again later.');
       } else {
         setInlineError(err.message || 'Failed to send OTP. Try again.');
       }
