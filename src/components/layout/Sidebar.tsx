@@ -86,8 +86,8 @@ export const Sidebar = () => {
       {/* Top Section: Logo & Actions */}
       <div className="p-6 pb-2 space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center shadow-elevation-1">
-            <ShieldCheck size={18} className="text-white" />
+          <div className="w-8 h-8 flex items-center justify-center">
+            <img src="/favicon.svg" alt="MyMatching Logo" className="w-8 h-8 drop-shadow-sm" />
           </div>
           <h1 className="text-lg font-black text-text-primary tracking-tight">MyMatching</h1>
         </div>
