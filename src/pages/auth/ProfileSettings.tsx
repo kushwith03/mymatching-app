@@ -13,9 +13,7 @@ import ProfileInterests from './components/ProfileInterests';
 export default function ProfileSettings() {
   const { user, setUser } = useAuthStore();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
   const [phone, setPhone] = useState('');
-  const [error, setError] = useState('');
   const [isAadhaarModalOpen, setIsAadhaarModalOpen] = useState(false);
 
   const handleConnectGoogle = () => {
@@ -30,20 +28,6 @@ export default function ProfileSettings() {
       navigate('/auth/login');
     } catch (error) {
       console.error('Logout failed', error);
-    }
-  };
-
-  const handleVerifyPhone = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-    try {
-      await api.post('/auth/request-otp', { phone });
-      navigate(`/auth/verify?phone=${encodeURIComponent(phone)}`);
-    } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to request OTP');
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -76,9 +60,6 @@ export default function ProfileSettings() {
             user={user}
             phone={phone}
             setPhone={setPhone}
-            loading={loading}
-            onVerifyPhone={handleVerifyPhone}
-            error={error}
           />
         </div>
 
