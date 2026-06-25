@@ -68,7 +68,7 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
       onMouseEnter={() => onHover?.(activity.id)}
       onMouseLeave={() => onHover?.(null)}
       className={cn(
-        "overflow-hidden transition-all duration-500 cursor-pointer group hover:shadow-elevation-2 border-surface-dim",
+        "h-full flex flex-col overflow-hidden transition-all duration-500 cursor-pointer group hover:shadow-elevation-2 border-surface-dim",
         isActive && "ring-2 ring-primary shadow-elevation-3",
         activity.is_urgent && "animate-urgent-pulse border-destructive-red shadow-urgent ring-0"
       )}
@@ -99,8 +99,8 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
         </div>
       </div>
 
-      <CardContent className="p-5 space-y-4 pt-5">
-        <div className="flex justify-between items-start gap-3">
+      <CardContent className="p-5 flex flex-col flex-1 pt-5">
+        <div className="flex justify-between items-start gap-3 mb-4">
           <h3 className="text-lg font-semibold text-text-primary line-clamp-2 leading-tight tracking-tight group-hover:text-primary transition-colors flex-1">
             {activity.title}
           </h3>
@@ -119,7 +119,7 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-text-secondary">
+        <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-text-secondary mb-4">
           <div className="flex items-center gap-1.5">
             <Calendar size={15} className="group-hover:text-primary transition-colors opacity-70" />
             <span className="text-sm font-medium">
@@ -140,7 +140,7 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
           </div>
         </div>
 
-        <div className="pt-1">
+        <div className="mb-4">
           {spotsLeft <= 3 && spotsLeft > 0 ? (
             <div className="inline-flex items-center text-[12px] font-medium text-reliability-amber bg-reliability-amber/10 px-2 py-0.5 rounded-md">
               Only {spotsLeft} spots left
@@ -152,7 +152,7 @@ const ActivityCard = forwardRef<HTMLDivElement, ActivityCardProps>(({ activity, 
           )}
         </div>
 
-        <div className="pt-4 border-t border-surface-dim flex items-center justify-between">
+        <div className="pt-4 border-t border-surface-dim flex items-center justify-between mt-auto">
           <div className="flex items-center -space-x-2">
             {attendeeAvatars.map((_, i) => (
               <div key={i} className="w-8 h-8 rounded-full border-2 border-surface bg-surface-dim flex items-center justify-center text-[10px] font-bold text-text-secondary overflow-hidden shadow-sm">
