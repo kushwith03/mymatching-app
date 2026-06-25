@@ -121,11 +121,10 @@ export default function ActivityDetail() {
   const isTier0 = user ? !user.phone_number : false;
   const meetsScoreReq = !activityData.min_reliability_score || userScore >= activityData.min_reliability_score;
   const meetsTierReq = !activityData.require_identity_tier || (user?.identity_tier || 0) >= activityData.require_identity_tier;
-  const canRequest = !!user && !isTier0 && meetsScoreReq && meetsTierReq;
+  const canRequest = !!user && meetsScoreReq && meetsTierReq;
 
   const getRequirementLabel = () => {
     if (!user) return 'Log in to Join';
-    if (isTier0) return 'Verify Mobile to Join';
     if (!meetsScoreReq) return `Min Score ${activityData.min_reliability_score} Required`;
     if (!meetsTierReq) return `${activityData.require_identity_tier === 2 ? 'Gov ID' : 'Mobile'} Verification Required`;
     return null;
@@ -134,10 +133,6 @@ export default function ActivityDetail() {
   const handleJoinClick = () => {
     if (!user) {
       navigate('/auth/login');
-      return;
-    }
-    if (isTier0) {
-      navigate('/verify-identity');
       return;
     }
     setIsCommitModalOpen(true);
