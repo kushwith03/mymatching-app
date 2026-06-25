@@ -13,7 +13,6 @@ export default function CreateActivity() {
   const [error, setError] = useState('');
   
   const isBelowTier1 = (user?.identity_tier || 0) < 1;
-  const isBelowTier2 = (user?.identity_tier || 0) < 2;
 
   const [formData, setFormData] = useState({
     title: '',
@@ -101,20 +100,7 @@ export default function CreateActivity() {
           {/* Right Column: Protocol & Security */}
           <div className="col-span-12 lg:col-span-5">
             <div className="lg:sticky lg:top-32 space-y-8">
-                {isBelowTier2 && (
-                  <div className="p-8 lg:p-10 bg-amber-50 border border-amber-100 rounded-[24px] lg:rounded-[40px] space-y-4 shadow-soft">
-                    <div className="flex items-center gap-3 text-amber-600">
-                      <ShieldAlert size={28} />
-                      <h4 className="text-sm font-black uppercase tracking-widest">Get Verified (Recommended)</h4>
-                    </div>
-                    <p className="text-xs text-amber-700 font-bold uppercase leading-loose">
-                      Build trust and attract more participants by verifying your Government ID. It is highly recommended for hosting activities!
-                    </p>
-                    <Link to="/profile" className="block w-full text-center py-4 bg-amber-600 text-white rounded-2xl font-semibold text-sm shadow-md shadow-amber-200/50">
-                      Get Verified
-                    </Link>
-                  </div>
-                )}
+
 
                 <section className="p-8 lg:p-10 bg-[#064E3B] rounded-[24px] lg:rounded-[40px] text-white shadow-soft-xl space-y-8 relative overflow-hidden">
                   <div className="space-y-2 relative z-10">
