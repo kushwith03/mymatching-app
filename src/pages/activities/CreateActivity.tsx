@@ -12,6 +12,7 @@ export default function CreateActivity() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   
+  const isBelowTier1 = (user?.identity_tier || 0) < 1;
   const isBelowTier2 = (user?.identity_tier || 0) < 2;
 
   const [formData, setFormData] = useState({
@@ -143,7 +144,7 @@ export default function CreateActivity() {
 
                     <button 
                       type="submit"
-                      disabled={loading || isBelowTier2}
+                      disabled={loading || isBelowTier1}
                       className="w-full bg-white text-[#064E3B] py-4 rounded-[24px] font-semibold shadow-md hover:bg-gray-50 transition-all text-sm flex items-center justify-center gap-3 disabled:opacity-50"
                     >
                       {loading ? (
