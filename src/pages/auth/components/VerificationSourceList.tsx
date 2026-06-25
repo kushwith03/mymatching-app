@@ -6,7 +6,7 @@ function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-import { Link } from 'react-router-dom';
+
 
 interface VerificationSourceListProps {
   user: any;
@@ -73,7 +73,7 @@ export default function VerificationSourceList({ user, onConnectGoogle, onStartA
               <div className="flex items-center gap-1.5 text-trust-green font-black text-[10px] uppercase tracking-widest">
                 <Check size={14} /> Verified
               </div>
-              <Link to="/auth/verify-identity?action=change" className="text-[10px] font-black text-gray-400 hover:text-trust-green uppercase tracking-widest underline decoration-gray-300 underline-offset-2 transition-colors">Change</Link>
+              <button onClick={onStartPhoneVerification} className="text-[10px] font-black text-gray-400 hover:text-trust-green uppercase tracking-widest underline decoration-gray-300 underline-offset-2 transition-colors">Change</button>
             </div>
           ) : (
             <button onClick={onStartPhoneVerification} className="px-3 py-1.5 bg-amber-500 text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-md hover:opacity-90 transition-all text-center">Verify</button>

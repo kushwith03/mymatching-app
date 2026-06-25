@@ -15,7 +15,6 @@ import GroupDetail from './pages/groups/GroupDetail';
 import TrustDashboard from '@/pages/trust/TrustDashboard';
 import TrustProfile from '@/pages/trust/TrustProfile';
 import ProfileSettings from '@/pages/auth/ProfileSettings';
-import VerificationFlow from '@/pages/auth/VerificationFlow';
 import DirectMessage from '@/pages/messages/DirectMessage';
 import DiscoverClubs from './pages/clubs/DiscoverClubs';
 import CreateClub from './pages/clubs/CreateClub';
@@ -88,7 +87,6 @@ function App() {
                 <Route path="messages" element={<MessagesInbox />} />
                 <Route path="messages/dm/:roomId" element={<DirectMessage />} />
                 <Route path="profile" element={<ProfileSettings />} />
-                <Route path="verify-identity" element={<VerificationFlow />} />
                 <Route path="profile/:username" element={<TrustProfile />} />
                 <Route path="notifications" element={<Notifications />} />
               </Route>
