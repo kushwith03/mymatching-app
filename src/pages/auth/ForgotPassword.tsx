@@ -1,25 +1,21 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useMutation } from '@tanstack/react-query';
 import api from '@/lib/api';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [error, setError] = useState('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const mutation = useMutation({
+    mutationFn: async (emailAddress: string) => {
+      const { data } = await api.post('/auth/forgot-password', { email: emailAddress });
+      return data;
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setError('');
-    try {
-      await api.post('/auth/forgot-password', { email });
-      setSuccess(true);
-    } catch (err: any) {
-      setError(err.response?.data?.error || 'An error occurred. Please try again.');
-    } finally {
-      setLoading(false);
-    }
+    mutation.mutate(email);
   };
 
   return (
@@ -32,7 +28,7 @@ export default function ForgotPassword() {
           </p>
         </div>
 
-        {success ? (
+        {mutation.isSuccess ? (
           <div className="space-y-6 text-center">
             <div className="p-4 bg-green-50 border border-green-100 rounded-lg text-trust-green text-sm font-bold">
               If an account exists for that email, we have sent a password reset link. Please check your inbox.
@@ -57,18 +53,18 @@ export default function ForgotPassword() {
               />
             </div>
 
-            {error && (
+            {mutation.isError && (
               <div className="p-4 bg-red-50 border border-red-100 rounded-lg text-trust-red text-xs font-bold uppercase tracking-tight">
-                {error}
+                {(mutation.error as any).response?.data?.error || 'An error occurred. Please try again.'}
               </div>
             )}
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={mutation.isPending}
               className="w-full bg-trust-green text-white py-4 rounded-lg font-black uppercase tracking-widest text-xs hover:bg-trust-green-dark transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-trust-green/20"
             >
-              {loading ? 'Sending...' : 'Send Reset Link'}
+              {mutation.isPending ? 'Sending...' : 'Send Reset Link'}
             </button>
 
             <div className="text-center">
