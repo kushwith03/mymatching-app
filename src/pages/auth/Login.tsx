@@ -36,12 +36,12 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!agreed) {
+      setError('You must agree to the Terms of Service to continue');
+      termsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     if (isRegister) {
-      if (!agreed) {
-        setError('You must agree to the Terms of Service to continue');
-        termsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
       const passError = validatePassword(password);
       if (passError) {
         setError(passError);
@@ -78,7 +78,7 @@ export default function Login() {
   };
 
   const handleGoogleLogin = () => {
-    if (isRegister && !agreed) {
+    if (!agreed) {
       setError('You must agree to the Terms of Service to continue');
       termsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
@@ -254,23 +254,21 @@ export default function Login() {
         </div>
 
         <div className="space-y-3 pt-4 border-t border-gray-100" ref={termsRef}>
-          {isRegister && (
-            <label className="flex items-start gap-3 cursor-pointer group">
-              <input
-                type="checkbox"
-                checked={agreed}
-                onChange={(e) => setAgreed(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-trust-green focus:ring-trust-green transition-all cursor-pointer shrink-0"
-              />
-              <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest leading-relaxed select-none group-hover:text-gray-700 transition-colors">
-                I agree to the{' '}
-                <Link to="/legal/terms_of_service" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Terms of Service</Link>,{' '}
-                <Link to="/legal/privacy_policy" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Privacy Policy</Link>, and{' '}
-                <Link to="/legal/community_guidelines" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Community Guidelines</Link>.
-              </span>
-            </label>
-          )}
-          <div className={isRegister ? "pl-7" : "flex justify-center"}>
+          <label className="flex items-start gap-3 cursor-pointer group">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-trust-green focus:ring-trust-green transition-all cursor-pointer shrink-0"
+            />
+            <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest leading-relaxed select-none group-hover:text-gray-700 transition-colors">
+              I agree to the{' '}
+              <Link to="/legal/terms_of_service" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Terms of Service</Link>,{' '}
+              <Link to="/legal/privacy_policy" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Privacy Policy</Link>, and{' '}
+              <Link to="/legal/community_guidelines" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Community Guidelines</Link>.
+            </span>
+          </label>
+          <div className="pl-7">
             <Link to="/legal/safety_guidelines" className="text-[10px] font-bold text-gray-400 hover:text-trust-green uppercase tracking-widest transition-colors flex items-center gap-1 w-max">
               Safety Guidelines
             </Link>
