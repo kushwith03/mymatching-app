@@ -16,7 +16,7 @@ interface VerificationSourceListProps {
 }
 
 export default function VerificationSourceList({ user, onConnectGoogle, onStartAadhaar, onStartPhoneVerification }: VerificationSourceListProps) {
-  const isGoogleVerified = !!user?.primary_email;
+  const isGoogleVerified = !!user?.has_google_linked;
   const isPhoneVerified = !!user?.phone_number;
   const isGovVerified = user?.verification_details?.status === 'VERIFIED';
 
@@ -37,7 +37,7 @@ export default function VerificationSourceList({ user, onConnectGoogle, onStartA
             <div className="space-y-0.5 text-left">
               <p className="text-xs font-black text-gray-900 uppercase tracking-tight">Google Account</p>
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate max-w-[150px]">
-                {user?.primary_email || 'Not Connected'}
+                {isGoogleVerified ? user?.primary_email : 'Not Connected'}
               </p>
             </div>
           </div>
