@@ -113,7 +113,7 @@ export default function TrustDashboard() {
           <div className="col-span-12 lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
             {[
               { label: 'Gov ID', status: identity_tier >= 2 ? 'Verified' : 'Unverified', icon: ShieldCheck, checked: identity_tier >= 2, to: '/verify-identity' },
-              { label: 'Mobile', status: trustData.phone_number ? 'Verified' : 'Unverified', icon: Smartphone, checked: !!trustData.phone_number, to: '/trust/verify-phone' },
+              { label: 'Mobile', status: trustData.phone_number ? 'Verified' : 'Unverified', icon: Smartphone, checked: !!trustData.phone_number, to: '/profile' },
               { label: 'Email', status: 'Verified', icon: Mail, checked: true },
             ].map((item, idx) => {
               const content = (

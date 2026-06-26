@@ -21,7 +21,6 @@ import DirectMessage from '@/pages/messages/DirectMessage';
 import DiscoverClubs from './pages/clubs/DiscoverClubs';
 import CreateClub from './pages/clubs/CreateClub';
 import ClubProfile from './pages/clubs/ClubProfile';
-import VerifyPhone from '@/pages/trust/VerifyPhone';
 import React from 'react';
 
 const FriendsDirectory = React.lazy(() => import('./pages/friends/FriendsDirectory'));
@@ -86,7 +85,6 @@ function App() {
                 <Route path="/clubs/create" element={<CreateClub />} />
                 <Route path="/friends" element={<FriendsDirectory />} />
                 <Route path="trust" element={<TrustDashboard />} />
-                <Route path="trust/verify-phone" element={<VerifyPhone />} />
                 <Route path="trust/profile/:username" element={<TrustProfile />} />
                 <Route path="messages" element={<MessagesInbox />} />
                 <Route path="messages/dm/:roomId" element={<DirectMessage />} />

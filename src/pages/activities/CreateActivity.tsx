@@ -136,7 +136,7 @@ export default function CreateActivity() {
                         </div>
                         <p className="text-xs text-amber-100/80 font-medium">You must link a mobile number to host activities. This helps keep our community safe.</p>
                         <Link 
-                          to="/trust/verify-phone" 
+                          to="/profile" 
                           className="bg-amber-400 text-amber-950 font-bold text-[10px] uppercase tracking-widest py-3 px-4 rounded-xl text-center mt-2 hover:bg-amber-300 transition-colors"
                         >
                           Verify Mobile Number
