@@ -48,7 +48,7 @@ export default function ForgotPassword() {
 
             {mutation.isError && (
               <div className="p-4 bg-red-50 border border-red-100 rounded-lg text-trust-red text-xs font-bold uppercase tracking-tight">
-                {(mutation.error as any).response?.data?.error || 'An error occurred. Please try again.'}
+                {(mutation.error as import('axios').AxiosError<{error: string}>).response?.data?.error || 'An error occurred. Please try again.'}
               </div>
             )}
 

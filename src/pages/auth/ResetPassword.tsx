@@ -41,15 +41,16 @@ export default function ResetPassword() {
           <div className="p-4 bg-green-50 border border-green-100 rounded-lg text-trust-green text-sm font-bold">
             Password has been reset successfully!
           </div>
-          <p className="text-xs text-gray-500 font-bold uppercase tracking-widest">
-            Redirecting to login...
-          </p>
+          <a href="/auth/login" className="inline-block w-full bg-trust-green text-white py-4 rounded-lg font-black uppercase tracking-widest text-xs hover:bg-trust-green-dark transition-all active:scale-[0.98] shadow-lg shadow-trust-green/20">
+            Go to Login
+          </a>
         </div>
       </div>
     );
   }
 
-  const displayError = localError || (mutation.isError ? ((mutation.error as any).response?.data?.error || 'Failed to reset password. The link might be expired.') : '');
+  const apiError = mutation.error as import('axios').AxiosError<{error: string}>;
+  const displayError = localError || (mutation.isError ? (apiError.response?.data?.error || 'Failed to reset password. The link might be expired.') : '');
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-6">
@@ -77,7 +78,7 @@ export default function ResetPassword() {
               className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
               required
             />
-            <p className="text-[9px] text-gray-400 px-1 font-bold">
+            <p className="text-xs text-gray-400 px-1 font-bold mt-1">
               Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char.
             </p>
           </div>

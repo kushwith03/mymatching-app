@@ -178,10 +178,9 @@ export default function Login() {
                   placeholder="••••••••"
                   className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
                   required
-                  minLength={8}
                 />
                 {isRegister && (
-                  <p className="text-[9px] text-gray-400 px-1 font-bold mt-1">
+                  <p className="text-xs text-gray-400 px-1 font-bold mt-1">
                     Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char.
                   </p>
                 )}
