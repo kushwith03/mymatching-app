@@ -91,7 +91,10 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-background p-6">
       <div className={`bg-white p-10 rounded-lg shadow-2xl shadow-black/[0.03] border border-gray-100 w-full ${isRegister ? 'max-w-lg' : 'max-w-md'} transition-all duration-500 space-y-10`}>
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-black text-trust-green uppercase tracking-tighter">MyMatching</h1>
+          <div className="flex items-center justify-center gap-3">
+            <img src="/favicon.svg" alt="MyMatching Logo" className="w-8 h-8 drop-shadow-sm" />
+            <h1 className="text-3xl font-black text-trust-green uppercase tracking-tighter">MyMatching</h1>
+          </div>
           <p className="text-xs font-bold text-trust-blue uppercase tracking-widest opacity-60">
             {isRegister ? 'Create an Account' : 'Welcome Back'}
           </p>
