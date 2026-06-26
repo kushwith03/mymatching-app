@@ -17,7 +17,7 @@ export default function HostGuestList({ approvedGuests, hostConfirmMutation }: H
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6 pb-12 lg:pb-0">
         {approvedGuests.map((p: any) => (
           <div key={p.id} className="bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-[32px] p-5 lg:p-6 shadow-soft flex items-center justify-between group hover:border-[#064E3B]/20 transition-all">
-            <Link to={`/profile/\${p.username}`} className="flex items-center gap-3 lg:gap-4 flex-1 min-w-0">
+            <Link to={`/profile/${p.username}`} className="flex items-center gap-3 lg:gap-4 flex-1 min-w-0">
               <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-gray-50 flex items-center justify-center text-[#064E3B] font-bold shadow-inner border border-gray-100 shrink-0">
                 {p.display_name?.slice(0, 1) || 'U'}
               </div>

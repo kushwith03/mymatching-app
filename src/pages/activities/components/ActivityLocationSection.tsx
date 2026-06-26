@@ -44,7 +44,7 @@ export default function ActivityLocationSection({ formData, setFormData, formErr
             placeholder="e.g. Central Park (Turf 4)"
             value={formData.venue_name}
             onChange={(e) => setFormData({...formData, venue_name: e.target.value})}
-            className={`w-full px-4 py-3 rounded-xl border \${formErrors.venue_name ? 'border-red-400 focus:ring-red-500/10 focus:border-red-500' : 'border-gray-100 focus:ring-[#064E3B]/5 focus:border-[#064E3B]'} focus:outline-none focus:ring-4 transition-all font-bold text-sm`}
+            className={`w-full px-4 py-3 rounded-xl border ${formErrors.venue_name ? 'border-red-400 focus:ring-red-500/10 focus:border-red-500' : 'border-gray-100 focus:ring-[#064E3B]/5 focus:border-[#064E3B]'} focus:outline-none focus:ring-4 transition-all font-bold text-sm`}
           />
           {formErrors.venue_name && <p className="text-red-500 text-[11px] font-semibold mt-2 text-left">{formErrors.venue_name}</p>}
         </div>

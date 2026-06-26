@@ -55,7 +55,7 @@ export default function HostLogisticsCard({ activityData, startTime }: HostLogis
 
       <div className="pt-6 border-t border-gray-100 flex items-center justify-between">
          <Link 
-            to={`/activities/\${activityData.id}/edit`}
+            to={`/activities/${activityData.id}/edit`}
             className="flex items-center gap-2 text-[9px] font-bold text-gray-400 uppercase tracking-widest hover:text-[#064E3B] transition-colors"
          >
             <Edit3 size={14} />

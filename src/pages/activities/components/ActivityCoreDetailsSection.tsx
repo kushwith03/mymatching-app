@@ -28,7 +28,7 @@ export default function ActivityCoreDetailsSection({ formData, setFormData, form
             placeholder="e.g. Sunday Morning Football ⚽"
             value={formData.title}
             onChange={(e) => setFormData({...formData, title: e.target.value})}
-            className={`w-full px-5 py-4 rounded-xl border \${formErrors.title ? 'border-red-400 focus:ring-red-500/10 focus:border-red-500' : 'border-gray-100 focus:ring-[#064E3B]/5 focus:border-[#064E3B]'} focus:outline-none focus:ring-4 transition-all text-lg font-bold`}
+            className={`w-full px-5 py-4 rounded-xl border ${formErrors.title ? 'border-red-400 focus:ring-red-500/10 focus:border-red-500' : 'border-gray-100 focus:ring-[#064E3B]/5 focus:border-[#064E3B]'} focus:outline-none focus:ring-4 transition-all text-lg font-bold`}
           />
           {formErrors.title && <p className="text-red-500 text-[11px] font-semibold mt-2 text-left">{formErrors.title}</p>}
         </div>
@@ -57,7 +57,7 @@ export default function ActivityCoreDetailsSection({ formData, setFormData, form
                 key={cat.id}
                 type="button"
                 onClick={() => setFormData({...formData, category: cat.id, sub_category: ''})}
-                className={`flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 transition-all \${
+                className={`flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 transition-all ${
                   formData.category === cat.id 
                     ? 'border-[#064E3B] bg-[#064E3B]/5 text-[#064E3B]' 
                     : formErrors.category
@@ -84,7 +84,7 @@ export default function ActivityCoreDetailsSection({ formData, setFormData, form
                   key={sub}
                   type="button"
                   onClick={() => setFormData({...formData, sub_category: sub})}
-                  className={`px-4 py-2 rounded-full border text-xs font-bold uppercase tracking-wider transition-colors \${
+                  className={`px-4 py-2 rounded-full border text-xs font-bold uppercase tracking-wider transition-colors ${
                     formData.sub_category === sub
                       ? 'bg-[#064E3B] text-white border-[#064E3B]'
                       : formErrors.sub_category
@@ -115,7 +115,7 @@ export default function ActivityCoreDetailsSection({ formData, setFormData, form
                 const val = parseInt(e.target.value);
                 setFormData({...formData, max_participants: isNaN(val) ? '' : val});
               }}
-              className={`w-full pl-12 pr-5 py-4 rounded-xl border \${formErrors.max_participants ? 'border-red-400 focus:ring-red-500/10 focus:border-red-500' : 'border-gray-100 focus:ring-[#064E3B]/5 focus:border-[#064E3B]'} focus:outline-none focus:ring-4 transition-all font-bold`}
+              className={`w-full pl-12 pr-5 py-4 rounded-xl border ${formErrors.max_participants ? 'border-red-400 focus:ring-red-500/10 focus:border-red-500' : 'border-gray-100 focus:ring-[#064E3B]/5 focus:border-[#064E3B]'} focus:outline-none focus:ring-4 transition-all font-bold`}
             />
           </div>
           {formErrors.max_participants && <p className="text-red-500 text-[11px] font-semibold mt-2 text-left">{formErrors.max_participants}</p>}
@@ -131,7 +131,7 @@ export default function ActivityCoreDetailsSection({ formData, setFormData, form
           placeholder="What's the vibe? Who should join? Do they need to bring anything?"
           value={formData.description}
           onChange={(e) => setFormData({...formData, description: e.target.value})}
-          className={`w-full px-5 py-4 rounded-xl border \${formErrors.description ? 'border-red-400 focus:ring-red-500/10 focus:border-red-500' : 'border-gray-100 focus:ring-[#064E3B]/5 focus:border-[#064E3B]'} focus:outline-none focus:ring-4 transition-all resize-none font-medium text-gray-600 leading-relaxed`}
+          className={`w-full px-5 py-4 rounded-xl border ${formErrors.description ? 'border-red-400 focus:ring-red-500/10 focus:border-red-500' : 'border-gray-100 focus:ring-[#064E3B]/5 focus:border-[#064E3B]'} focus:outline-none focus:ring-4 transition-all resize-none font-medium text-gray-600 leading-relaxed`}
         />
         {formErrors.description && <p className="text-red-500 text-[11px] font-semibold mt-2 text-left">{formErrors.description}</p>}
       </div>

@@ -151,7 +151,7 @@ export default function ActivityDetail() {
               onJoin={handleJoinClick} 
               onAccept={() => transitionMutation.mutate({ participationId: participationData.id, status: 'APPROVED' })}
               onWithdraw={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
-              onCheckIn={() => window.location.href = `/activities/\${id}/check-in`}
+              onCheckIn={() => window.location.href = `/activities/${id}/check-in`}
               isHost={isHost}
             />
             <ActivityLocationMap activityData={activityData} isRevealed={isRevealed} />

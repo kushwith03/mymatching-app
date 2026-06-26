@@ -12,7 +12,7 @@ export function useActivityDetail(id: string | undefined) {
   const { data: activityData, isLoading: isActivityLoading, error: activityError } = useQuery({
     queryKey: ['activity', id],
     queryFn: async () => {
-      const { data } = await api.get(`/activities/\${id}`);
+      const { data } = await api.get(`/activities/${id}`);
       return data.activity;
     },
     enabled: !!id,
@@ -22,7 +22,7 @@ export function useActivityDetail(id: string | undefined) {
   const { data: participationData } = useQuery({
     queryKey: ['participation', id],
     queryFn: async () => {
-      const { data } = await api.get(`/activities/\${id}/my-status`);
+      const { data } = await api.get(`/activities/${id}/my-status`);
       return data.participation;
     },
     enabled: !!user && !!id && !!activityData,
@@ -31,7 +31,7 @@ export function useActivityDetail(id: string | undefined) {
   const { data: participantsData } = useQuery({
     queryKey: ['participants', id],
     queryFn: async () => {
-      const { data } = await api.get(`/activities/\${id}/participants`);
+      const { data } = await api.get(`/activities/${id}/participants`);
       return data.participants;
     },
     enabled: !!id,
@@ -41,7 +41,7 @@ export function useActivityDetail(id: string | undefined) {
 
   const joinMutation = useMutation({
     mutationFn: async (message: string) => {
-      const { data } = await api.post(`/activities/\${id}/join`, { message });
+      const { data } = await api.post(`/activities/${id}/join`, { message });
       return data.participation;
     },
     onSuccess: () => {
@@ -88,8 +88,8 @@ export function useActivityDetail(id: string | undefined) {
 
   const getRequirementLabel = () => {
     if (!user) return 'Log in to Join';
-    if (!meetsScoreReq) return `Min Score \${activityData?.min_reliability_score} Required`;
-    if (!meetsTierReq) return `\${activityData?.require_identity_tier === 2 ? 'Gov ID' : 'Mobile'} Verification Required`;
+    if (!meetsScoreReq) return `Min Score ${activityData?.min_reliability_score} Required`;
+    if (!meetsTierReq) return `${activityData?.require_identity_tier === 2 ? 'Gov ID' : 'Mobile'} Verification Required`;
     return null;
   };
 

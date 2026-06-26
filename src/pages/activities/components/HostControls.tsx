@@ -28,7 +28,7 @@ export default function HostControls({
   const queryClient = useQueryClient();
   const hostConfirmMutation = useMutation({
     mutationFn: async (participationId: string) => {
-      await api.post(`/activities/attendance/\${activityData.id}/host-confirm`, { participationId });
+      await api.post(`/activities/attendance/${activityData.id}/host-confirm`, { participationId });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['activity', activityData.id] });
