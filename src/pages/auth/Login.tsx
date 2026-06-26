@@ -150,9 +150,16 @@ export default function Login() {
               </div>
 
               <div className="space-y-2">
-                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
-                  Password
-                </label>
+                <div className="flex justify-between items-center px-1">
+                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left">
+                    Password
+                  </label>
+                  {!isRegister && (
+                    <Link to="/forgot-password" className="text-[10px] font-bold text-trust-green hover:underline">
+                      Forgot Password?
+                    </Link>
+                  )}
+                </div>
                 <input
                   type="password"
                   value={password}
@@ -160,7 +167,7 @@ export default function Login() {
                   placeholder="••••••••"
                   className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
                   required
-                  minLength={6}
+                  minLength={8}
                 />
               </div>
 
@@ -200,7 +207,7 @@ export default function Login() {
 
             <button
               type="submit"
-              disabled={loading || !agreed || !email || !password || (isRegister && (!displayName || !username))}
+              disabled={loading || (isRegister && !agreed) || !email || !password || (isRegister && (!displayName || !username))}
               className="w-full bg-trust-green text-white py-5 rounded-lg font-black uppercase tracking-widest shadow-xl shadow-trust-green/20 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm"
             >
               {loading ? 'Authenticating...' : (isRegister ? 'Sign Up' : 'Log In')}
@@ -222,21 +229,23 @@ export default function Login() {
         </div>
 
         <div className="space-y-3 pt-4 border-t border-gray-100">
-          <label className="flex items-start gap-3 cursor-pointer group">
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-trust-green focus:ring-trust-green transition-all cursor-pointer shrink-0"
-            />
-            <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest leading-relaxed select-none group-hover:text-gray-700 transition-colors">
-              I agree to the{' '}
-              <Link to="/legal/terms_of_service" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Terms of Service</Link>,{' '}
-              <Link to="/legal/privacy_policy" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Privacy Policy</Link>, and{' '}
-              <Link to="/legal/community_guidelines" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Community Guidelines</Link>.
-            </span>
-          </label>
-          <div className="pl-7">
+          {isRegister && (
+            <label className="flex items-start gap-3 cursor-pointer group">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-trust-green focus:ring-trust-green transition-all cursor-pointer shrink-0"
+              />
+              <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest leading-relaxed select-none group-hover:text-gray-700 transition-colors">
+                I agree to the{' '}
+                <Link to="/legal/terms_of_service" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Terms of Service</Link>,{' '}
+                <Link to="/legal/privacy_policy" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Privacy Policy</Link>, and{' '}
+                <Link to="/legal/community_guidelines" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Community Guidelines</Link>.
+              </span>
+            </label>
+          )}
+          <div className={isRegister ? "pl-7" : "flex justify-center"}>
             <Link to="/legal/safety_guidelines" className="text-[10px] font-bold text-gray-400 hover:text-trust-green uppercase tracking-widest transition-colors flex items-center gap-1 w-max">
               Safety Guidelines
             </Link>

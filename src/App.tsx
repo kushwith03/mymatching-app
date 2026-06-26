@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import Login from '@/pages/auth/Login';
+import ForgotPassword from '@/pages/auth/ForgotPassword';
+import ResetPassword from '@/pages/auth/ResetPassword';
 import Marketplace from '@/pages/marketplace/Marketplace';
 import ActivityDetail from '@/pages/activities/ActivityDetail';
 import CreateActivity from '@/pages/activities/CreateActivity';
@@ -46,6 +48,9 @@ function App() {
               <Route path="login" element={<Login />} />
               <Route index element={<Navigate to="/auth/login" replace />} />
             </Route>
+            <Route path="/login" element={<Navigate to="/auth/login" replace />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
 
             <Route path="/legal">
               <Route index element={<LegalCenter />} />
