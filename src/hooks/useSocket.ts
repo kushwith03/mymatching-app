@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from '../store/authStore';
 
@@ -13,48 +13,53 @@ try {
 }
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || defaultSocketUrl;
 
-let socketInstance: Socket | null = null;
+const SocketContext = createContext<Socket | null>(null);
 
-export const useSocket = () => {
+export const SocketProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useAuthStore();
   const isAuthenticated = !!user;
-  const [socket, setSocket] = useState<Socket | null>(socketInstance);
+  const [socket, setSocket] = useState<Socket | null>(null);
 
   useEffect(() => {
-    // Only connect if the user is authenticated and we don't already have an instance
-    if (isAuthenticated && !socketInstance) {
-      socketInstance = io(SOCKET_URL, {
-        withCredentials: true, // Sends cookies automatically for auth
-        transports: ['websocket', 'polling'], // Prefer websocket
+    let newSocket: Socket | null = null;
+
+    if (isAuthenticated) {
+      newSocket = io(SOCKET_URL, {
+        withCredentials: true,
+        transports: ['websocket', 'polling'],
       });
 
-      socketInstance.on('connect', () => {
-        console.log('Socket connected:', socketInstance?.id);
+      newSocket.on('connect', () => {
+        console.log('Socket connected:', newSocket?.id);
       });
 
-      socketInstance.on('connect_error', (err) => {
+      newSocket.on('connect_error', (err) => {
         console.error('Socket connection error:', err.message);
       });
 
-      socketInstance.on('disconnect', () => {
+      newSocket.on('disconnect', () => {
         console.log('Socket disconnected');
       });
 
-      setSocket(socketInstance);
-    }
-
-    // If the user logs out, disconnect and clear the instance
-    if (!isAuthenticated && socketInstance) {
-      socketInstance.disconnect();
-      socketInstance = null;
-      setSocket(null);
+      setSocket(newSocket);
     }
 
     return () => {
-      // We don't disconnect on unmount of a single component using this hook
-      // because we want the socket to persist globally as long as they are logged in.
+      if (newSocket) {
+        newSocket.disconnect();
+      }
+      setSocket(null);
     };
   }, [isAuthenticated]);
 
-  return socket;
+  return (
+    <SocketContext.Provider value={socket}>
+      {children}
+    </SocketContext.Provider>
+  );
+};
+
+export const useSocket = () => {
+  const context = useContext(SocketContext);
+  return context; // Context will be null if used outside SocketProvider or not authenticated
 };
