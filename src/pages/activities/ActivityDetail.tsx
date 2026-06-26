@@ -53,7 +53,7 @@ export default function ActivityDetail() {
 
   const handleJoinClick = () => {
     if (!user) {
-      window.location.href = '/auth/login';
+      navigate('/auth/login');
       return;
     }
     setIsCommitModalOpen(true);
@@ -151,7 +151,7 @@ export default function ActivityDetail() {
               onJoin={handleJoinClick} 
               onAccept={() => transitionMutation.mutate({ participationId: participationData.id, status: 'APPROVED' })}
               onWithdraw={() => transitionMutation.mutate({ participationId: participationData.id, status: 'CANCEL' })}
-              onCheckIn={() => window.location.href = `/activities/${id}/check-in`}
+              onCheckIn={() => navigate(`/activities/${id}/check-in`)}
               isHost={isHost}
             />
             <ActivityLocationMap activityData={activityData} isRevealed={isRevealed} />
