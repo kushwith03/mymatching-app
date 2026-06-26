@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { ChevronLeft, ShieldAlert, Loader2, Save, Info } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
@@ -9,7 +10,7 @@ import { validateActivityTimes } from '@/lib/validation';
 export default function CreateActivity() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
-  const [loading, setLoading] = useState(false);
+  const queryClient = useQueryClient();
   const [error, setError] = useState('');
   const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
 
@@ -66,9 +67,31 @@ export default function CreateActivity() {
     });
   }, [formData, error]);
 
+  const createMutation = useMutation({
+    mutationFn: async (payload: any) => {
+      const { data } = await api.post('/activities', payload);
+      return data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['activities'] });
+      navigate(`/activities/${data.activity.id}`);
+    },
+    onError: (err: any) => {
+      let errorMessage = err.response?.data?.error || 'Failed to launch activity';
+      try {
+        const parsedError = JSON.parse(errorMessage);
+        if (Array.isArray(parsedError)) {
+          errorMessage = parsedError.map((e: any) => e.message).join(' • ');
+        }
+      } catch (e) {
+        // Not a JSON string
+      }
+      setError(errorMessage);
+    }
+  });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
     setFormErrors({});
     
@@ -95,7 +118,6 @@ export default function CreateActivity() {
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       setError("Almost there! We just need a few more details.");
-      setLoading(false);
       
       // Auto scroll to first error
       const firstErrorField = Object.keys(errors)[0];
@@ -123,29 +145,17 @@ export default function CreateActivity() {
       const timeError = validateActivityTimes(startDate, endDate);
       if (timeError) {
         setError(timeError);
-        setLoading(false);
         return;
       }
       
-      const { data } = await api.post('/activities', {
+      createMutation.mutate({
         ...payload,
         start_time: startDate,
         end_time: endDate,
       });
-      navigate(`/activities/${data.activity.id}`);
     } catch (err: any) {
-      let errorMessage = err.response?.data?.error || 'Failed to launch activity';
-      try {
-        const parsedError = JSON.parse(errorMessage);
-        if (Array.isArray(parsedError)) {
-          errorMessage = parsedError.map((e: any) => e.message).join(' • ');
-        }
-      } catch (e) {
-        // Not a JSON string, leave it as is
-      }
-      setError(errorMessage);
-    } finally {
-      setLoading(false);
+      // Catch any unexpected sync errors
+      setError('An unexpected error occurred.');
     }
   };
 
@@ -218,10 +228,10 @@ export default function CreateActivity() {
 
                     <button 
                       type="submit"
-                      disabled={loading || isBelowTier1}
+                      disabled={createMutation.isPending || isBelowTier1}
                       className="w-full bg-white text-[#064E3B] py-4 rounded-[24px] font-semibold shadow-md hover:bg-gray-50 transition-all text-sm flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      {loading ? (
+                      {createMutation.isPending ? (
                         <Loader2 className="animate-spin" size={20} />
                       ) : (
                         <>

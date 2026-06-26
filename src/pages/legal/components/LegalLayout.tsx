@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ShieldAlert, FileText, Shield, Users, Cookie, Heart } from 'lucide-react';
 import { clsx } from 'clsx';
-import { useAuthStore } from '@/store/authStore';
 
 interface TOCItem {
   id: string;
@@ -28,7 +27,6 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({ title, lastUpdated, to
   const location = useLocation();
   const navigate = useNavigate();
   const [activeId, setActiveId] = useState<string>('');
-  const user = useAuthStore((state) => state.user);
 
   useEffect(() => {
     const handleScroll = () => {
