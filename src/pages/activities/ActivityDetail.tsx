@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { XCircle } from 'lucide-react';
 
 import { useActivityDetail } from '@/hooks/useActivityDetail';
@@ -19,6 +19,7 @@ import MobileJoinBar from './components/MobileJoinBar';
 
 export default function ActivityDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<'details' | 'coordination'>(
     searchParams.get('tab') === 'coordination' ? 'coordination' : 'details'
