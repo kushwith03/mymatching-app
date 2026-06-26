@@ -2,8 +2,8 @@ import { ShieldCheck, Award, CheckCircle2, UserPlus, UserCheck, Clock, Users, Me
 import { useSendFriendRequest, useRemoveFriend } from '@/hooks/useFriends';
 import { useAuthStore } from '@/store/authStore';
 import { useInitiateDm } from '@/hooks/useDms';
-import { useNavigate, Link } from 'react-router-dom';
-import api from '@/lib/api';
+import { useLogout } from '@/hooks/useLogout';
+import { Link } from 'react-router-dom';
 
 interface ProfileTrustHeaderProps {
   profile: any;
@@ -11,22 +11,16 @@ interface ProfileTrustHeaderProps {
 }
 
 export default function ProfileTrustHeader({ profile, joinDate }: ProfileTrustHeaderProps) {
-  const { user, logout } = useAuthStore();
+  const { user } = useAuthStore();
   const sendRequest = useSendFriendRequest();
   const removeFriend = useRemoveFriend();
   const initiateDm = useInitiateDm();
-  const navigate = useNavigate();
+  const logoutMutation = useLogout();
 
   const isSelf = user?.id === profile.id;
 
-  const handleLogout = async () => {
-    try {
-      await api.post('/auth/logout');
-      logout();
-      navigate('/auth/login');
-    } catch (error) {
-      console.error('Logout failed', error);
-    }
+  const handleLogout = () => {
+    logoutMutation.mutate();
   };
 
   const handleFriendAction = () => {

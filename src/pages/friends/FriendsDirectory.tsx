@@ -4,12 +4,7 @@ import { useInitiateDm } from '../../hooks/useInitiateDm';
 import { UserCircle, Check, X, Search, MessageCircle, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
-
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+import { cn } from '@/lib/utils';
 
 const FriendCardSkeleton = () => (
   <div className="flex items-center justify-between p-4 bg-surface rounded-2xl border border-surface-dim mb-3">
