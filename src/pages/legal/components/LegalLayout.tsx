@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ShieldAlert, FileText, Shield, Users, Cookie, Heart } from 'lucide-react';
 import { clsx } from 'clsx';
+import { useAuthStore } from '@/store/authStore';
 
 interface TOCItem {
   id: string;
@@ -27,6 +28,7 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({ title, lastUpdated, to
   const location = useLocation();
   const navigate = useNavigate();
   const [activeId, setActiveId] = useState<string>('');
+  const user = useAuthStore((state) => state.user);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -66,11 +68,17 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({ title, lastUpdated, to
         <div className="max-w-[1200px] mx-auto flex items-center justify-between">
           <div className="flex items-center gap-6">
             <button 
-              onClick={() => navigate('/auth/login')} 
+              onClick={() => {
+                if (user) {
+                  navigate(-1);
+                } else {
+                  navigate('/auth/login');
+                }
+              }} 
               className="flex items-center gap-1.5 text-sm font-bold text-gray-500 hover:text-trust-green transition-colors"
             >
               <ChevronLeft size={18} />
-              Return to Login
+              {user ? 'Back' : 'Return to Login'}
             </button>
             <div className="w-px h-4 bg-gray-200 hidden md:block"></div>
             <Link to="/legal" className="text-sm font-black tracking-tight text-gray-900 hover:text-trust-green transition-colors hidden md:block">
