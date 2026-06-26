@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
@@ -17,6 +17,7 @@ export default function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const setUser = useAuthStore((state: any) => state.setUser);
+  const termsRef = useRef<HTMLDivElement>(null);
 
   const AVAILABLE_INTERESTS = ['Football', 'Tennis', 'Badminton', 'Running', 'Gym', 'Yoga', 'Reading', 'Gaming', 'Music', 'Photography'];
 
@@ -36,6 +37,11 @@ export default function Login() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isRegister) {
+      if (!agreed) {
+        setError('You must agree to the Terms of Service to continue');
+        termsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
       const passError = validatePassword(password);
       if (passError) {
         setError(passError);
@@ -72,6 +78,11 @@ export default function Login() {
   };
 
   const handleGoogleLogin = () => {
+    if (isRegister && !agreed) {
+      setError('You must agree to the Terms of Service to continue');
+      termsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/v1' : 'http://localhost:4000/v1');
     window.location.href = `${apiUrl}/auth/google`;
   };
@@ -89,7 +100,6 @@ export default function Login() {
         <div className="space-y-6">
           <button
             onClick={handleGoogleLogin}
-            disabled={!agreed}
             className="w-full flex items-center justify-center gap-3 bg-white border-2 border-gray-100 py-4 rounded-lg font-black uppercase tracking-widest text-xs hover:bg-gray-50 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <svg width="18" height="18" viewBox="0 0 18 18">
@@ -222,7 +232,7 @@ export default function Login() {
 
             <button
               type="submit"
-              disabled={loading || (isRegister && !agreed) || !email || !password || (isRegister && (!displayName || !username))}
+              disabled={loading || !email || !password || (isRegister && (!displayName || !username))}
               className="w-full bg-trust-green text-white py-5 rounded-lg font-black uppercase tracking-widest shadow-xl shadow-trust-green/20 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm"
             >
               {loading ? 'Authenticating...' : (isRegister ? 'Sign Up' : 'Log In')}
@@ -243,7 +253,7 @@ export default function Login() {
           </form>
         </div>
 
-        <div className="space-y-3 pt-4 border-t border-gray-100">
+        <div className="space-y-3 pt-4 border-t border-gray-100" ref={termsRef}>
           {isRegister && (
             <label className="flex items-start gap-3 cursor-pointer group">
               <input
