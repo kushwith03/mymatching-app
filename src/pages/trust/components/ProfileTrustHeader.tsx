@@ -112,15 +112,18 @@ export default function ProfileTrustHeader({ profile, joinDate }: ProfileTrustHe
                 {friendBtn.label}
               </button>
               
-              {/* Message Button */}
-              <button
-                onClick={() => initiateDm.mutate(profile.id)}
-                disabled={initiateDm.isPending}
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-md font-bold text-sm hover:bg-primary-hover transition-colors disabled:opacity-50 shadow-elevation-1"
-              >
-                <MessageSquare className="w-4 h-4" />
-                Message
-              </button>
+              {/* Message Button - Only show if friends */}
+              {profile.friendship_status === 'ACCEPTED' && (
+                <button
+                  onClick={() => initiateDm.mutate(profile.id)}
+                  disabled={initiateDm.isPending}
+                  className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-md font-bold text-sm hover:bg-primary-hover transition-colors disabled:opacity-50 shadow-elevation-1"
+                  title="Send Direct Message"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  Message
+                </button>
+              )}
               
               {profile.mutual_friends_count !== undefined && profile.mutual_friends_count > 0 && (
                 <div className="flex items-center gap-1.5 px-3 py-2 bg-canvas text-text-secondary rounded-md border border-surface-dim text-sm font-bold">
