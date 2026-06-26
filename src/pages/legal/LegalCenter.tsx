@@ -52,7 +52,7 @@ export default function LegalCenter() {
             <button 
               onClick={() => {
                 if (user) {
-                  navigate(-1);
+                  navigate('/');
                 } else {
                   navigate('/auth/login');
                 }
@@ -60,7 +60,7 @@ export default function LegalCenter() {
               className="flex items-center gap-1.5 text-sm font-bold text-gray-500 hover:text-trust-green transition-colors"
             >
               <ChevronLeft size={18} />
-              {user ? 'Back' : 'Return to Login'}
+              {user ? 'Return to App' : 'Return to Login'}
             </button>
             <div className="w-px h-4 bg-gray-200 hidden md:block"></div>
             <Link to="/legal" className="text-sm font-black tracking-tight text-gray-900 hidden md:block">
