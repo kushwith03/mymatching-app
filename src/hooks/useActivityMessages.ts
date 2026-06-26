@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
+import { useSocket } from './useSocket';
 
 export interface ActivityMessage {
   id: string;
@@ -27,8 +29,34 @@ export function useActivityMessages(activityId: string, enabled: boolean) {
       return data.messages as ActivityMessage[];
     },
     enabled: enabled && !!activityId,
-    refetchInterval: 30000, // 30s polling
   });
+
+  const socket = useSocket();
+
+  useEffect(() => {
+    if (!socket || !activityId || !enabled) return;
+
+    // Join the room for this activity
+    const roomName = activityId;
+    socket.emit('join_room', roomName);
+
+    const handleNewMessage = (newMessage: ActivityMessage) => {
+      // Optimistically add to React Query cache
+      queryClient.setQueryData(['activity-messages', activityId], (oldMessages: ActivityMessage[] | undefined) => {
+        if (!oldMessages) return [newMessage];
+        // Ensure we don't duplicate if we already have it
+        if (oldMessages.find(m => m.id === newMessage.id)) return oldMessages;
+        return [...oldMessages, newMessage];
+      });
+    };
+
+    socket.on('new_message', handleNewMessage);
+
+    return () => {
+      socket.off('new_message', handleNewMessage);
+      socket.emit('leave_room', roomName);
+    };
+  }, [socket, activityId, enabled, queryClient]);
 
   const postMutation = useMutation({
     mutationFn: async ({ content, replyToId }: { content: string, replyToId?: string | null }) => {

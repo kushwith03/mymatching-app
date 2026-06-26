@@ -207,7 +207,7 @@ export default function MessageBoard({ activityId, isHost, status, hostId }: Mes
       </div>
 
       {/* Input Area */}
-      {!isReadOnly && (
+      {!isReadOnly ? (
         <form onSubmit={handlePost} className="p-4 bg-[#f0f2f5] flex flex-col gap-2">
           {replyTo && (
             <div className="flex items-start justify-between p-3 bg-white border-l-4 border-l-primary rounded-lg shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-200">
@@ -249,6 +249,11 @@ export default function MessageBoard({ activityId, isHost, status, hostId }: Mes
             </button>
           </div>
         </form>
+      ) : (
+        <div className="p-4 bg-gray-50 border-t border-gray-200 flex items-center justify-center text-gray-500 gap-2 shadow-inner">
+          <Clock size={16} />
+          <span className="text-sm font-medium">This activity has ended. The chat is archived and read-only.</span>
+        </div>
       )}
     </div>
   );

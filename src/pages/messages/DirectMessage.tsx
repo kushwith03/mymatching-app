@@ -5,7 +5,7 @@ import api from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { ChevronLeft, Send, User } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { io } from 'socket.io-client';
+import { useSocket } from '@/hooks/useSocket';
 import ChatSkeleton from '@/components/ui/ChatSkeleton';
 
 export default function DirectMessage() {
@@ -23,24 +23,29 @@ export default function DirectMessage() {
     enabled: !!roomId,
   });
 
+  const socket = useSocket();
+
   useEffect(() => {
-    if (!roomId) return;
-    const socket = io(import.meta.env.VITE_API_URL || 'http://localhost:3000', {
-      withCredentials: true,
-    });
+    if (!roomId || !socket) return;
+    
+    // Join the room for this DM
+    socket.emit('join_room', roomId);
 
-    socket.emit('join_room', `room_${roomId}`);
-
-    socket.on('new_message', (msg: any) => {
+    const handleNewMessage = (msg: any) => {
       queryClient.setQueryData(['dm-messages', roomId], (old: any) => {
-        return [...(old || []), msg];
+        if (!old) return [msg];
+        if (old.find((m: any) => m.id === msg.id)) return old;
+        return [...old, msg];
       });
-    });
+    };
+
+    socket.on('new_message', handleNewMessage);
 
     return () => {
-      socket.disconnect();
+      socket.off('new_message', handleNewMessage);
+      socket.emit('leave_room', roomId);
     };
-  }, [roomId, queryClient]);
+  }, [roomId, queryClient, socket]);
 
   const sendMessageMutation = useMutation({
     mutationFn: async (content: string) => {
