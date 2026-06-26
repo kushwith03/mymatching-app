@@ -1,17 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useMutation } from '@tanstack/react-query';
-import api from '@/lib/api';
+import { useForgotPassword } from '@/hooks/usePasswordReset';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
-
-  const mutation = useMutation({
-    mutationFn: async (emailAddress: string) => {
-      const { data } = await api.post('/auth/forgot-password', { email: emailAddress });
-      return data;
-    },
-  });
+  const mutation = useForgotPassword();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useMutation } from '@tanstack/react-query';
-import api from '@/lib/api';
+import { useSearchParams } from 'react-router-dom';
+import { useResetPassword } from '@/hooks/usePasswordReset';
+import { validatePassword } from '@/lib/validation';
 
 export default function ResetPassword() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [localError, setLocalError] = useState('');
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
 
@@ -17,26 +16,7 @@ export default function ResetPassword() {
     }
   }, [token]);
 
-  const mutation = useMutation({
-    mutationFn: async (newPassword: string) => {
-      const { data } = await api.post('/auth/reset-password', { token, newPassword });
-      return data;
-    },
-    onSuccess: () => {
-      setTimeout(() => {
-        navigate('/auth/login');
-      }, 3000);
-    },
-  });
-
-  const validatePassword = (pass: string) => {
-    if (pass.length < 8) return 'Password must be at least 8 characters long';
-    if (!/[A-Z]/.test(pass)) return 'Password must contain at least one uppercase letter';
-    if (!/[a-z]/.test(pass)) return 'Password must contain at least one lowercase letter';
-    if (!/[0-9]/.test(pass)) return 'Password must contain at least one number';
-    if (!/[\W_]/.test(pass)) return 'Password must contain at least one special character';
-    return null;
-  };
+  const mutation = useResetPassword(token);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

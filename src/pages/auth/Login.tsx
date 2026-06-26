@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
+import { validatePassword } from '@/lib/validation';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -31,15 +32,6 @@ export default function Login() {
       setError(oauthError);
     }
   }, [searchParams]);
-
-  const validatePassword = (pass: string) => {
-    if (pass.length < 8) return 'Password must be at least 8 characters long';
-    if (!/[A-Z]/.test(pass)) return 'Password must contain at least one uppercase letter';
-    if (!/[a-z]/.test(pass)) return 'Password must contain at least one lowercase letter';
-    if (!/[0-9]/.test(pass)) return 'Password must contain at least one number';
-    if (!/[\W_]/.test(pass)) return 'Password must contain at least one special character';
-    return null;
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
