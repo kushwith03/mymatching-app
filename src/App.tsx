@@ -93,6 +93,9 @@ function App() {
                 <Route path="notifications" element={<Notifications />} />
               </Route>
             </Route>
+
+            {/* Catch-all route for undefined paths */}
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
       </QueryClientProvider>
