@@ -34,6 +34,7 @@ import CookiePolicy from '@/pages/legal/content/CookiePolicy';
 import SafetyGuidelines from '@/pages/legal/content/SafetyGuidelines';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import AdminDashboard from '@/pages/admin/AdminDashboard';
+import { SocketProvider } from '@/hooks/useSocket';
 
 const queryClient = new QueryClient();
 
@@ -41,8 +42,9 @@ function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <Routes>
+        <SocketProvider>
+          <BrowserRouter>
+            <Routes>
             <Route path="/auth">
               <Route path="login" element={<Login />} />
               <Route index element={<Navigate to="/auth/login" replace />} />
@@ -97,7 +99,8 @@ function App() {
             {/* Catch-all route for undefined paths */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </BrowserRouter>
+          </BrowserRouter>
+        </SocketProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   );

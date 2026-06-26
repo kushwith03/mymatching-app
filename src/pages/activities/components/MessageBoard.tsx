@@ -101,7 +101,7 @@ export default function MessageBoard({ activityId, isHost, status, hostId }: Mes
       </div>
 
       {/* Input Area */}
-      {!isReadOnly && (
+      {!isReadOnly ? (
         <MessageInputArea
           content={content}
           setContent={setContent}
@@ -111,6 +111,11 @@ export default function MessageBoard({ activityId, isHost, status, hostId }: Mes
           isHost={isHost}
           isPosting={isPosting}
         />
+      ) : (
+        <div className="p-4 bg-gray-50 border-t border-gray-200 flex items-center justify-center text-gray-500 gap-2 shadow-inner">
+          <Clock size={16} />
+          <span className="text-sm font-medium">This activity has ended. The chat is archived and read-only.</span>
+        </div>
       )}
     </div>
   );
