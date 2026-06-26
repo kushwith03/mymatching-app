@@ -1,95 +1,26 @@
-import { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import api from '@/lib/api';
-import { useAuthStore } from '@/store/authStore';
-import { validatePassword } from '@/lib/validation';
+import { useAuthForm } from '@/hooks/useAuthForm';
+import AuthFormFields from './components/AuthFormFields';
+import AuthTermsCheckbox from './components/AuthTermsCheckbox';
 
 export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [displayName, setDisplayName] = useState('');
-  const [username, setUsername] = useState('');
-  const [interests, setInterests] = useState<string[]>([]);
-  const [isRegister, setIsRegister] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [agreed, setAgreed] = useState(false);
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const setUser = useAuthStore((state: any) => state.setUser);
-  const termsRef = useRef<HTMLDivElement>(null);
-
-  const AVAILABLE_INTERESTS = ['Football', 'Tennis', 'Badminton', 'Running', 'Gym', 'Yoga', 'Reading', 'Gaming', 'Music', 'Photography'];
-
-  const toggleInterest = (interest: string) => {
-    setInterests(prev => 
-      prev.includes(interest) ? prev.filter(i => i !== interest) : [...prev, interest]
-    );
-  };
-
-  useEffect(() => {
-    const oauthError = searchParams.get('error');
-    if (oauthError) {
-      setError(oauthError);
-    }
-  }, [searchParams]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!agreed) {
-      setError('You must agree to the Terms of Service to continue');
-      termsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    if (isRegister) {
-      const passError = validatePassword(password);
-      if (passError) {
-        setError(passError);
-        return;
-      }
-    }
-    setLoading(true);
-    setError('');
-    try {
-      if (isRegister) {
-        const { data } = await api.post('/auth/register', { 
-          email, 
-          password,
-          displayName,
-          username,
-          interests
-        });
-        setUser(data.user);
-        navigate('/');
-      } else {
-        const { data } = await api.post('/auth/login/email', { email, password });
-        setUser(data.user);
-        navigate('/');
-      }
-    } catch (err: any) {
-      const errorData = err.response?.data?.error;
-      const errorMessage = typeof errorData === 'string' 
-        ? errorData 
-        : errorData?.message || 'Authentication failed';
-      setError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleLogin = () => {
-    if (!agreed) {
-      setError('You must agree to the Terms of Service to continue');
-      termsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/v1' : 'http://localhost:4000/v1');
-    window.location.href = `${apiUrl}/auth/google`;
-  };
+  const {
+    email, setEmail,
+    password, setPassword,
+    displayName, setDisplayName,
+    username, setUsername,
+    interests, toggleInterest,
+    isRegister, setIsRegister,
+    loading, error, setError,
+    agreed, setAgreed,
+    termsRef,
+    AVAILABLE_INTERESTS,
+    handleSubmit,
+    handleGoogleLogin
+  } = useAuthForm();
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-6">
-      <div className={`bg-white p-10 rounded-lg shadow-2xl shadow-black/[0.03] border border-gray-100 w-full ${isRegister ? 'max-w-lg' : 'max-w-md'} transition-all duration-500 space-y-10`}>
+      <div className={`bg-white p-10 rounded-lg shadow-2xl shadow-black/[0.03] border border-gray-100 w-full \${isRegister ? 'max-w-lg' : 'max-w-md'} transition-all duration-500 space-y-10`}>
         <div className="text-center space-y-2">
           <div className="flex items-center justify-center gap-3">
             <img src="/favicon.svg" alt="MyMatching Logo" className="w-8 h-8 drop-shadow-sm" />
@@ -122,110 +53,16 @@ export default function Login() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-4">
-              {isRegister && (
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder="Rahul"
-                      className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
-                      Username
-                    </label>
-                    <input
-                      type="text"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      placeholder="rahul_99"
-                      className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
-                      required
-                      pattern="^[a-zA-Z0-9_]+$"
-                      title="Only letters, numbers, and underscores allowed"
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div className="space-y-2">
-                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
-                  required
-                />
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex justify-between items-center px-1">
-                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left">
-                    Password
-                  </label>
-                  {!isRegister && (
-                    <Link to="/forgot-password" className="text-[10px] font-bold text-trust-green hover:underline">
-                      Forgot Password?
-                    </Link>
-                  )}
-                </div>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (error) setError('');
-                  }}
-                  placeholder="••••••••"
-                  className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
-                  required
-                />
-                {isRegister && (
-                  <p className="text-xs text-gray-400 px-1 font-bold mt-1">
-                    Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char.
-                  </p>
-                )}
-              </div>
-
-              {isRegister && (
-                <div className="space-y-3 pt-2">
-                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest text-left px-1">
-                    Interests (Optional)
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {AVAILABLE_INTERESTS.map(interest => {
-                      const isSelected = interests.includes(interest);
-                      return (
-                        <button
-                          key={interest}
-                          type="button"
-                          onClick={() => toggleInterest(interest)}
-                          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
-                            isSelected 
-                              ? 'bg-trust-green text-white shadow-md shadow-trust-green/20' 
-                              : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                          }`}
-                        >
-                          {interest}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
+            <AuthFormFields
+              isRegister={isRegister}
+              email={email} setEmail={setEmail}
+              password={password} setPassword={setPassword}
+              displayName={displayName} setDisplayName={setDisplayName}
+              username={username} setUsername={setUsername}
+              interests={interests} toggleInterest={toggleInterest}
+              error={error} setError={setError}
+              AVAILABLE_INTERESTS={AVAILABLE_INTERESTS}
+            />
 
             {error && (
               <div className="p-4 bg-red-50 border border-red-100 rounded-lg text-trust-red text-xs font-bold uppercase tracking-tight">
@@ -256,29 +93,8 @@ export default function Login() {
           </form>
         </div>
 
-        <div className="space-y-3 pt-4 border-t border-gray-100" ref={termsRef}>
-          <label className="flex items-start gap-3 cursor-pointer group">
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-trust-green focus:ring-trust-green transition-all cursor-pointer shrink-0"
-            />
-            <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest leading-relaxed select-none group-hover:text-gray-700 transition-colors">
-              I agree to the{' '}
-              <Link to="/legal/terms_of_service" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Terms of Service</Link>,{' '}
-              <Link to="/legal/privacy_policy" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Privacy Policy</Link>, and{' '}
-              <Link to="/legal/community_guidelines" className="text-trust-green hover:underline decoration-trust-green/30 hover:decoration-trust-green">Community Guidelines</Link>.
-            </span>
-          </label>
-          <div className="pl-7">
-            <Link to="/legal/safety_guidelines" className="text-[10px] font-bold text-gray-400 hover:text-trust-green uppercase tracking-widest transition-colors flex items-center gap-1 w-max">
-              Safety Guidelines
-            </Link>
-          </div>
-        </div>
+        <AuthTermsCheckbox agreed={agreed} setAgreed={setAgreed} termsRef={termsRef} />
       </div>
     </div>
   );
 }
-
