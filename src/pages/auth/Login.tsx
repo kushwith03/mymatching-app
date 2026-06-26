@@ -32,8 +32,24 @@ export default function Login() {
     }
   }, [searchParams]);
 
+  const validatePassword = (pass: string) => {
+    if (pass.length < 8) return 'Password must be at least 8 characters long';
+    if (!/[A-Z]/.test(pass)) return 'Password must contain at least one uppercase letter';
+    if (!/[a-z]/.test(pass)) return 'Password must contain at least one lowercase letter';
+    if (!/[0-9]/.test(pass)) return 'Password must contain at least one number';
+    if (!/[\W_]/.test(pass)) return 'Password must contain at least one special character';
+    return null;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isRegister) {
+      const passError = validatePassword(password);
+      if (passError) {
+        setError(passError);
+        return;
+      }
+    }
     setLoading(true);
     setError('');
     try {
@@ -163,12 +179,20 @@ export default function Login() {
                 <input
                   type="password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError('');
+                  }}
                   placeholder="••••••••"
                   className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
                   required
                   minLength={8}
                 />
+                {isRegister && (
+                  <p className="text-[9px] text-gray-400 px-1 font-bold mt-1">
+                    Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char.
+                  </p>
+                )}
               </div>
 
               {isRegister && (

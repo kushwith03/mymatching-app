@@ -48,7 +48,6 @@ function App() {
               <Route path="login" element={<Login />} />
               <Route index element={<Navigate to="/auth/login" replace />} />
             </Route>
-            <Route path="/login" element={<Navigate to="/auth/login" replace />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
 
