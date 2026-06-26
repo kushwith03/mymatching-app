@@ -2,8 +2,16 @@ import { useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from '../store/authStore';
 
-// Assuming the API is on port 3000 during dev, or same domain in prod
-const SOCKET_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:3000';
+// Prefer a dedicated socket URL, fallback to the API origin, or default to localhost
+let defaultSocketUrl = 'http://localhost:3000';
+try {
+  if (import.meta.env.VITE_API_URL) {
+    defaultSocketUrl = new URL(import.meta.env.VITE_API_URL).origin;
+  }
+} catch (e) {
+  // Ignore URL parse errors and stick to default
+}
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || defaultSocketUrl;
 
 let socketInstance: Socket | null = null;
 
