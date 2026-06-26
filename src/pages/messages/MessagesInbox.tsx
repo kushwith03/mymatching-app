@@ -26,7 +26,7 @@ export default function MessagesInbox() {
     queryKey: ['my-schedule-upcoming'],
     queryFn: async () => {
       const { data } = await api.get('/user/me/activities/upcoming');
-      return data.participations.map((p: any) => p.activity);
+      return data.activities || [];
     },
   });
 
