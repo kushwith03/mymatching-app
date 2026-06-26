@@ -29,15 +29,18 @@ export default function VerificationSourceList({ user, onConnectGoogle, onStartA
 
       <div className="space-y-3">
         {/* Google Connection */}
-        <div className="p-5 bg-white border border-gray-100 rounded-xl flex items-center justify-between shadow-sm group hover:border-trust-green/30 transition-all">
+        <div className={cn(
+          "p-5 bg-white border border-gray-100 rounded-xl flex items-center justify-between shadow-sm group transition-all",
+          isGoogleVerified ? "border-l-4 border-l-trust-green" : "hover:border-trust-green/30"
+        )}>
           <div className="flex items-center gap-4">
-            <div className="p-2.5 bg-gray-50 rounded-lg group-hover:bg-trust-green/5 transition-colors">
-              <Mail className="text-trust-blue group-hover:text-trust-green transition-colors" size={18} />
+            <div className={cn("p-2.5 rounded-lg transition-colors", isGoogleVerified ? "bg-trust-green/5" : "bg-amber-50")}>
+              <Mail className={cn(isGoogleVerified ? "text-trust-green" : "text-amber-500")} size={18} />
             </div>
             <div className="space-y-0.5 text-left">
               <p className="text-xs font-black text-gray-900 uppercase tracking-tight">Google Account</p>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate max-w-[150px]">
-                {isGoogleVerified ? user?.primary_email : 'Not Connected'}
+              <p className={cn("text-[10px] font-bold uppercase tracking-widest truncate max-w-[150px]", isGoogleVerified ? "text-gray-400" : "text-amber-500")}>
+                {isGoogleVerified ? user?.primary_email : 'Action Required'}
               </p>
             </div>
           </div>
@@ -46,7 +49,7 @@ export default function VerificationSourceList({ user, onConnectGoogle, onStartA
               <Check size={14} /> Linked
             </div>
           ) : (
-            <button onClick={onConnectGoogle} className="px-3 py-1.5 bg-trust-green text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-md shadow-trust-green/10 hover:opacity-90 transition-all">
+            <button onClick={onConnectGoogle} className="px-3 py-1.5 bg-amber-500 text-white text-[10px] font-black uppercase tracking-widest rounded-lg shadow-md hover:opacity-90 transition-all text-center">
               Connect
             </button>
           )}
