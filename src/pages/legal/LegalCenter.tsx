@@ -1,8 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronLeft, FileText, Shield, Users, Cookie, Heart, ArrowRight } from 'lucide-react';
+import { useAuthStore } from '@/store/authStore';
 
 export default function LegalCenter() {
   const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
 
   const cards = [
     { 
@@ -48,11 +50,17 @@ export default function LegalCenter() {
         <div className="max-w-[1200px] mx-auto flex items-center justify-between">
           <div className="flex items-center gap-6">
             <button 
-              onClick={() => navigate('/auth/login')} 
+              onClick={() => {
+                if (user) {
+                  navigate('/');
+                } else {
+                  navigate('/auth/login');
+                }
+              }} 
               className="flex items-center gap-1.5 text-sm font-bold text-gray-500 hover:text-trust-green transition-colors"
             >
               <ChevronLeft size={18} />
-              Return to Login
+              {user ? 'Return to App' : 'Return to Login'}
             </button>
             <div className="w-px h-4 bg-gray-200 hidden md:block"></div>
             <Link to="/legal" className="text-sm font-black tracking-tight text-gray-900 hidden md:block">

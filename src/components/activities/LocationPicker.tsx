@@ -19,8 +19,9 @@ L.Marker.prototype.options.icon = DefaultIcon;
 
 interface LocationPickerProps {
   onLocationSelect: (location: { lat: number; lng: number; address: string; locality: string }) => void;
-  initialLat?: number;
-  initialLng?: number;
+  initialLat?: number | null;
+  initialLng?: number | null;
+  error?: string;
 }
 
 function LocationMarker({ position, setPosition, onLocationSelect }: { 
@@ -59,7 +60,7 @@ function ChangeView({ center }: { center: [number, number] }) {
   return null;
 }
 
-export default function LocationPicker({ onLocationSelect, initialLat, initialLng }: LocationPickerProps) {
+export default function LocationPicker({ onLocationSelect, initialLat, initialLng, error }: LocationPickerProps) {
   const [position, setPosition] = useState<[number, number]>([initialLat || 12.9716, initialLng || 77.5946]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
@@ -112,7 +113,7 @@ export default function LocationPicker({ onLocationSelect, initialLat, initialLn
         </button>
       </div>
 
-      <div className="h-64 w-full rounded-2xl overflow-hidden border border-gray-100 shadow-inner">
+      <div className={`h-64 w-full rounded-2xl overflow-hidden border ${error ? 'border-red-400 shadow-[0_0_0_4px_rgba(239,68,68,0.1)]' : 'border-gray-100 shadow-inner'}`}>
         <MapContainer center={position} zoom={15} className="h-full w-full relative z-0">
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

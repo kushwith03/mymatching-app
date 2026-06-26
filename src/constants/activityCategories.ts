@@ -4,7 +4,7 @@ export const CATEGORIES = [
   { id: 'PARTY', label: 'Party', icon: '🎉' },
   { id: 'ENTERTAINMENT', label: 'Entertainment', icon: '🎬' },
   { id: 'TRAVEL', label: 'Travel', icon: '✈️' },
-  { id: 'LIFESTYLE', label: 'Lifestyle', icon: '🎨' },
+  { id: 'LIFESTYLE', label: 'Other', icon: '✨' },
 ];
 
 export const SUBCATEGORIES: Record<string, string[]> = {

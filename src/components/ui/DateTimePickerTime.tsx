@@ -9,8 +9,8 @@ function cn(...inputs: ClassValue[]) {
 interface DateTimePickerTimeProps {
   hours: number[];
   minutes: number[];
-  selectedHour: number;
-  selectedMinute: number;
+  selectedHour: number | null;
+  selectedMinute: number | null;
   amPm: 'AM' | 'PM';
   onHourSelect: (h: number) => void;
   onMinuteSelect: (m: number) => void;
@@ -45,6 +45,7 @@ export function DateTimePickerTime({
 
   const isMinuteDisabled = (m: number) => {
     if (!isCurrentDay) return false;
+    if (selectedHour === null) return false;
     let h24 = selectedHour;
     if (amPm === 'PM' && selectedHour !== 12) h24 += 12;
     if (amPm === 'AM' && selectedHour === 12) h24 = 0;

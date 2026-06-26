@@ -66,11 +66,11 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({ title, lastUpdated, to
         <div className="max-w-[1200px] mx-auto flex items-center justify-between">
           <div className="flex items-center gap-6">
             <button 
-              onClick={() => navigate('/auth/login')} 
+              onClick={() => navigate('/legal')} 
               className="flex items-center gap-1.5 text-sm font-bold text-gray-500 hover:text-trust-green transition-colors"
             >
               <ChevronLeft size={18} />
-              Return to Login
+              Return to Legal Center
             </button>
             <div className="w-px h-4 bg-gray-200 hidden md:block"></div>
             <Link to="/legal" className="text-sm font-black tracking-tight text-gray-900 hover:text-trust-green transition-colors hidden md:block">
