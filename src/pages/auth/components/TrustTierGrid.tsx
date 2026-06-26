@@ -45,7 +45,8 @@ export default function TrustTierGrid({ user, phone, setPhone }: TrustTierGridPr
 
   const verifyFirebaseMutation = useMutation({
     mutationFn: async (idToken: string) => {
-      const { data } = await api.post('/auth/firebase-login', { idToken });
+      await api.post('/auth/firebase-login', { idToken });
+      const { data } = await api.get('/auth/me');
       return data.user;
     },
     onSuccess: (user) => {
