@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '@/lib/api';
 import { ChevronLeft, ShieldAlert, Loader2, Save, Info } from 'lucide-react';
@@ -11,29 +11,101 @@ export default function CreateActivity() {
   const user = useAuthStore((state) => state.user);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
+
+
   
   const isBelowTier1 = (user?.identity_tier || 0) < 1;
 
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    category: 'SPORTS',
+    category: '',
+    sub_category: '',
     venue_name: '',
     venue_locality: '',
-    latitude: 12.9716,
-    longitude: 77.5946,
+    latitude: null as number | null,
+    longitude: null as number | null,
     start_time: '',
     end_time: '',
-    max_participants: 4,
+    max_participants: '' as number | '',
     min_reliability_score: 0,
     require_identity_tier: 0,
   });
+
+  useEffect(() => {
+    if (Object.keys(formErrors).length === 0) return;
+    
+    setFormErrors(prev => {
+      const next = { ...prev };
+      if (formData.title?.trim() && next.title) delete next.title;
+      if (formData.category && next.category) delete next.category;
+      if (formData.sub_category && next.sub_category) delete next.sub_category;
+      if (formData.description?.trim() && next.description) delete next.description;
+      if (formData.start_time && next.start_time) delete next.start_time;
+      if (formData.end_time && next.end_time) delete next.end_time;
+      if (formData.venue_name?.trim() && next.venue_name) delete next.venue_name;
+      if (formData.latitude && next.location) delete next.location;
+      if (formData.max_participants && formData.max_participants > 0 && next.max_participants) delete next.max_participants;
+      
+      // If time errors were resolved
+      if (formData.start_time && formData.end_time && (next.start_time || next.end_time)) {
+        const timeError = validateActivityTimes(new Date(formData.start_time), new Date(formData.end_time));
+        if (!timeError) {
+          delete next.start_time;
+          delete next.end_time;
+        }
+      }
+      
+      // Remove main error if all field errors are resolved
+      if (Object.keys(next).length === 0 && error) {
+        setError('');
+      }
+      
+      return Object.keys(next).length === Object.keys(prev).length ? prev : next;
+    });
+  }, [formData, error]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
+    setFormErrors({});
     
+    // Front-end validation
+    const errors: { [key: string]: string } = {};
+    if (!formData.title?.trim()) errors.title = "Give your activity a catchy title.";
+    if (!formData.category) errors.category = "Please choose a category.";
+    if (!formData.sub_category) errors.sub_category = "Which specific activity are you planning?";
+    if (!formData.description?.trim()) errors.description = "Add a quick description so people know what to expect.";
+    if (!formData.start_time) errors.start_time = "When should people arrive?";
+    if (!formData.end_time) errors.end_time = "When will you wrap up?";
+    if (!formData.latitude || !formData.longitude) errors.location = "Please pin the exact location on the map.";
+    if (!formData.venue_name?.trim()) errors.venue_name = "Where are you all meeting?";
+    if (!formData.max_participants || formData.max_participants < 1) errors.max_participants = "How many people can join?";
+    
+    if (formData.start_time && formData.end_time) {
+      const timeError = validateActivityTimes(new Date(formData.start_time), new Date(formData.end_time));
+      if (timeError) {
+        errors.start_time = timeError;
+        errors.end_time = timeError;
+      }
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      setError("Almost there! We just need a few more details.");
+      setLoading(false);
+      
+      // Auto scroll to first error
+      const firstErrorField = Object.keys(errors)[0];
+      const element = document.getElementById(`field-${firstErrorField}`);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+
     try {
       const payload: any = { ...formData };
       
@@ -90,11 +162,11 @@ export default function CreateActivity() {
         </Link>
       </header>
 
-      <form onSubmit={handleSubmit} className="p-4 lg:p-12 max-w-7xl mx-auto">
+      <form onSubmit={handleSubmit} noValidate className="p-4 lg:p-12 max-w-7xl mx-auto">
         <div className="grid grid-cols-12 gap-8 lg:gap-12">
           {/* Left Column: Form Fields */}
           <div className="col-span-12 lg:col-span-7">
-            <ActivityFormSections formData={formData} setFormData={setFormData} />
+            <ActivityFormSections formData={formData} setFormData={setFormData} formErrors={formErrors} />
           </div>
 
           {/* Right Column: Protocol & Security */}

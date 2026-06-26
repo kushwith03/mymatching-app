@@ -34,9 +34,16 @@ export default function DateTimePicker({ value, onChange, placeholder = "Select 
   const initialHour12 = currentHour24 % 12 || 12;
   const initialAmPm = currentHour24 >= 12 ? 'PM' : 'AM';
   
-  const [selectedHour, setSelectedHour] = useState<number>(initialHour12);
-  const [selectedMinute, setSelectedMinute] = useState<number>(getMinutes(initialDate));
+  const [selectedHour, setSelectedHour] = useState<number | null>(value ? initialHour12 : null);
+  const [selectedMinute, setSelectedMinute] = useState<number | null>(value ? getMinutes(initialDate) : null);
   const [amPm, setAmPm] = useState<'AM' | 'PM'>(initialAmPm);
+  const [error, setError] = useState<string>('');
+
+  useEffect(() => {
+    if (selectedHour !== null && selectedMinute !== null) {
+      setError('');
+    }
+  }, [selectedHour, selectedMinute]);
 
   // Sync state if external value changes (and we are closed)
   useEffect(() => {
@@ -66,6 +73,12 @@ export default function DateTimePicker({ value, onChange, placeholder = "Select 
   const minutes = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
 
   const handleConfirm = () => {
+    if (selectedHour === null || selectedMinute === null) {
+      setError("Please select both an hour and a minute to continue.");
+      return;
+    }
+    setError('');
+    
     // Construct final date object
     let h24 = selectedHour;
     if (amPm === 'PM' && h24 !== 12) h24 += 12;
@@ -149,7 +162,12 @@ export default function DateTimePicker({ value, onChange, placeholder = "Select 
             </div>
 
             {/* Footer */}
-            <div className="p-6 border-t border-gray-100 bg-gray-50/50 rounded-b-[32px] shrink-0">
+            <div className="p-6 border-t border-gray-100 bg-gray-50/50 rounded-b-[32px] shrink-0 space-y-4">
+              {error && (
+                <p className="text-red-500 text-[11px] font-semibold text-center animate-in fade-in slide-in-from-bottom-2 duration-200">
+                  {error}
+                </p>
+              )}
               <button
                 type="button"
                 onClick={handleConfirm}
