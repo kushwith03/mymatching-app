@@ -1,12 +1,12 @@
 import { useState, useMemo } from 'react';
-import { useFriends, useFriendRequests, useAcceptFriendRequest, useRemoveFriend, FriendProfile } from '../../hooks/useFriends';
-import { useInitiateDm } from '../../hooks/useInitiateDm';
+import { useFriends, useFriendRequests, useAcceptFriendRequest, useRemoveFriend, FriendProfile } from '@/hooks/useFriends';
+import { useInitiateDm } from '@/hooks/useInitiateDm';
 import { UserCircle, Check, X, Search, MessageCircle, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cn } from '@/lib/utils';
 
-const FriendCardSkeleton = () => (
+const FriendRowSkeleton = () => (
   <div className="flex items-center justify-between p-4 bg-surface rounded-2xl border border-surface-dim mb-3">
     <div className="flex items-center gap-4">
       <Skeleton className="w-14 h-14 rounded-full" />
@@ -196,10 +196,10 @@ export const FriendsDirectory = () => {
         <div className="flex-1 p-4 overflow-y-auto">
           {isLoading ? (
             <div className="space-y-1">
-              <FriendCardSkeleton />
-              <FriendCardSkeleton />
-              <FriendCardSkeleton />
-              <FriendCardSkeleton />
+              <FriendRowSkeleton />
+              <FriendRowSkeleton />
+              <FriendRowSkeleton />
+              <FriendRowSkeleton />
             </div>
           ) : activeData.length > 0 ? (
             <div className="space-y-1">
