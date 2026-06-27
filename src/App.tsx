@@ -26,6 +26,7 @@ import React from 'react';
 const FriendsDirectory = React.lazy(() => import('./pages/friends/FriendsDirectory'));
 
 const MessagesLayout = React.lazy(() => import('@/pages/messages/MessagesLayout'));
+const MessagesIndex = React.lazy(() => import('@/pages/messages/MessagesIndex'));
 const ActivityChatWrapper = React.lazy(() => import('@/pages/messages/ActivityChatWrapper'));
 import Notifications from '@/pages/notifications/Notifications';
 import LegalCenter from '@/pages/legal/LegalCenter';
@@ -91,11 +92,7 @@ function App() {
                 <Route path="trust" element={<TrustDashboard />} />
                 <Route path="trust/profile/:username" element={<TrustProfile />} />
                 <Route path="messages" element={<MessagesLayout />}>
-                  <Route index element={
-                    <div className="flex-1 flex flex-col items-center justify-center h-full text-gray-500 bg-white">
-                      <p>Select a conversation to start chatting</p>
-                    </div>
-                  } />
+                  <Route index element={<MessagesIndex />} />
                   <Route path="dm/:roomId" element={<DirectMessage />} />
                   <Route path="activity/:id" element={<ActivityChatWrapper />} />
                 </Route>
