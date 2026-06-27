@@ -4,7 +4,7 @@ import { MessageSquare, Users, ChevronRight, Inbox, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 
 function cn(...inputs: ClassValue[]) {
@@ -12,7 +12,12 @@ function cn(...inputs: ClassValue[]) {
 }
 
 export default function MessagesInbox({ isSidebar = false }: { isSidebar?: boolean }) {
-  const [now] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, []);
 
   // Fetch Unified Inbox
   const { data: allChats = [], isLoading: isInitialLoad } = useQuery({
