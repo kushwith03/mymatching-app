@@ -19,7 +19,7 @@ const FriendRowSkeleton = () => (
   </div>
 );
 
-const FriendRow = ({ friend, context = 'FRIENDS' }: { friend: FriendProfile; context?: 'FRIENDS' | 'REQUESTS' | 'SEARCH' }) => {
+const FriendRow = ({ friend }: { friend: FriendProfile; context?: 'FRIENDS' | 'REQUESTS' | 'SEARCH' }) => {
   const currentUser = useAuthStore((state) => state.user);
   const acceptMutation = useAcceptFriendRequest();
   const removeMutation = useRemoveFriend();
@@ -207,10 +207,6 @@ export const FriendsDirectory = () => {
     activeError = searchError;
   }
 
-  // DEBUG: log to console
-  useEffect(() => {
-    console.log('Search Debug:', { debouncedSearch, searchResults, loadingSearch, searchError });
-  }, [debouncedSearch, searchResults, loadingSearch, searchError]);
 
   return (
     <div className="w-full min-h-screen bg-canvas flex flex-col items-center">
