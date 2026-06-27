@@ -14,9 +14,9 @@ interface VerificationCenterProps {
 
 export default function VerificationCenter({ identityTier, hasPhoneNumber }: VerificationCenterProps) {
   const items = [
-    { label: 'Gov ID', status: identityTier >= 2 ? 'Verified' : 'Unverified', icon: ShieldCheck, checked: identityTier >= 2, to: '/verify-identity' },
-    { label: 'Mobile', status: hasPhoneNumber ? 'Verified' : 'Unverified', icon: Smartphone, checked: hasPhoneNumber, to: '/profile' },
     { label: 'Email', status: 'Verified', icon: Mail, checked: true },
+    { label: 'Mobile', status: hasPhoneNumber ? 'Verified' : 'Unverified', icon: Smartphone, checked: hasPhoneNumber, to: '/profile' },
+    { label: 'Gov ID', status: identityTier >= 2 ? 'Verified' : 'Unverified', icon: ShieldCheck, checked: identityTier >= 2, to: '/verify-identity' },
   ];
 
   return (

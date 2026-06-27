@@ -49,8 +49,8 @@ export default function MessageItem({
           "relative px-3.5 py-2 shadow-sm group",
           msg.is_pinned && "border-2 border-amber-400",
           isMe 
-            ? "bg-[#d9fdd3] text-gray-900 rounded-2xl rounded-tr-sm" 
-            : "bg-white text-gray-900 rounded-2xl rounded-tl-sm border border-gray-100"
+            ? "bg-[#2D5A4C] text-white rounded-[12px] rounded-tr-[4px]" 
+            : "bg-[#D9E3F4] text-[#121C28] rounded-[12px] rounded-tl-[4px]"
         )}>
           {/* Quoted Reply Box */}
           {msg.reply_to_id && (
@@ -81,7 +81,7 @@ export default function MessageItem({
           {/* Timestamp */}
           <div className={cn(
             "flex items-center gap-1 mt-0.5 justify-end", 
-            isMe ? "text-green-800/60" : "text-gray-400"
+            isMe ? "text-white/70" : "text-[#404945]"
           )}>
              {msg.is_pinned && <Pin size={10} className="text-amber-500 fill-amber-500 mr-1" />}
              {msg.updated_at !== msg.created_at && (

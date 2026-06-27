@@ -22,11 +22,11 @@ export interface ActivityMessage {
 export function useActivityMessages(activityId: string, enabled: boolean) {
   const queryClient = useQueryClient();
 
-  const { data: messages = [], isLoading } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['activity-messages', activityId],
     queryFn: async () => {
       const { data } = await api.get(`/activities/${activityId}/messages`);
-      return data.messages as ActivityMessage[];
+      return { messages: data.messages as ActivityMessage[], roomId: data.roomId as string };
     },
     enabled: enabled && !!activityId,
   });
@@ -34,19 +34,18 @@ export function useActivityMessages(activityId: string, enabled: boolean) {
   const socket = useSocket();
 
   useEffect(() => {
-    if (!socket || !activityId || !enabled) return;
+    if (!socket || !activityId || !enabled || !data?.roomId) return;
 
-    // Join the room for this activity
-    const roomName = activityId;
+    // Join the room for this activity using the actual chat_room ID
+    const roomName = data.roomId;
     socket.emit('join_room', roomName);
 
     const handleNewMessage = (newMessage: ActivityMessage) => {
       // Optimistically add to React Query cache
-      queryClient.setQueryData(['activity-messages', activityId], (oldMessages: ActivityMessage[] | undefined) => {
-        if (!oldMessages) return [newMessage];
-        // Ensure we don't duplicate if we already have it
-        if (oldMessages.find(m => m.id === newMessage.id)) return oldMessages;
-        return [...oldMessages, newMessage];
+      queryClient.setQueryData(['activity-messages', activityId], (oldData: { messages: ActivityMessage[], roomId: string } | undefined) => {
+        if (!oldData) return { messages: [newMessage], roomId: roomName };
+        if (oldData.messages.find(m => m.id === newMessage.id)) return oldData;
+        return { ...oldData, messages: [...oldData.messages, newMessage] };
       });
     };
 
@@ -97,7 +96,7 @@ export function useActivityMessages(activityId: string, enabled: boolean) {
   });
 
   return {
-    messages,
+    messages: data?.messages || [],
     isLoading,
     postMessage: postMutation.mutate,
     deleteMessage: deleteMutation.mutate,

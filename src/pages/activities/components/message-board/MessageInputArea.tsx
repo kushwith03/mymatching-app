@@ -14,7 +14,7 @@ export default function MessageInputArea({
   content, setContent, replyTo, setReplyTo, handlePost, isHost, isPosting
 }: MessageInputAreaProps) {
   return (
-    <form onSubmit={handlePost} className="p-4 bg-[#f0f2f5] flex flex-col gap-2">
+    <form onSubmit={handlePost} className="p-4 bg-white border-t border-gray-200 flex flex-col gap-2">
       {replyTo && (
         <div className="flex items-start justify-between p-3 bg-white border-l-4 border-l-primary rounded-lg shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-200">
           <div className="flex flex-col pr-4">
@@ -42,7 +42,7 @@ export default function MessageInputArea({
             } 
           }}
           placeholder={isHost ? "Post a coordination update..." : "Message the group..."}
-          className="flex-1 min-h-[44px] max-h-[120px] px-4 py-3 rounded-2xl focus:outline-none resize-none text-[15px] font-medium bg-white text-gray-900 shadow-sm leading-relaxed"
+          className="flex-1 min-h-[44px] max-h-[120px] px-4 py-3 rounded-lg border border-gray-300 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10 resize-none text-[14px] font-normal bg-white text-gray-900 transition-colors leading-relaxed"
           rows={1}
           maxLength={500}
         />

@@ -10,7 +10,6 @@ interface HostControlsProps {
   activityData: any;
   participantsData: any[];
   onTransition: (data: { participationId: string, status: string }) => void;
-  onOpenCoordination: () => void;
   onOpenVettingChat?: (participationId: string) => void;
 }
 
@@ -18,7 +17,6 @@ export default function HostControls({
   activityData, 
   participantsData, 
   onTransition,
-  onOpenCoordination,
   onOpenVettingChat
 }: HostControlsProps) {
   
@@ -72,7 +70,7 @@ export default function HostControls({
       {/* Right Column: Activity Logistics & Actions (Stacked on Mobile) */}
       <div className="order-2 lg:col-span-4 space-y-6 lg:space-y-8 pb-12 lg:pb-0">
         <HostLogisticsCard activityData={activityData} startTime={startTime} />
-        <HostCoordinationCard approvedGuestsCount={approvedGuests.length} onOpenCoordination={onOpenCoordination} />
+        <HostCoordinationCard approvedGuestsCount={approvedGuests.length} activityId={activityData.id} />
       </div>
     </div>
   );
