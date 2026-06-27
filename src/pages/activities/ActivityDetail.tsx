@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { XCircle } from 'lucide-react';
 
 import { useActivityDetail } from '@/hooks/useActivityDetail';
 import CommitmentModal from './CommitmentModal';
 import HostControls from './components/HostControls';
-import MessageBoard from './components/MessageBoard';
 import ActivityLocationMap from './components/ActivityLocationMap';
 import ActivityPlan from './components/ActivityPlan';
 import ActivityHostCard from './components/ActivityHostCard';
@@ -20,10 +19,7 @@ import MobileJoinBar from './components/MobileJoinBar';
 export default function ActivityDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState<'details' | 'coordination'>(
-    searchParams.get('tab') === 'coordination' ? 'coordination' : 'details'
-  );
+
   const [isCommitModalOpen, setIsCommitModalOpen] = useState(false);
 
   const {
@@ -46,11 +42,6 @@ export default function ActivityDetail() {
     handleOpenVettingChat,
     user
   } = useActivityDetail(id);
-
-  const handleTabChange = (tab: 'details' | 'coordination') => {
-    setActiveTab(tab);
-    setSearchParams(tab === 'details' ? {} : { tab });
-  };
 
   const handleJoinClick = () => {
     if (!user) {
@@ -77,11 +68,10 @@ export default function ActivityDetail() {
 
   return (
     <div className="w-full min-h-screen bg-canvas">
-      <ActivitySubHeader activeTab={activeTab} setActiveTab={handleTabChange} isRevealed={isRevealed} category={activityData.category} />
+      <ActivitySubHeader isRevealed={isRevealed} category={activityData.category} activityId={id!} />
 
       <div className="max-w-[1440px] mx-auto flex flex-col lg:grid lg:grid-cols-12 gap-8 p-4 lg:p-8 pb-32 lg:pb-8">
         <div className="order-1 lg:col-span-8 space-y-8">
-          {activeTab === 'details' ? (
             <div className="space-y-12 animate-in fade-in duration-500">
               
               {/* COGNITIVE ZONE 1: Summary & Header */}
@@ -92,7 +82,6 @@ export default function ActivityDetail() {
                       activityData={activityData} 
                       participantsData={participantsData || []} 
                       onTransition={(data) => transitionMutation.mutate(data)} 
-                      onOpenCoordination={() => handleTabChange('coordination')}
                       onOpenVettingChat={handleOpenVettingChat}
                     />
                   </div>
@@ -104,7 +93,6 @@ export default function ActivityDetail() {
                       activityData={activityData} 
                       participantsData={participantsData || []} 
                       onTransition={(data) => transitionMutation.mutate(data)} 
-                      onOpenCoordination={() => handleTabChange('coordination')}
                       onOpenVettingChat={handleOpenVettingChat}
                     />
                   </div>
@@ -137,11 +125,6 @@ export default function ActivityDetail() {
                 <ActivityPlan description={activityData.description} />
               </div>
             </div>
-          ) : (
-            <div className="animate-in fade-in duration-500 bg-surface rounded-lg shadow-elevation-1 border border-surface-dim h-[800px]">
-              <MessageBoard activityId={id!} isHost={isHost} status={activityData.status} hostId={activityData.host_id} />
-            </div>
-          )}
         </div>
 
         <div className="order-2 lg:col-span-4 lg:block">
@@ -162,7 +145,7 @@ export default function ActivityDetail() {
 
       <CommitmentModal isOpen={isCommitModalOpen} onClose={() => setIsCommitModalOpen(false)} isLoading={joinMutation.isPending} onConfirm={(message) => joinMutation.mutate(message)} />
 
-      {!isHost && activeTab === 'details' && (
+      {!isHost && (
         <MobileJoinBar 
           activityData={activityData}
           status={status}

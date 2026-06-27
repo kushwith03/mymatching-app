@@ -1,20 +1,14 @@
 import { Link } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
 
 interface ActivitySubHeaderProps {
-  activeTab: 'details' | 'coordination';
-  setActiveTab: (tab: 'details' | 'coordination') => void;
   isRevealed: boolean;
   category: string;
+  activityId: string;
 }
 
-export default function ActivitySubHeader({ activeTab, setActiveTab, isRevealed, category }: ActivitySubHeaderProps) {
+export default function ActivitySubHeader({ isRevealed, category, activityId }: ActivitySubHeaderProps) {
   return (
     <div className="px-4 lg:px-12 h-16 bg-white border-b border-[#E5E7EB] flex items-center justify-between sticky top-0 z-40">
       <Link to="/" className="flex items-center gap-2 text-gray-500 hover:text-[#064E3B] transition-colors group">
@@ -24,24 +18,17 @@ export default function ActivitySubHeader({ activeTab, setActiveTab, isRevealed,
       <div className="flex items-center gap-3 lg:gap-6">
         <div className="flex items-center gap-1 lg:gap-2">
           <button
-            onClick={() => setActiveTab('details')}
-            className={cn(
-              "px-3 py-1.5 lg:px-4 lg:py-2 rounded-full text-[9px] lg:text-[10px] font-bold uppercase tracking-widest transition-all",
-              activeTab === 'details' ? "bg-[#064E3B]/5 text-[#064E3B]" : "text-gray-400 hover:text-gray-600"
-            )}
+            className="px-3 py-1.5 lg:px-4 lg:py-2 rounded-full text-[9px] lg:text-[10px] font-bold uppercase tracking-widest transition-all bg-[#064E3B]/5 text-[#064E3B]"
           >
             Details
           </button>
           {isRevealed && (
-            <button
-              onClick={() => setActiveTab('coordination')}
-              className={cn(
-                "px-3 py-1.5 lg:px-4 lg:py-2 rounded-full text-[9px] lg:text-[10px] font-bold uppercase tracking-widest transition-all",
-                activeTab === 'coordination' ? "bg-[#064E3B]/5 text-[#064E3B]" : "text-gray-400 hover:text-gray-600"
-              )}
+            <Link
+              to={`/messages/activity/${activityId}`}
+              className="px-3 py-1.5 lg:px-4 lg:py-2 rounded-full text-[9px] lg:text-[10px] font-bold uppercase tracking-widest transition-all text-gray-400 hover:text-gray-600 hover:bg-gray-100"
             >
-              Chat
-            </button>
+              Go to Chat
+            </Link>
           )}
         </div>
         <div className="h-6 w-px bg-[#E5E7EB] hidden md:block" />

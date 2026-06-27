@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { useActivityMessages } from '@/hooks/useActivityMessages';
 import { useAuthStore } from '@/store/authStore';
-import { Clock, ShieldCheck } from 'lucide-react';
+import { Clock, ShieldCheck, ChevronLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import MessageItem from './message-board/MessageItem';
 import MessageInputArea from './message-board/MessageInputArea';
 
@@ -59,12 +60,17 @@ export default function MessageBoard({ activityId, isHost, status, hostId }: Mes
   }
 
   return (
-    <div className="flex flex-col h-[600px] bg-[#EFEAE2] border border-surface-dim rounded-xl shadow-elevation-1 overflow-hidden relative">
+    <div className="flex flex-col h-full bg-[#F8F9FF] border-none rounded-none overflow-hidden relative">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-surface-dim bg-white flex items-center justify-between z-10 shadow-sm">
-        <div className="flex items-center gap-2">
-           <ShieldCheck className="text-primary" size={18} />
-           <h3 className="text-sm font-semibold text-gray-900">Coordination Chat</h3>
+      <div className="px-6 py-4 border-b border-gray-200 bg-white flex items-center justify-between z-10">
+        <div className="flex items-center gap-3">
+           <Link to="/messages" className="lg:hidden p-1 -ml-2 text-gray-500 hover:text-gray-900 transition-colors">
+              <ChevronLeft size={24} />
+           </Link>
+           <div className="flex items-center gap-2">
+             <ShieldCheck className="text-primary" size={18} />
+             <h3 className="text-sm font-semibold text-gray-900">Coordination Chat</h3>
+           </div>
         </div>
         {isReadOnly && (
           <span className="text-xs font-medium bg-gray-100 text-gray-500 px-2 py-1 rounded">Read Only</span>

@@ -1,75 +1,54 @@
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { MessageSquare, Users, ChevronRight, Inbox, Clock } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { useState, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export default function MessagesInbox() {
-  // Fetch Hosting Activities
-  const { data: hostingData, isLoading: hostingLoading } = useQuery({
-    queryKey: ['my-schedule-hosting'],
-    queryFn: async () => {
-      const { data } = await api.get('/users/me/activities/hosting');
-      return data.activities;
-    },
-  });
-
-  // Fetch Upcoming (Approved) Activities
-  const { data: upcomingData, isLoading: upcomingLoading } = useQuery({
-    queryKey: ['my-schedule-upcoming'],
-    queryFn: async () => {
-      const { data } = await api.get('/users/me/activities/upcoming');
-      return data.activities || [];
-    },
-  });
-
-  // Fetch Direct Messages
-  const { data: dmsData, isLoading: dmsLoading } = useQuery({
-    queryKey: ['my-dms'],
-    queryFn: async () => {
-      const { data } = await api.get('/dms');
-      return data.data.map((dm: any) => ({
-        id: dm.room_id,
-        is_dm: true,
-        title: dm.other_user.display_name,
-        other_user: dm.other_user,
-        start_time: dm.latest_message ? dm.latest_message.created_at : new Date().toISOString(),
-        category: 'DM'
-      }));
-    },
-  });
-
-  const allChats = useMemo(() => {
-    return [
-      ...(hostingData || []),
-      ...(upcomingData || []),
-      ...(dmsData || [])
-    ].sort((a, b) => new Date(b.start_time).getTime() - new Date(a.start_time).getTime());
-  }, [hostingData, upcomingData, dmsData]);
-
-  // If ANY query is still fetching, we'll consider it loading ONLY if there's no data yet.
-  // This allows progressive rendering.
-  const isInitialLoad = (hostingLoading && !hostingData) && (upcomingLoading && !upcomingData) && (dmsLoading && !dmsData);
-
+export default function MessagesInbox({ isSidebar = false }: { isSidebar?: boolean }) {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [now] = useState(() => Date.now());
 
+  // Fetch Unified Inbox
+  const { data: allChats = [], isLoading: isInitialLoad } = useQuery({
+    queryKey: ['messages-inbox'],
+    queryFn: async () => {
+      const { data } = await api.get('/dms/inbox');
+      return data.data || [];
+    },
+  });
+
+  // Auto-Navigate on Desktop if exactly at /messages
+  useEffect(() => {
+    if (!isInitialLoad && allChats.length > 0) {
+      if (location.pathname === '/messages' || location.pathname === '/messages/') {
+        // Only auto-navigate on large screens (desktop/tablet)
+        if (window.innerWidth >= 1024) {
+          const first = allChats[0];
+          const route = first.is_dm ? `/messages/dm/${first.id}` : `/messages/activity/${first.id}`;
+          navigate(route, { replace: true });
+        }
+      }
+    }
+  }, [isInitialLoad, allChats, location.pathname, navigate]);
+
   return (
-    <div className="w-full min-h-screen bg-canvas">
-      <header className="px-12 py-10 bg-surface border-b border-surface-dim flex items-center justify-between shadow-elevation-1">
+    <div className={cn("w-full bg-[#F8F9FF] flex flex-col", isSidebar ? "h-full" : "min-h-screen")}>
+      <header className="px-12 py-8 bg-white border-b border-gray-200 flex items-center justify-between">
         <div className="space-y-1">
-          <h1 className="text-3xl font-black text-text-primary tracking-tight uppercase">Messages</h1>
-          <p className="text-primary font-bold text-xs uppercase tracking-widest opacity-60">Coordination boards for your active intents</p>
+          <h1 className="text-3xl font-semibold text-gray-900 tracking-tight">Messages</h1>
+          <p className="text-[#2D5A4C] font-medium text-sm tracking-wide opacity-80">Coordination boards for your active intents</p>
         </div>
       </header>
 
-      <div className="p-12 max-w-4xl mx-auto">
+      <div className={cn("mx-auto flex-1 overflow-y-auto w-full custom-scrollbar", isSidebar ? "p-4" : "p-12 max-w-4xl")}>
         <div className="space-y-4">
           {isInitialLoad ? (
             // Refined Conversation List Skeleton
@@ -109,15 +88,15 @@ export default function MessagesInbox() {
               return (
                 <Link 
                   key={chat.id}
-                  to={chat.is_dm ? `/messages/dm/${chat.id}` : `/activities/${chat.id}?tab=coordination`}
+                  to={chat.is_dm ? `/messages/dm/${chat.id}` : `/messages/activity/${chat.id}`}
                   className={cn(
-                    "block bg-surface border border-surface-dim rounded-[32px] p-8 shadow-elevation-1 hover:shadow-elevation-3 transition-all group relative overflow-hidden",
+                    "block bg-white border border-gray-200 rounded-[16px] p-6 shadow-[0_2px_10px_rgba(0,0,0,0.04)] hover:bg-[#F8F9FF] hover:border-gray-300 transition-all group relative overflow-hidden",
                     isPast && "opacity-60 grayscale-[0.2]"
                   )}
                 >
                   <div className="flex items-start justify-between relative z-10">
                     <div className="flex items-start gap-6">
-                      <div className="w-16 h-16 rounded-[24px] bg-canvas flex items-center justify-center text-primary font-bold text-2xl shadow-inner border border-surface-dim group-hover:scale-105 transition-transform overflow-hidden">
+                      <div className="w-14 h-14 rounded-[12px] bg-[#F8F9FF] flex items-center justify-center text-[#2D5A4C] font-bold text-2xl border border-gray-200 group-hover:scale-105 transition-transform overflow-hidden">
                         {chat.is_dm ? (
                           chat.other_user?.profile_photo_url ? (
                             <img src={chat.other_user.profile_photo_url} alt="" className="w-full h-full object-cover" />
@@ -128,19 +107,31 @@ export default function MessagesInbox() {
                       </div>
                       <div className="space-y-1.5">
                         <div className="flex items-center gap-3">
-                          <h3 className="text-lg font-bold text-text-primary uppercase tracking-tight group-hover:text-primary transition-colors">{chat.title}</h3>
+                          <h3 className="text-lg font-semibold text-gray-900 tracking-tight group-hover:text-[#2D5A4C] transition-colors">{chat.title}</h3>
                           {chat.host_id === chat.current_user_id && (
-                            <span className="px-2 py-0.5 bg-primary/10 text-primary text-[8px] font-black uppercase rounded-md border border-primary/20 shadow-elevation-1">Host</span>
+                            <span className="px-2 py-0.5 bg-[#2D5A4C]/10 text-[#2D5A4C] text-[10px] font-semibold uppercase rounded border border-[#2D5A4C]/20">Host</span>
                           )}
                         </div>
-                        <div className="flex items-center gap-4 text-text-secondary">
-                          <div className="flex items-center gap-1.5">
-                            <Clock size={14} className="opacity-70" />
-                            <span className="text-[10px] font-bold uppercase tracking-widest">
-                              {startTime.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} at {startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                            </span>
-                          </div>
-                          {!chat.is_dm && (
+                        <div className="flex flex-col gap-1 text-text-secondary w-full max-w-[200px] xl:max-w-[250px]">
+                          {chat.latest_message ? (
+                            <div className="flex items-center gap-1.5 w-full">
+                              <span className="text-xs text-gray-500 truncate">
+                                {chat.latest_message.content}
+                              </span>
+                              <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 shrink-0">
+                                • {new Date(chat.latest_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1.5 text-gray-400">
+                              <Clock size={14} className="opacity-70" />
+                              <span className="text-[10px] font-bold uppercase tracking-widest">
+                                {startTime.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} at {startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              </span>
+                            </div>
+                          )}
+                          
+                          {!chat.is_dm && !chat.latest_message && (
                             <div className="flex items-center gap-1.5">
                               <Users size={14} className="opacity-70" />
                               <span className="text-[10px] font-bold uppercase tracking-widest">{chat.approved_count} Participants</span>
@@ -150,8 +141,8 @@ export default function MessagesInbox() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-elevation-1">
-                         <ChevronRight size={20} className="text-primary" />
+                      <div className="w-10 h-10 rounded-full bg-[#2D5A4C]/5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                         <ChevronRight size={20} className="text-[#2D5A4C]" />
                       </div>
                     </div>
                   </div>

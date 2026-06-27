@@ -64,9 +64,9 @@ export default function DirectMessage() {
   };
 
   if (isLoading) return (
-    <div className="w-full min-h-screen bg-[#F9FAFB] flex flex-col">
+    <div className="w-full h-full bg-[#F8F9FF] flex flex-col">
       <header className="px-6 py-4 bg-white border-b border-[#E5E7EB] flex items-center gap-4 sticky top-0 z-10">
-        <Link to="/messages" className="p-2 text-gray-400 hover:text-gray-900 transition-colors bg-gray-50 rounded-full">
+        <Link to="/messages" className="lg:hidden p-2 text-gray-400 hover:text-gray-900 transition-colors bg-gray-50 rounded-full">
           <ChevronLeft size={20} />
         </Link>
         <div>
@@ -80,9 +80,9 @@ export default function DirectMessage() {
   );
 
   return (
-    <div className="w-full min-h-screen bg-[#F9FAFB] flex flex-col">
+    <div className="w-full h-full bg-[#F8F9FF] flex flex-col">
       <header className="px-6 py-4 bg-white border-b border-[#E5E7EB] flex items-center gap-4 sticky top-0 z-10">
-        <Link to="/messages" className="p-2 text-gray-400 hover:text-gray-900 transition-colors bg-gray-50 rounded-full">
+        <Link to="/messages" className="lg:hidden p-2 text-gray-400 hover:text-gray-900 transition-colors bg-gray-50 rounded-full">
           <ChevronLeft size={20} />
         </Link>
         <div>
