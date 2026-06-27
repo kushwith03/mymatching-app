@@ -56,7 +56,7 @@ export const useMutualFriends = (targetUserId: string) => {
   return useQuery({
     queryKey: ['friends', 'mutual', targetUserId],
     queryFn: async (): Promise<FriendProfile[]> => {
-      const response = await api.get(`/friends/mutual/${targetUserId}`);
+      const response = await api.get(`/friends/${targetUserId}/mutual`);
       return response.data.mutuals;
     },
     enabled: !!targetUserId,
@@ -67,7 +67,7 @@ export const useFriendshipStatus = (targetUserId: string) => {
   return useQuery({
     queryKey: ['friends', 'status', targetUserId],
     queryFn: async () => {
-      const response = await api.get(`/friends/status/${targetUserId}`);
+      const response = await api.get(`/friends/${targetUserId}/status`);
       return response.data.status;
     },
     enabled: !!targetUserId,
@@ -78,7 +78,7 @@ export const useSendFriendRequest = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (targetUserId: string) => {
-      const response = await api.post(`/friends/request/${targetUserId}`);
+      const response = await api.post(`/friends/${targetUserId}/request`);
       return response.data;
     },
     onSuccess: (_, targetUserId) => {
@@ -91,7 +91,7 @@ export const useAcceptFriendRequest = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (requesterUserId: string) => {
-      const response = await api.post(`/friends/accept/${requesterUserId}`);
+      const response = await api.post(`/friends/${requesterUserId}/accept`);
       return response.data;
     },
     onSuccess: (_, requesterUserId) => {

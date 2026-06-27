@@ -1,9 +1,36 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import api from '@/lib/api';
+import { useEffect } from 'react';
 import MessagesInbox from './MessagesInbox';
 
 export default function MessagesLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
   const isRoot = location.pathname === '/messages' || location.pathname === '/messages/';
+
+  // Fetch Unified Inbox (Shares cache with MessagesInbox)
+  const { data: allChats = [], isLoading: isInitialLoad } = useQuery({
+    queryKey: ['messages-inbox'],
+    queryFn: async () => {
+      const { data } = await api.get('/dms/inbox');
+      return data.data || [];
+    },
+  });
+
+  // Auto-Navigate on Desktop if exactly at /messages
+  useEffect(() => {
+    if (!isInitialLoad && allChats.length > 0) {
+      if (isRoot) {
+        // Only auto-navigate on large screens (desktop/tablet)
+        if (window.innerWidth >= 1024) {
+          const first = allChats[0];
+          const route = first.is_dm ? `/messages/dm/${first.id}` : `/messages/activity/${first.id}`;
+          navigate(route, { replace: true });
+        }
+      }
+    }
+  }, [isInitialLoad, allChats, isRoot, navigate]);
 
   return (
     <div className="absolute inset-0 bg-[#F8F9FF] flex overflow-hidden">

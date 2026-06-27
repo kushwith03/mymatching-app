@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { MessageSquare, Users, ChevronRight, Inbox, Clock } from 'lucide-react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 
 function cn(...inputs: ClassValue[]) {
@@ -12,8 +12,6 @@ function cn(...inputs: ClassValue[]) {
 }
 
 export default function MessagesInbox({ isSidebar = false }: { isSidebar?: boolean }) {
-  const navigate = useNavigate();
-  const location = useLocation();
   const [now] = useState(() => Date.now());
 
   // Fetch Unified Inbox
@@ -25,19 +23,7 @@ export default function MessagesInbox({ isSidebar = false }: { isSidebar?: boole
     },
   });
 
-  // Auto-Navigate on Desktop if exactly at /messages
-  useEffect(() => {
-    if (!isInitialLoad && allChats.length > 0) {
-      if (location.pathname === '/messages' || location.pathname === '/messages/') {
-        // Only auto-navigate on large screens (desktop/tablet)
-        if (window.innerWidth >= 1024) {
-          const first = allChats[0];
-          const route = first.is_dm ? `/messages/dm/${first.id}` : `/messages/activity/${first.id}`;
-          navigate(route, { replace: true });
-        }
-      }
-    }
-  }, [isInitialLoad, allChats, location.pathname, navigate]);
+
 
   return (
     <div className={cn("w-full bg-[#F8F9FF] flex flex-col", isSidebar ? "h-full" : "min-h-screen")}>
