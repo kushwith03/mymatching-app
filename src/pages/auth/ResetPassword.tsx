@@ -1,18 +1,18 @@
-import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { useResetPassword } from '@/hooks/usePasswordReset';
-import { validatePassword } from '@/lib/validation';
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useResetPassword } from "@/hooks/usePasswordReset";
+import { validatePassword } from "@/lib/validation";
 
 export default function ResetPassword() {
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [localError, setLocalError] = useState('');
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [localError, setLocalError] = useState("");
   const [searchParams] = useSearchParams();
-  const token = searchParams.get('token');
+  const token = searchParams.get("token");
 
   useEffect(() => {
     if (!token) {
-      setLocalError('Invalid or missing password reset token.');
+      setLocalError("Invalid or missing password reset token.");
     }
   }, [token]);
 
@@ -20,10 +20,10 @@ export default function ResetPassword() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setLocalError('');
+    setLocalError("");
 
     if (password !== confirmPassword) {
-      return setLocalError('Passwords do not match');
+      return setLocalError("Passwords do not match");
     }
 
     const validationError = validatePassword(password);
@@ -41,7 +41,10 @@ export default function ResetPassword() {
           <div className="p-4 bg-green-50 border border-green-100 rounded-lg text-trust-green text-sm font-bold">
             Password has been reset successfully!
           </div>
-          <a href="/auth/login" className="inline-block w-full bg-trust-green text-white py-4 rounded-lg font-black uppercase tracking-widest text-xs hover:bg-trust-green-dark transition-all active:scale-[0.98] shadow-lg shadow-trust-green/20">
+          <a
+            href="/auth/login"
+            className="inline-block w-full bg-trust-green text-white py-4 rounded-lg font-black uppercase tracking-widest text-xs hover:bg-trust-green-dark transition-all active:scale-[0.98] shadow-lg shadow-trust-green/20"
+          >
             Go to Login
           </a>
         </div>
@@ -49,16 +52,29 @@ export default function ResetPassword() {
     );
   }
 
-  const apiError = mutation.error as import('axios').AxiosError<{error: string}>;
-  const displayError = localError || (mutation.isError ? (apiError.response?.data?.error || 'Failed to reset password. The link might be expired.') : '');
+  const apiError = mutation.error as import("axios").AxiosError<{
+    error: string;
+  }>;
+  const displayError =
+    localError ||
+    (mutation.isError
+      ? apiError.response?.data?.error ||
+        "Failed to reset password. The link might be expired."
+      : "");
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-6">
       <div className="bg-white p-10 rounded-lg shadow-2xl shadow-black/[0.03] border border-gray-100 w-full max-w-md transition-all duration-500 space-y-8">
         <div className="text-center space-y-2">
           <div className="flex items-center justify-center gap-3">
-            <img src="/favicon.svg" alt="MyMatching Logo" className="w-8 h-8 drop-shadow-sm" />
-            <h1 className="text-3xl font-black text-trust-green uppercase tracking-tighter">MyMatching</h1>
+            <img
+              src="/favicon.svg"
+              alt="MyMatching Logo"
+              className="w-8 h-8 drop-shadow-sm"
+            />
+            <h1 className="text-3xl font-black text-trust-green uppercase tracking-tighter">
+              MyMatching
+            </h1>
           </div>
           <p className="text-xs font-bold text-trust-blue uppercase tracking-widest opacity-60">
             Create New Password
@@ -75,7 +91,7 @@ export default function ResetPassword() {
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);
-                setLocalError('');
+                setLocalError("");
               }}
               placeholder="••••••••"
               className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
@@ -95,7 +111,7 @@ export default function ResetPassword() {
               value={confirmPassword}
               onChange={(e) => {
                 setConfirmPassword(e.target.value);
-                setLocalError('');
+                setLocalError("");
               }}
               placeholder="••••••••"
               className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
@@ -114,7 +130,7 @@ export default function ResetPassword() {
             disabled={mutation.isPending || !token}
             className="w-full bg-trust-green text-white py-4 rounded-lg font-black uppercase tracking-widest text-xs hover:bg-trust-green-dark transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-trust-green/20"
           >
-            {mutation.isPending ? 'Resetting...' : 'Reset Password'}
+            {mutation.isPending ? "Resetting..." : "Reset Password"}
           </button>
         </form>
       </div>

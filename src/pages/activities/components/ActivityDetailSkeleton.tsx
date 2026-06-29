@@ -1,6 +1,6 @@
-import { Skeleton } from '@/components/ui/Skeleton';
-import { ChevronLeft } from 'lucide-react';
-import MapSkeleton from '@/components/ui/MapSkeleton';
+import { Skeleton } from "@/components/ui/Skeleton";
+import { ChevronLeft } from "lucide-react";
+import MapSkeleton from "@/components/ui/MapSkeleton";
 
 export default function ActivityDetailSkeleton() {
   return (
@@ -24,7 +24,6 @@ export default function ActivityDetailSkeleton() {
       <div className="max-w-[1440px] mx-auto flex flex-col lg:grid lg:grid-cols-12 gap-8 p-4 lg:p-8 pb-32 lg:pb-8">
         <div className="order-1 lg:col-span-8 space-y-8">
           <div className="space-y-12">
-            
             {/* Header Skeleton */}
             <div className="space-y-4">
               <Skeleton className="h-4 w-20 rounded-sm mb-4" />
@@ -38,7 +37,7 @@ export default function ActivityDetailSkeleton() {
             {/* Trust Signals Skeleton */}
             <div className="border-t border-surface-dim pt-8 space-y-6">
               <Skeleton className="h-3 w-32 rounded-sm" />
-              
+
               {/* Host Card */}
               <div className="bg-white border border-gray-200 rounded-[24px] p-6 flex items-center gap-6 shadow-sm">
                 <Skeleton className="w-16 h-16 rounded-full shrink-0" />
@@ -72,18 +71,16 @@ export default function ActivityDetailSkeleton() {
                 <Skeleton className="h-4 w-2/3" />
               </div>
             </div>
-
           </div>
         </div>
 
         <div className="order-2 lg:col-span-4 lg:block">
           <div className="lg:sticky lg:top-28 space-y-6 lg:space-y-8">
-            
             {/* Join Widget Skeleton */}
             <div className="bg-white border border-gray-200 p-6 lg:p-8 rounded-[32px] space-y-6 shadow-sm">
               <div className="flex justify-between items-start">
-                 <Skeleton className="h-6 w-16" />
-                 <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-6 w-16" />
+                <Skeleton className="h-4 w-24" />
               </div>
               <Skeleton className="h-12 w-full rounded-xl" />
               <div className="space-y-3 pt-4 border-t border-gray-100">
@@ -100,9 +97,8 @@ export default function ActivityDetailSkeleton() {
 
             {/* Map Placeholder Skeleton */}
             <div className="bg-surface border border-surface-dim rounded-[24px] lg:rounded-[32px] overflow-hidden h-56 lg:h-64 relative flex items-center justify-center">
-               <MapSkeleton />
+              <MapSkeleton />
             </div>
-
           </div>
         </div>
       </div>

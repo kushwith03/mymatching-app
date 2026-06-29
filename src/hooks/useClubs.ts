@@ -1,5 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import api from '@/lib/api';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/api";
 
 export interface CreateClubPayload {
   name: string;
@@ -19,13 +19,13 @@ export interface CreateClubPostPayload {
 
 export const useClubs = (search?: string, category?: string, city?: string) => {
   return useQuery({
-    queryKey: ['clubs', search, category, city],
+    queryKey: ["clubs", search, category, city],
     queryFn: async () => {
       const params = new URLSearchParams();
-      if (search) params.append('query', search);
-      if (category) params.append('category', category);
-      if (city) params.append('city', city);
-      
+      if (search) params.append("query", search);
+      if (category) params.append("category", category);
+      if (city) params.append("city", city);
+
       const { data } = await api.get(`/clubs?${params.toString()}`);
       return { clubs: data.clubs, total: data.total }; // Support pagination and total count
     },
@@ -34,9 +34,9 @@ export const useClubs = (search?: string, category?: string, city?: string) => {
 
 export const useMyClubs = () => {
   return useQuery({
-    queryKey: ['clubs', 'me'],
+    queryKey: ["clubs", "me"],
     queryFn: async () => {
-      const { data } = await api.get('/clubs/me');
+      const { data } = await api.get("/clubs/me");
       return data.clubs;
     },
   });
@@ -44,7 +44,7 @@ export const useMyClubs = () => {
 
 export const useClub = (idOrSlug: string) => {
   return useQuery({
-    queryKey: ['clubs', idOrSlug],
+    queryKey: ["clubs", idOrSlug],
     queryFn: async () => {
       const { data } = await api.get(`/clubs/${idOrSlug}`);
       return data.club;
@@ -55,7 +55,7 @@ export const useClub = (idOrSlug: string) => {
 
 export const useClubMembers = (clubId: string) => {
   return useQuery({
-    queryKey: ['clubs', clubId, 'members'],
+    queryKey: ["clubs", clubId, "members"],
     queryFn: async () => {
       const { data } = await api.get(`/clubs/${clubId}/members`);
       return data.members;
@@ -66,7 +66,7 @@ export const useClubMembers = (clubId: string) => {
 
 export const useClubFeed = (clubId: string) => {
   return useQuery({
-    queryKey: ['clubs', clubId, 'feed'],
+    queryKey: ["clubs", clubId, "feed"],
     queryFn: async () => {
       const { data } = await api.get(`/clubs/${clubId}/feed`);
       return data.posts;
@@ -77,7 +77,7 @@ export const useClubFeed = (clubId: string) => {
 
 export const useClubActivities = (clubId: string) => {
   return useQuery({
-    queryKey: ['clubs', clubId, 'activities'],
+    queryKey: ["clubs", clubId, "activities"],
     queryFn: async () => {
       const { data } = await api.get(`/clubs/${clubId}/activities`);
       return data.activities;
@@ -90,11 +90,11 @@ export const useCreateClub = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (payload: CreateClubPayload) => {
-      const { data } = await api.post('/clubs', payload);
+      const { data } = await api.post("/clubs", payload);
       return data.club;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['clubs'] });
+      queryClient.invalidateQueries({ queryKey: ["clubs"] });
     },
   });
 };
@@ -107,8 +107,8 @@ export const useJoinClub = () => {
       return data.member;
     },
     onSuccess: (_, clubId) => {
-      queryClient.invalidateQueries({ queryKey: ['clubs', 'me'] });
-      queryClient.invalidateQueries({ queryKey: ['clubs', clubId, 'members'] });
+      queryClient.invalidateQueries({ queryKey: ["clubs", "me"] });
+      queryClient.invalidateQueries({ queryKey: ["clubs", clubId, "members"] });
     },
   });
 };
@@ -116,12 +116,20 @@ export const useJoinClub = () => {
 export const useApproveClubMember = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ clubId, userId }: { clubId: string, userId: string }) => {
-      const { data } = await api.post(`/clubs/${clubId}/members/${userId}/approve`);
+    mutationFn: async ({
+      clubId,
+      userId,
+    }: {
+      clubId: string;
+      userId: string;
+    }) => {
+      const { data } = await api.post(
+        `/clubs/${clubId}/members/${userId}/approve`,
+      );
       return data.member;
     },
     onSuccess: (_, { clubId }) => {
-      queryClient.invalidateQueries({ queryKey: ['clubs', clubId, 'members'] });
+      queryClient.invalidateQueries({ queryKey: ["clubs", clubId, "members"] });
     },
   });
 };
@@ -129,12 +137,18 @@ export const useApproveClubMember = () => {
 export const useCreateClubPost = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ clubId, payload }: { clubId: string, payload: CreateClubPostPayload }) => {
+    mutationFn: async ({
+      clubId,
+      payload,
+    }: {
+      clubId: string;
+      payload: CreateClubPostPayload;
+    }) => {
       const { data } = await api.post(`/clubs/${clubId}/feed`, payload);
       return data.post;
     },
     onSuccess: (_, { clubId }) => {
-      queryClient.invalidateQueries({ queryKey: ['clubs', clubId, 'feed'] });
+      queryClient.invalidateQueries({ queryKey: ["clubs", clubId, "feed"] });
     },
   });
 };

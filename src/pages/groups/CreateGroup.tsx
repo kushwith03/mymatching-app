@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
-import { useCreateGroup } from '@/hooks/useGroups';
-import { useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Users, Shield, Globe, Info, Loader } from 'lucide-react';
+import React, { useState } from "react";
+import { useCreateGroup } from "@/hooks/useGroups";
+import { useNavigate, Link } from "react-router-dom";
+import { ArrowLeft, Users, Shield, Globe, Info, Loader } from "lucide-react";
 
 export default function CreateGroup() {
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [avatarUrl, setAvatarUrl] = useState('');
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -18,7 +18,7 @@ export default function CreateGroup() {
     setError(null);
 
     if (name.trim().length < 3) {
-      setError('Group name must be at least 3 characters long.');
+      setError("Group name must be at least 3 characters long.");
       return;
     }
 
@@ -31,7 +31,10 @@ export default function CreateGroup() {
       });
       navigate(`/groups/${group.id}`);
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to create group. Please check inputs.');
+      setError(
+        err.response?.data?.error ||
+          "Failed to create group. Please check inputs.",
+      );
     }
   };
 
@@ -42,7 +45,10 @@ export default function CreateGroup() {
         to="/groups"
         className="inline-flex items-center gap-2 text-gray-500 hover:text-[#064E3B] transition-all text-sm font-semibold mb-6 group"
       >
-        <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
+        <ArrowLeft
+          size={16}
+          className="group-hover:-translate-x-1 transition-transform"
+        />
         <span>Back to Groups</span>
       </Link>
 
@@ -53,8 +59,13 @@ export default function CreateGroup() {
             <Users size={24} />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Create a New Group</h1>
-            <p className="text-gray-500 text-sm">Set up a space for coordinating activities with interest-matched peers.</p>
+            <h1 className="text-2xl font-bold text-gray-900">
+              Create a New Group
+            </h1>
+            <p className="text-gray-500 text-sm">
+              Set up a space for coordinating activities with interest-matched
+              peers.
+            </p>
           </div>
         </div>
 
@@ -68,7 +79,10 @@ export default function CreateGroup() {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Group Name */}
           <div>
-            <label htmlFor="name" className="block text-sm font-semibold text-gray-700 mb-2">
+            <label
+              htmlFor="name"
+              className="block text-sm font-semibold text-gray-700 mb-2"
+            >
               Group Name <span className="text-red-500">*</span>
             </label>
             <input
@@ -84,7 +98,10 @@ export default function CreateGroup() {
 
           {/* Description */}
           <div>
-            <label htmlFor="description" className="block text-sm font-semibold text-gray-700 mb-2">
+            <label
+              htmlFor="description"
+              className="block text-sm font-semibold text-gray-700 mb-2"
+            >
               Description
             </label>
             <textarea
@@ -99,7 +116,10 @@ export default function CreateGroup() {
 
           {/* Avatar URL */}
           <div>
-            <label htmlFor="avatarUrl" className="block text-sm font-semibold text-gray-700 mb-2">
+            <label
+              htmlFor="avatarUrl"
+              className="block text-sm font-semibold text-gray-700 mb-2"
+            >
               Avatar Image URL
             </label>
             <input
@@ -110,7 +130,9 @@ export default function CreateGroup() {
               placeholder="https://example.com/logo.png"
               className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#064E3B]/20 focus:border-[#064E3B] text-sm transition-all"
             />
-            <p className="text-[11px] text-gray-400 mt-1">Provide a URL to an image for the group's profile icon.</p>
+            <p className="text-[11px] text-gray-400 mt-1">
+              Provide a URL to an image for the group's profile icon.
+            </p>
           </div>
 
           {/* Privacy Toggle Card */}
@@ -127,12 +149,14 @@ export default function CreateGroup() {
               )}
               <div>
                 <h4 className="font-bold text-gray-900 text-sm">
-                  {isPrivate ? 'Private Interest Club' : 'Public Explorer Group'}
+                  {isPrivate
+                    ? "Private Interest Club"
+                    : "Public Explorer Group"}
                 </h4>
                 <p className="text-gray-500 text-xs mt-0.5">
                   {isPrivate
-                    ? 'Only invited members can view the group details, linked events, and member list.'
-                    : 'Anyone on the platform can discover the group, view members, and see linked events.'}
+                    ? "Only invited members can view the group details, linked events, and member list."
+                    : "Anyone on the platform can discover the group, view members, and see linked events."}
                 </p>
               </div>
             </div>
@@ -141,12 +165,12 @@ export default function CreateGroup() {
               type="button"
               onClick={() => setIsPrivate(!isPrivate)}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                isPrivate ? 'bg-[#064E3B]' : 'bg-gray-200'
+                isPrivate ? "bg-[#064E3B]" : "bg-gray-200"
               }`}
             >
               <span
                 className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                  isPrivate ? 'translate-x-5' : 'translate-x-0'
+                  isPrivate ? "translate-x-5" : "translate-x-0"
                 }`}
               />
             </button>
@@ -165,7 +189,9 @@ export default function CreateGroup() {
               disabled={createMutation.isPending}
               className="flex-1 py-3 px-4 bg-[#064E3B] text-white font-bold rounded-xl text-sm hover:bg-[#043427] transition-all disabled:opacity-50 active:scale-95 flex items-center justify-center gap-2"
             >
-              {createMutation.isPending && <Loader size={16} className="animate-spin" />}
+              {createMutation.isPending && (
+                <Loader size={16} className="animate-spin" />
+              )}
               <span>Create Group</span>
             </button>
           </div>

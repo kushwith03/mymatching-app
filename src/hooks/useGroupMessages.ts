@@ -1,12 +1,12 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import api from '@/lib/api';
-import { ActivityMessage } from './useActivityMessages';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/api";
+import { ActivityMessage } from "./useActivityMessages";
 
 export function useGroupMessages(groupId: string, enabled: boolean) {
   const queryClient = useQueryClient();
 
   const { data: messages = [], isLoading } = useQuery({
-    queryKey: ['group-messages', groupId],
+    queryKey: ["group-messages", groupId],
     queryFn: async () => {
       const { data } = await api.get(`/groups/${groupId}/messages`);
       return data.messages as ActivityMessage[];
@@ -17,11 +17,13 @@ export function useGroupMessages(groupId: string, enabled: boolean) {
 
   const postMutation = useMutation({
     mutationFn: async (content: string) => {
-      const { data } = await api.post(`/groups/${groupId}/messages`, { content });
+      const { data } = await api.post(`/groups/${groupId}/messages`, {
+        content,
+      });
       return data.message;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['group-messages', groupId] });
+      queryClient.invalidateQueries({ queryKey: ["group-messages", groupId] });
     },
   });
 
@@ -30,26 +32,38 @@ export function useGroupMessages(groupId: string, enabled: boolean) {
       await api.delete(`/messages/${msgId}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['group-messages', groupId] });
+      queryClient.invalidateQueries({ queryKey: ["group-messages", groupId] });
     },
   });
 
   const editMutation = useMutation({
-    mutationFn: async ({ msgId, content }: { msgId: string; content: string }) => {
+    mutationFn: async ({
+      msgId,
+      content,
+    }: {
+      msgId: string;
+      content: string;
+    }) => {
       const { data } = await api.patch(`/messages/${msgId}`, { content });
       return data.message;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['group-messages', groupId] });
+      queryClient.invalidateQueries({ queryKey: ["group-messages", groupId] });
     },
   });
 
   const pinMutation = useMutation({
-    mutationFn: async ({ msgId, isPinned }: { msgId: string; isPinned: boolean }) => {
+    mutationFn: async ({
+      msgId,
+      isPinned,
+    }: {
+      msgId: string;
+      isPinned: boolean;
+    }) => {
       await api.patch(`/messages/${msgId}/pin`, { is_pinned: isPinned });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['group-messages', groupId] });
+      queryClient.invalidateQueries({ queryKey: ["group-messages", groupId] });
     },
   });
 

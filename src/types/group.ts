@@ -8,10 +8,10 @@ export interface Group {
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
-  user_role?: 'OWNER' | 'ADMIN' | 'MEMBER';
+  user_role?: "OWNER" | "ADMIN" | "MEMBER";
 }
 
-export type GroupRole = 'OWNER' | 'ADMIN' | 'MEMBER';
+export type GroupRole = "OWNER" | "ADMIN" | "MEMBER";
 
 export interface GroupMember {
   user_id: string;

@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import api from '@/lib/api';
+import { useQuery } from "@tanstack/react-query";
+import api from "@/lib/api";
 
 export interface GamificationProfile {
   user_id: string;
@@ -26,9 +26,9 @@ export interface GamificationData {
 
 export function useMyGamification() {
   return useQuery<GamificationData>({
-    queryKey: ['gamification', 'me'],
+    queryKey: ["gamification", "me"],
     queryFn: async () => {
-      const { data } = await api.get('/gamification/me');
+      const { data } = await api.get("/gamification/me");
       return data;
     },
   });
@@ -36,7 +36,7 @@ export function useMyGamification() {
 
 export function useUserGamification(userId: string) {
   return useQuery<GamificationData>({
-    queryKey: ['gamification', userId],
+    queryKey: ["gamification", userId],
     queryFn: async () => {
       const { data } = await api.get(`/gamification/user/${userId}`);
       return data;

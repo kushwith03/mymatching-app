@@ -1,7 +1,7 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Shield, Users, Check, ArrowRight } from 'lucide-react';
-import { useJoinClubFlow } from '@/hooks/useClubFlows';
+import React from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Shield, Users, Check, ArrowRight } from "lucide-react";
+import { useJoinClubFlow } from "@/hooks/useClubFlows";
 
 interface ClubCardProps {
   club: any;
@@ -9,7 +9,11 @@ interface ClubCardProps {
   isLoggedIn: boolean;
 }
 
-export default function ClubCard({ club, isMember, isLoggedIn }: ClubCardProps) {
+export default function ClubCard({
+  club,
+  isMember,
+  isLoggedIn,
+}: ClubCardProps) {
   const navigate = useNavigate();
   const { handleJoin, isPending } = useJoinClubFlow();
 
@@ -27,7 +31,11 @@ export default function ClubCard({ club, isMember, isLoggedIn }: ClubCardProps) 
       {/* Cover Image Background */}
       <div className="h-24 w-full bg-gray-100 relative">
         {club.cover_image_url ? (
-          <img src={club.cover_image_url} alt="" className="w-full h-full object-cover" />
+          <img
+            src={club.cover_image_url}
+            alt=""
+            className="w-full h-full object-cover"
+          />
         ) : (
           <div className="w-full h-full bg-gradient-to-r from-gray-100 to-gray-200" />
         )}
@@ -71,7 +79,7 @@ export default function ClubCard({ club, isMember, isLoggedIn }: ClubCardProps) 
         </div>
 
         <p className="text-gray-600 text-sm mt-4 mb-6 flex-1 line-clamp-2">
-          {club.description || 'No description provided.'}
+          {club.description || "No description provided."}
         </p>
 
         {/* Card Action Buttons */}
@@ -90,7 +98,7 @@ export default function ClubCard({ club, isMember, isLoggedIn }: ClubCardProps) 
               disabled={isPending}
               className="flex-1 py-2 px-3 bg-[#064E3B] text-white font-semibold rounded-xl text-xs hover:bg-[#043427] transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
             >
-              {club.is_private ? 'Request to Join' : 'Join Club'}
+              {club.is_private ? "Request to Join" : "Join Club"}
             </button>
           )}
           <Link

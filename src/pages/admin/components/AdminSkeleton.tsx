@@ -1,10 +1,9 @@
-import { Skeleton } from '@/components/ui/Skeleton';
+import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function AdminSkeleton() {
   return (
     <div className="w-full h-full bg-canvas p-4 lg:p-8 animate-in fade-in duration-300">
       <div className="max-w-6xl mx-auto space-y-8">
-        
         {/* Header Skeleton */}
         <header className="flex items-center justify-between pb-6 border-b border-surface-dim">
           <div className="space-y-3">
@@ -27,7 +26,10 @@ export default function AdminSkeleton() {
             <Skeleton className="h-3 w-48" />
             <div className="flex flex-wrap gap-4">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="flex items-center gap-3 bg-canvas px-4 py-3 rounded-xl border border-surface-dim w-32">
+                <div
+                  key={i}
+                  className="flex items-center gap-3 bg-canvas px-4 py-3 rounded-xl border border-surface-dim w-32"
+                >
                   <Skeleton className="h-6 w-8" />
                   <Skeleton className="h-3 w-12" />
                 </div>
@@ -56,7 +58,6 @@ export default function AdminSkeleton() {
             ))}
           </div>
         </div>
-
       </div>
     </div>
   );

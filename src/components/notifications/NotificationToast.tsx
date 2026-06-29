@@ -1,13 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
-import { useNotifications } from '@/hooks/useNotifications';
-import { Bell, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef } from "react";
+import { useNotifications } from "@/hooks/useNotifications";
+import { Bell, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 export function NotificationToast() {
   const { notifications } = useNotifications();
   const [activeToast, setActiveToast] = useState<any>(null);
   const navigate = useNavigate();
-  
+
   // Track IDs seen during this browser session
   const seenIdsRef = useRef<Set<string>>(new Set());
   const isInitialLoadRef = useRef(true);
@@ -19,21 +19,23 @@ export function NotificationToast() {
     if (isInitialLoadRef.current) {
       // Mark all existing unread notifications as "seen" for this session
       // so they don't trigger a toast immediately
-      notifications.forEach(n => seenIdsRef.current.add(n.id));
+      notifications.forEach((n) => seenIdsRef.current.add(n.id));
       isInitialLoadRef.current = false;
       return;
     }
 
     // 2. Identify truly new notifications (not in seenIds)
-    const newUnread = notifications.find(n => !n.is_read && !seenIdsRef.current.has(n.id));
-    
+    const newUnread = notifications.find(
+      (n) => !n.is_read && !seenIdsRef.current.has(n.id),
+    );
+
     if (newUnread) {
       // Add to seen set so we don't re-toast it
       seenIdsRef.current.add(newUnread.id);
-      
+
       // Only toast if it arrived after the initial feed population
       setActiveToast(newUnread);
-      
+
       // Auto-hide after 5 seconds
       const timer = setTimeout(() => setActiveToast(null), 5000);
       return () => clearTimeout(timer);
@@ -43,10 +45,11 @@ export function NotificationToast() {
   if (!activeToast) return null;
 
   return (
-    <div 
+    <div
       className="fixed bottom-8 right-8 z-50 animate-in slide-in-from-right-8 duration-500"
       onClick={() => {
-        if (activeToast.activity_id) navigate(`/activities/${activeToast.activity_id}`);
+        if (activeToast.activity_id)
+          navigate(`/activities/${activeToast.activity_id}`);
         setActiveToast(null);
       }}
     >
@@ -55,11 +58,18 @@ export function NotificationToast() {
           <Bell className="text-trust-green" size={20} />
         </div>
         <div className="flex-1 space-y-1">
-          <h4 className="text-sm font-black text-foreground uppercase tracking-tight">{activeToast.title}</h4>
-          <p className="text-xs text-gray-500 font-medium leading-relaxed line-clamp-2">{activeToast.body}</p>
+          <h4 className="text-sm font-black text-foreground uppercase tracking-tight">
+            {activeToast.title}
+          </h4>
+          <p className="text-xs text-gray-500 font-medium leading-relaxed line-clamp-2">
+            {activeToast.body}
+          </p>
         </div>
-        <button 
-          onClick={(e) => { e.stopPropagation(); setActiveToast(null); }}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            setActiveToast(null);
+          }}
           className="text-gray-300 hover:text-gray-500 transition-colors"
         >
           <X size={16} />

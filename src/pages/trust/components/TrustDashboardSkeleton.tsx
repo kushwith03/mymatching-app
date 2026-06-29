@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/ui/Skeleton';
+import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function TrustDashboardSkeleton() {
   return (
@@ -12,7 +12,6 @@ export default function TrustDashboardSkeleton() {
       <div className="space-y-6 lg:space-y-8 max-w-[1400px] mx-auto">
         {/* Top Grid: Primary Trust Card & Verification Center */}
         <div className="grid grid-cols-12 gap-6 lg:gap-8">
-          
           {/* 2. Primary Trust Card Skeleton */}
           <div className="col-span-12 lg:col-span-5 bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-3xl p-8 lg:p-10 flex flex-col items-center justify-center shadow-soft-xl">
             <div className="space-y-6 flex flex-col items-center w-full">
@@ -28,17 +27,20 @@ export default function TrustDashboardSkeleton() {
           {/* 3. Verification Center Skeleton */}
           <div className="col-span-12 lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="bg-white border border-[#E5E7EB] rounded-2xl p-5 lg:p-6 flex flex-row items-center sm:flex-col sm:items-start justify-between shadow-soft gap-4 sm:gap-0">
-                  <div className="flex flex-row items-center sm:flex-col sm:items-start gap-4 sm:gap-0 w-full justify-between sm:justify-start">
-                    <div className="flex items-center justify-between w-auto sm:w-full sm:mb-4 shrink-0">
-                      <Skeleton className="w-10 h-10 rounded-xl shrink-0" />
-                      <Skeleton className="hidden sm:block w-5 h-5 rounded-full" />
-                    </div>
-                    <div className="flex-1 sm:flex-none space-y-1">
-                      <Skeleton className="h-3 w-16" />
-                      <Skeleton className="h-4 w-20 mt-1" />
-                    </div>
-                    <Skeleton className="block sm:hidden w-5 h-5 rounded-full shrink-0" />
+              <div
+                key={i}
+                className="bg-white border border-[#E5E7EB] rounded-2xl p-5 lg:p-6 flex flex-row items-center sm:flex-col sm:items-start justify-between shadow-soft gap-4 sm:gap-0"
+              >
+                <div className="flex flex-row items-center sm:flex-col sm:items-start gap-4 sm:gap-0 w-full justify-between sm:justify-start">
+                  <div className="flex items-center justify-between w-auto sm:w-full sm:mb-4 shrink-0">
+                    <Skeleton className="w-10 h-10 rounded-xl shrink-0" />
+                    <Skeleton className="hidden sm:block w-5 h-5 rounded-full" />
+                  </div>
+                  <div className="flex-1 sm:flex-none space-y-1">
+                    <Skeleton className="h-3 w-16" />
+                    <Skeleton className="h-4 w-20 mt-1" />
+                  </div>
+                  <Skeleton className="block sm:hidden w-5 h-5 rounded-full shrink-0" />
                 </div>
               </div>
             ))}
@@ -48,7 +50,10 @@ export default function TrustDashboardSkeleton() {
         {/* 4. Activity Reliability Stats Skeleton */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-white border border-[#E5E7EB] rounded-2xl p-6 lg:p-8 flex items-start gap-4 lg:gap-6 shadow-soft">
+            <div
+              key={i}
+              className="bg-white border border-[#E5E7EB] rounded-2xl p-6 lg:p-8 flex items-start gap-4 lg:gap-6 shadow-soft"
+            >
               <Skeleton className="w-10 h-10 lg:w-12 lg:h-12 rounded-xl lg:rounded-2xl shrink-0" />
               <div className="space-y-2 flex-1">
                 <Skeleton className="h-3 w-24" />
@@ -66,7 +71,10 @@ export default function TrustDashboardSkeleton() {
           </div>
           <div className="divide-y divide-[#F3F4F6]">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="p-6 lg:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div
+                key={i}
+                className="p-6 lg:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              >
                 <div className="flex items-center gap-4 lg:gap-6">
                   <Skeleton className="w-10 h-10 lg:w-12 lg:h-12 rounded-xl lg:rounded-2xl shrink-0" />
                   <div className="space-y-1">

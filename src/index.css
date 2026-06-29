@@ -110,6 +110,7 @@ body {
 
 .animate-urgent-pulse {
   animation: urgent-pulse 2s infinite;
+  will-change: box-shadow, border-color;
 }
 
 .shadow-urgent {
@@ -143,6 +144,14 @@ body {
       rgba(255, 255, 255, 0)
     );
     animation: shimmer 2s infinite;
+    will-change: transform;
     content: '';
   }
+}
+
+/* GPU Acceleration Utilities for Smooth 60fps Micro-Animations */
+.gpu-accelerate {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }

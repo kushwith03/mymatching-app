@@ -1,16 +1,22 @@
-import { useState } from 'react';
-import { useClubFeed } from '@/hooks/useClubs';
-import { useClubPermissions } from '@/hooks/useClubPermissions';
-import { useCreatePostFlow } from '@/hooks/useClubFlows';
-import { Send, Image as ImageIcon, Bell, MessageSquare } from 'lucide-react';
-import { formatDistanceToNow } from 'date-fns';
+import { useState } from "react";
+import { useClubFeed } from "@/hooks/useClubs";
+import { useClubPermissions } from "@/hooks/useClubPermissions";
+import { useCreatePostFlow } from "@/hooks/useClubFlows";
+import { Send, Image as ImageIcon, Bell, MessageSquare } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
 
-export default function ClubFeed({ clubId, isPrivate }: { clubId: string; isPrivate: boolean }) {
+export default function ClubFeed({
+  clubId,
+  isPrivate,
+}: {
+  clubId: string;
+  isPrivate: boolean;
+}) {
   const { data: posts, isLoading } = useClubFeed(clubId);
   const { isApproved, isAdmin } = useClubPermissions(clubId);
   const { handleCreatePost, isPending } = useCreatePostFlow(clubId);
-  
-  const [content, setContent] = useState('');
+
+  const [content, setContent] = useState("");
   const [isAnnouncement, setIsAnnouncement] = useState(false);
 
   if (isPrivate && !isApproved) {
@@ -21,7 +27,8 @@ export default function ClubFeed({ clubId, isPrivate }: { clubId: string; isPriv
         </div>
         <h3 className="text-lg font-bold text-gray-900 mb-1">Private Feed</h3>
         <p className="text-gray-500 text-sm max-w-sm mx-auto">
-          You must be an approved member of this club to view and participate in discussions.
+          You must be an approved member of this club to view and participate in
+          discussions.
         </p>
       </div>
     );
@@ -31,7 +38,7 @@ export default function ClubFeed({ clubId, isPrivate }: { clubId: string; isPriv
     e.preventDefault();
     const success = await handleCreatePost(content, isAnnouncement);
     if (success) {
-      setContent('');
+      setContent("");
       setIsAnnouncement(false);
     }
   };
@@ -40,7 +47,10 @@ export default function ClubFeed({ clubId, isPrivate }: { clubId: string; isPriv
     <div className="max-w-3xl space-y-6">
       {/* Create Post Form */}
       {isApproved && (
-        <form onSubmit={handleSubmit} className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+        <form
+          onSubmit={handleSubmit}
+          className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-col gap-3"
+        >
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
@@ -50,7 +60,10 @@ export default function ClubFeed({ clubId, isPrivate }: { clubId: string; isPriv
           />
           <div className="flex items-center justify-between border-t border-gray-100 pt-3">
             <div className="flex items-center gap-4">
-              <button type="button" className="text-gray-400 hover:text-[#064E3B] transition-colors p-1">
+              <button
+                type="button"
+                className="text-gray-400 hover:text-[#064E3B] transition-colors p-1"
+              >
                 <ImageIcon size={20} />
               </button>
               {isAdmin && (
@@ -72,7 +85,7 @@ export default function ClubFeed({ clubId, isPrivate }: { clubId: string; isPriv
               disabled={!content.trim() || isPending}
               className="bg-[#064E3B] text-white px-5 py-2 rounded-xl font-bold text-sm hover:bg-[#043427] transition-all disabled:opacity-50 flex items-center gap-2"
             >
-              <span>{isPending ? 'Posting...' : 'Post'}</span>
+              <span>{isPending ? "Posting..." : "Post"}</span>
               <Send size={16} />
             </button>
           </div>
@@ -87,19 +100,32 @@ export default function ClubFeed({ clubId, isPrivate }: { clubId: string; isPriv
           </div>
         ) : posts?.length > 0 ? (
           posts.map((post: any) => (
-            <div key={post.id} className={`bg-white border rounded-2xl p-5 ${post.is_announcement ? 'border-[#064E3B]/30 shadow-sm bg-[#064E3B]/[0.02]' : 'border-gray-100'}`}>
+            <div
+              key={post.id}
+              className={`bg-white border rounded-2xl p-5 ${post.is_announcement ? "border-[#064E3B]/30 shadow-sm bg-[#064E3B]/[0.02]" : "border-gray-100"}`}
+            >
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
                   {post.author_avatar ? (
-                    <img src={post.author_avatar} alt="" className="w-10 h-10 rounded-full object-cover" />
+                    <img
+                      src={post.author_avatar}
+                      alt=""
+                      className="w-10 h-10 rounded-full object-cover"
+                    />
                   ) : (
                     <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center font-bold text-gray-500">
-                      {post.author_name?.charAt(0) || 'U'}
+                      {post.author_name?.charAt(0) || "U"}
                     </div>
                   )}
                   <div>
-                    <h4 className="font-bold text-gray-900 text-sm">{post.author_name}</h4>
-                    <p className="text-xs text-gray-500">{formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}</p>
+                    <h4 className="font-bold text-gray-900 text-sm">
+                      {post.author_name}
+                    </h4>
+                    <p className="text-xs text-gray-500">
+                      {formatDistanceToNow(new Date(post.created_at), {
+                        addSuffix: true,
+                      })}
+                    </p>
                   </div>
                 </div>
                 {post.is_announcement && (
@@ -116,7 +142,9 @@ export default function ClubFeed({ clubId, isPrivate }: { clubId: string; isPriv
         ) : (
           <div className="text-center py-16 px-4 bg-gray-50 rounded-2xl border border-gray-100 border-dashed">
             <MessageSquare className="mx-auto text-gray-300 mb-3" size={32} />
-            <h3 className="text-base font-bold text-gray-900 mb-1">No posts yet</h3>
+            <h3 className="text-base font-bold text-gray-900 mb-1">
+              No posts yet
+            </h3>
             <p className="text-gray-500 text-sm max-w-sm mx-auto">
               Be the first to start a discussion in this club.
             </p>

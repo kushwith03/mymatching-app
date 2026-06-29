@@ -1,15 +1,15 @@
-import { useQuery } from '@tanstack/react-query';
-import api from '@/lib/api';
-import { useAuthStore } from '@/store/authStore';
+import { useQuery } from "@tanstack/react-query";
+import api from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
 
 export const useUser = () => {
   const setUser = useAuthStore((state) => state.setUser);
 
   return useQuery({
-    queryKey: ['me'],
+    queryKey: ["me"],
     queryFn: async () => {
       try {
-        const { data } = await api.get('/auth/me');
+        const { data } = await api.get("/auth/me");
         setUser(data.user);
         return data.user;
       } catch (error: any) {
