@@ -1,13 +1,28 @@
-import React, { useState } from 'react';
-import { useGroups, useMyGroups, useJoinGroup, useLeaveGroup } from '@/hooks/useGroups';
-import { Link, useNavigate } from 'react-router-dom';
-import { Search, Plus, Users, Shield, ArrowRight, LogOut, Check } from 'lucide-react';
-import { useAuthStore } from '@/store/authStore';
-import GroupCardSkeleton from './components/GroupCardSkeleton';
+import React, { useState } from "react";
+import {
+  useGroups,
+  useMyGroups,
+  useJoinGroup,
+  useLeaveGroup,
+} from "@/hooks/useGroups";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  Search,
+  Plus,
+  Users,
+  Shield,
+  ArrowRight,
+  LogOut,
+  Check,
+} from "lucide-react";
+import { useAuthStore } from "@/store/authStore";
+import GroupCardSkeleton from "./components/GroupCardSkeleton";
 
 export default function GroupsDirectory() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState<'explore' | 'my-groups'>('explore');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState<"explore" | "my-groups">(
+    "explore",
+  );
   const navigate = useNavigate();
   const { user } = useAuthStore();
 
@@ -20,28 +35,28 @@ export default function GroupsDirectory() {
     try {
       await joinMutation.mutateAsync(groupId);
     } catch (err) {
-      console.error('Failed to join group:', err);
+      console.error("Failed to join group:", err);
     }
   };
 
   const handleLeave = async (e: React.MouseEvent, groupId: string) => {
     e.preventDefault();
     e.stopPropagation();
-    if (confirm('Are you sure you want to leave this group?')) {
+    if (confirm("Are you sure you want to leave this group?")) {
       try {
         await leaveMutation.mutateAsync(groupId);
       } catch (err) {
-        console.error('Failed to leave group:', err);
+        console.error("Failed to leave group:", err);
       }
     }
   };
 
   // We need specific mutations that can handle invalidating query cache
-  const joinMutation = useJoinGroup('');
-  const leaveMutation = useLeaveGroup('');
+  const joinMutation = useJoinGroup("");
+  const leaveMutation = useLeaveGroup("");
 
-  const groupsToDisplay = activeTab === 'explore' ? allGroups : myGroups;
-  const isLoading = activeTab === 'explore' ? isLoadingAll : isLoadingMy;
+  const groupsToDisplay = activeTab === "explore" ? allGroups : myGroups;
+  const isLoading = activeTab === "explore" ? isLoadingAll : isLoadingMy;
 
   const isMember = (groupId: string) => {
     return myGroups?.some((g) => g.id === groupId) ?? false;
@@ -53,7 +68,9 @@ export default function GroupsDirectory() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Groups & Clubs</h1>
-          <p className="text-gray-500 mt-1">Connect and coordinate activities with trusted interest communities.</p>
+          <p className="text-gray-500 mt-1">
+            Connect and coordinate activities with trusted interest communities.
+          </p>
         </div>
         {user && (
           <Link
@@ -70,22 +87,22 @@ export default function GroupsDirectory() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-200 pb-4 mb-6">
         <div className="flex gap-2">
           <button
-            onClick={() => setActiveTab('explore')}
+            onClick={() => setActiveTab("explore")}
             className={`px-4 py-2 text-sm font-semibold rounded-lg transition-all ${
-              activeTab === 'explore'
-                ? 'bg-[#064E3B]/10 text-[#064E3B]'
-                : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+              activeTab === "explore"
+                ? "bg-[#064E3B]/10 text-[#064E3B]"
+                : "text-gray-500 hover:text-gray-900 hover:bg-gray-50"
             }`}
           >
             Explore Groups
           </button>
           {user && (
             <button
-              onClick={() => setActiveTab('my-groups')}
+              onClick={() => setActiveTab("my-groups")}
               className={`px-4 py-2 text-sm font-semibold rounded-lg transition-all ${
-                activeTab === 'my-groups'
-                  ? 'bg-[#064E3B]/10 text-[#064E3B]'
-                  : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                activeTab === "my-groups"
+                  ? "bg-[#064E3B]/10 text-[#064E3B]"
+                  : "text-gray-500 hover:text-gray-900 hover:bg-gray-50"
               }`}
             >
               My Groups
@@ -94,7 +111,10 @@ export default function GroupsDirectory() {
         </div>
 
         <div className="relative w-full md:w-80">
-          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search
+            size={18}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+          />
           <input
             type="text"
             placeholder="Search groups..."
@@ -147,19 +167,21 @@ export default function GroupsDirectory() {
                     </h3>
                     <span className="text-xs text-gray-500 flex items-center gap-1 mt-1">
                       <Users size={12} />
-                      {group.is_private ? 'Members only' : 'Public interest group'}
+                      {group.is_private
+                        ? "Members only"
+                        : "Public interest group"}
                     </span>
                   </div>
                 </div>
 
                 <p className="text-gray-600 text-sm mb-6 flex-1 line-clamp-2">
-                  {group.description || 'No description provided.'}
+                  {group.description || "No description provided."}
                 </p>
 
                 {/* Card Action Buttons */}
                 <div className="flex gap-2">
-                  {user && (
-                    joined ? (
+                  {user &&
+                    (joined ? (
                       <button
                         onClick={(e) => handleLeave(e, group.id)}
                         className="flex-1 py-2 px-3 border border-gray-200 text-gray-600 font-semibold rounded-xl text-xs hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-all flex items-center justify-center gap-1.5"
@@ -177,13 +199,12 @@ export default function GroupsDirectory() {
                           <span>Join Group</span>
                         </button>
                       )
-                    )
-                  )}
+                    ))}
                   <Link
                     to={`/groups/${group.id}`}
                     onClick={(e) => e.stopPropagation()}
                     className={`flex-1 py-2 px-3 border border-[#064E3B] text-[#064E3B] font-semibold rounded-xl text-xs hover:bg-[#064E3B]/5 transition-all flex items-center justify-center gap-1.5 ${
-                      !user || (group.is_private && !joined) ? 'w-full' : ''
+                      !user || (group.is_private && !joined) ? "w-full" : ""
                     }`}
                   >
                     <span>View Group</span>
@@ -197,7 +218,9 @@ export default function GroupsDirectory() {
       ) : (
         <div className="text-center py-16 bg-white border border-dashed border-gray-200 rounded-3xl">
           <Users size={48} className="mx-auto text-gray-300 mb-4" />
-          <h3 className="text-lg font-bold text-gray-900 mb-1">No groups found</h3>
+          <h3 className="text-lg font-bold text-gray-900 mb-1">
+            No groups found
+          </h3>
           <p className="text-gray-500 text-sm max-w-xs mx-auto mb-6">
             Try adjusting your search terms or explore other categories.
           </p>

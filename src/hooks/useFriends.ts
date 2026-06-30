@@ -1,7 +1,7 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import api from '../lib/api';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "../lib/api";
 
-export type FriendshipStatus = 'PENDING' | 'ACCEPTED' | 'BLOCKED';
+export type FriendshipStatus = "PENDING" | "ACCEPTED" | "BLOCKED";
 
 export interface FriendProfile {
   user_id: string;
@@ -17,9 +17,9 @@ export interface FriendProfile {
 
 export const useFriends = () => {
   return useQuery({
-    queryKey: ['friends'],
+    queryKey: ["friends"],
     queryFn: async (): Promise<FriendProfile[]> => {
-      const response = await api.get('/friends');
+      const response = await api.get("/friends");
       return response.data.friends;
     },
   });
@@ -27,10 +27,12 @@ export const useFriends = () => {
 
 export const useSearchUsers = (query: string) => {
   return useQuery({
-    queryKey: ['users', 'search', query],
+    queryKey: ["users", "search", query],
     queryFn: async (): Promise<FriendProfile[]> => {
       if (!query || query.length < 2) return [];
-      const response = await api.get(`/users/search?q=${encodeURIComponent(query)}`);
+      const response = await api.get(
+        `/users/search?q=${encodeURIComponent(query)}`,
+      );
       // Map properties from the global search to match FriendProfile interface
       return response.data.users.map((u: any) => ({
         ...u,
@@ -44,9 +46,9 @@ export const useSearchUsers = (query: string) => {
 
 export const useFriendRequests = () => {
   return useQuery({
-    queryKey: ['friend-requests'],
+    queryKey: ["friend-requests"],
     queryFn: async (): Promise<FriendProfile[]> => {
-      const response = await api.get('/friends/requests');
+      const response = await api.get("/friends/requests");
       return response.data.requests;
     },
   });
@@ -54,7 +56,7 @@ export const useFriendRequests = () => {
 
 export const useMutualFriends = (targetUserId: string) => {
   return useQuery({
-    queryKey: ['friends', 'mutual', targetUserId],
+    queryKey: ["friends", "mutual", targetUserId],
     queryFn: async (): Promise<FriendProfile[]> => {
       const response = await api.get(`/friends/${targetUserId}/mutual`);
       return response.data.mutuals;
@@ -65,7 +67,7 @@ export const useMutualFriends = (targetUserId: string) => {
 
 export const useFriendshipStatus = (targetUserId: string) => {
   return useQuery({
-    queryKey: ['friends', 'status', targetUserId],
+    queryKey: ["friends", "status", targetUserId],
     queryFn: async () => {
       const response = await api.get(`/friends/${targetUserId}/status`);
       return response.data.status;
@@ -82,7 +84,9 @@ export const useSendFriendRequest = () => {
       return response.data;
     },
     onSuccess: (_, targetUserId) => {
-      queryClient.invalidateQueries({ queryKey: ['friends', 'status', targetUserId] });
+      queryClient.invalidateQueries({
+        queryKey: ["friends", "status", targetUserId],
+      });
     },
   });
 };
@@ -95,9 +99,11 @@ export const useAcceptFriendRequest = () => {
       return response.data;
     },
     onSuccess: (_, requesterUserId) => {
-      queryClient.invalidateQueries({ queryKey: ['friends'] });
-      queryClient.invalidateQueries({ queryKey: ['friend-requests'] });
-      queryClient.invalidateQueries({ queryKey: ['friends', 'status', requesterUserId] });
+      queryClient.invalidateQueries({ queryKey: ["friends"] });
+      queryClient.invalidateQueries({ queryKey: ["friend-requests"] });
+      queryClient.invalidateQueries({
+        queryKey: ["friends", "status", requesterUserId],
+      });
     },
   });
 };
@@ -110,8 +116,10 @@ export const useRemoveFriend = () => {
       return response.data;
     },
     onSuccess: (_, friendUserId) => {
-      queryClient.invalidateQueries({ queryKey: ['friends'] });
-      queryClient.invalidateQueries({ queryKey: ['friends', 'status', friendUserId] });
+      queryClient.invalidateQueries({ queryKey: ["friends"] });
+      queryClient.invalidateQueries({
+        queryKey: ["friends", "status", friendUserId],
+      });
     },
   });
 };

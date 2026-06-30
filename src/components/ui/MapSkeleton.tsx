@@ -1,23 +1,23 @@
-import { MapPin } from 'lucide-react';
+import { MapPin } from "lucide-react";
 
 export default function MapSkeleton() {
   return (
     <div className="absolute inset-0 z-0 bg-[#E8EAED] overflow-hidden">
       {/* Animated Shimmer Background */}
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full animate-[shimmer_2s_infinite]" />
-      
+
       {/* Map Grid Pattern */}
-      <div 
+      <div
         className="absolute inset-0 opacity-20"
         style={{
           backgroundImage: `
             linear-gradient(to right, #9CA3AF 1px, transparent 1px),
             linear-gradient(to bottom, #9CA3AF 1px, transparent 1px)
           `,
-          backgroundSize: '120px 120px'
+          backgroundSize: "120px 120px",
         }}
       />
-      
+
       {/* Main Arterial Roads (Diagonal Lines) */}
       <div className="absolute top-1/4 left-0 w-[150%] h-4 bg-white/40 rotate-[15deg] transform origin-top-left rounded-full blur-[1px]" />
       <div className="absolute top-2/3 right-0 w-[120%] h-3 bg-white/30 -rotate-[25deg] transform origin-bottom-right rounded-full blur-[1px]" />
@@ -31,19 +31,19 @@ export default function MapSkeleton() {
       <div className="absolute inset-0 flex items-center justify-center">
         {/* Center Pin */}
         <div className="relative animate-pulse">
-           <MapPin size={32} className="text-[#064E3B] fill-white" />
-           <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3 h-1 bg-black/20 blur-[2px] rounded-[50%]" />
+          <MapPin size={32} className="text-[#064E3B] fill-white" />
+          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3 h-1 bg-black/20 blur-[2px] rounded-[50%]" />
         </div>
-        
+
         {/* Surrounding Pins */}
         <div className="absolute top-[30%] left-[25%] opacity-40">
-           <MapPin size={24} className="text-[#064E3B] fill-white" />
+          <MapPin size={24} className="text-[#064E3B] fill-white" />
         </div>
         <div className="absolute top-[60%] right-[30%] opacity-40">
-           <MapPin size={24} className="text-[#064E3B] fill-white" />
+          <MapPin size={24} className="text-[#064E3B] fill-white" />
         </div>
         <div className="absolute bottom-[25%] left-[45%] opacity-40">
-           <MapPin size={24} className="text-[#064E3B] fill-white" />
+          <MapPin size={24} className="text-[#064E3B] fill-white" />
         </div>
       </div>
     </div>

@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Heart, Camera } from 'lucide-react';
-import api from '@/lib/api';
-import { useAuthStore } from '@/store/authStore';
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Heart, Camera } from "lucide-react";
+import api from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
 
 interface ActivityRecapProps {
   activityId: string;
@@ -11,14 +11,19 @@ interface ActivityRecapProps {
   participationStatus?: string;
 }
 
-export default function ActivityRecap({ activityId, isHost, status, participationStatus }: ActivityRecapProps) {
-  const user = useAuthStore(state => state.user);
+export default function ActivityRecap({
+  activityId,
+  isHost,
+  status,
+  participationStatus,
+}: ActivityRecapProps) {
+  const user = useAuthStore((state) => state.user);
   const queryClient = useQueryClient();
-  const [caption, setCaption] = useState('');
+  const [caption, setCaption] = useState("");
   const [isEditing, setIsEditing] = useState(false);
 
   const { data: recapData, isLoading } = useQuery({
-    queryKey: ['recap', activityId],
+    queryKey: ["recap", activityId],
     queryFn: async () => {
       try {
         const { data } = await api.get(`/activities/${activityId}/recap`);
@@ -28,16 +33,19 @@ export default function ActivityRecap({ activityId, isHost, status, participatio
         throw e;
       }
     },
-    enabled: status === 'COMPLETED',
+    enabled: status === "COMPLETED",
   });
 
   const createMutation = useMutation({
     mutationFn: async (payload: { caption: string; image_url?: string }) => {
-      const { data } = await api.post(`/activities/${activityId}/recap`, payload);
+      const { data } = await api.post(
+        `/activities/${activityId}/recap`,
+        payload,
+      );
       return data.recap;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['recap', activityId] });
+      queryClient.invalidateQueries({ queryKey: ["recap", activityId] });
       setIsEditing(false);
     },
   });
@@ -48,12 +56,15 @@ export default function ActivityRecap({ activityId, isHost, status, participatio
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['recap', activityId] });
+      queryClient.invalidateQueries({ queryKey: ["recap", activityId] });
     },
   });
 
-  if (status !== 'COMPLETED') return null;
-  if (isLoading) return <div className="animate-pulse h-40 bg-surface-dim rounded-2xl"></div>;
+  if (status !== "COMPLETED") return null;
+  if (isLoading)
+    return (
+      <div className="animate-pulse h-40 bg-surface-dim rounded-2xl"></div>
+    );
 
   if (!recapData && isHost && !isEditing) {
     return (
@@ -62,12 +73,15 @@ export default function ActivityRecap({ activityId, isHost, status, participatio
           <Camera size={24} />
         </div>
         <div>
-          <h4 className="text-sm font-bold text-emerald-900 uppercase tracking-tight">Post a Recap</h4>
+          <h4 className="text-sm font-bold text-emerald-900 uppercase tracking-tight">
+            Post a Recap
+          </h4>
           <p className="text-[11px] text-emerald-700/80 leading-relaxed max-w-xs mx-auto mt-1">
-            Activity completed! Share a memorable photo or just a quick note about how it went.
+            Activity completed! Share a memorable photo or just a quick note
+            about how it went.
           </p>
         </div>
-        <button 
+        <button
           onClick={() => setIsEditing(true)}
           className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-emerald-700 transition-colors shadow-sm"
         >
@@ -81,8 +95,12 @@ export default function ActivityRecap({ activityId, isHost, status, participatio
     return (
       <div className="bg-surface border border-surface-dim rounded-[24px] p-6 lg:p-8 space-y-6 shadow-soft">
         <div>
-          <h4 className="text-sm font-bold text-text-primary uppercase tracking-tight">Activity Recap</h4>
-          <p className="text-[11px] text-text-secondary mt-1">Write a short note about the activity to share with participants.</p>
+          <h4 className="text-sm font-bold text-text-primary uppercase tracking-tight">
+            Activity Recap
+          </h4>
+          <p className="text-[11px] text-text-secondary mt-1">
+            Write a short note about the activity to share with participants.
+          </p>
         </div>
         <textarea
           value={caption}
@@ -91,18 +109,18 @@ export default function ActivityRecap({ activityId, isHost, status, participatio
           className="w-full bg-canvas border border-surface-dim rounded-xl p-4 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all min-h-[100px] resize-none"
         />
         <div className="flex items-center gap-3 justify-end">
-          <button 
+          <button
             onClick={() => setIsEditing(false)}
             className="px-6 py-2.5 border border-surface-dim text-text-secondary rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-surface-dim transition-colors"
           >
             Cancel
           </button>
-          <button 
+          <button
             onClick={() => createMutation.mutate({ caption })}
             disabled={!caption.trim() || createMutation.isPending}
             className="px-6 py-2.5 bg-primary text-white rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-primary-hover transition-colors shadow-sm disabled:opacity-50"
           >
-            {createMutation.isPending ? 'Posting...' : 'Post Recap'}
+            {createMutation.isPending ? "Posting..." : "Post Recap"}
           </button>
         </div>
       </div>
@@ -111,51 +129,72 @@ export default function ActivityRecap({ activityId, isHost, status, participatio
 
   if (recapData) {
     const hasReacted = recapData.reactions?.some((r: any) => r.id === user?.id);
-    const canReact = isHost || participationStatus === 'APPROVED';
+    const canReact = isHost || participationStatus === "APPROVED";
 
     return (
       <div className="bg-surface border border-surface-dim rounded-[24px] overflow-hidden shadow-soft-xl">
         {recapData.image_url && (
           <div className="w-full h-64 bg-gray-200">
-            <img src={recapData.image_url} alt="Activity Recap" className="w-full h-full object-cover" />
+            <img
+              src={recapData.image_url}
+              alt="Activity Recap"
+              className="w-full h-full object-cover"
+            />
           </div>
         )}
         <div className="p-6 lg:p-8 space-y-6">
           <div>
-            <h4 className="text-[10px] font-black text-text-secondary uppercase tracking-[0.2em] mb-2">Host Recap</h4>
-            <p className="text-sm text-text-primary leading-relaxed font-medium italic">"{recapData.caption}"</p>
+            <h4 className="text-[10px] font-black text-text-secondary uppercase tracking-[0.2em] mb-2">
+              Host Recap
+            </h4>
+            <p className="text-sm text-text-primary leading-relaxed font-medium italic">
+              "{recapData.caption}"
+            </p>
           </div>
-          
+
           <div className="flex items-center justify-between pt-6 border-t border-surface-dim">
             <div className="flex items-center gap-2">
               {recapData.reactions?.slice(0, 3).map((r: any) => (
-                <div key={r.id} className="w-8 h-8 rounded-full bg-canvas border-2 border-surface flex items-center justify-center overflow-hidden shadow-sm">
+                <div
+                  key={r.id}
+                  className="w-8 h-8 rounded-full bg-canvas border-2 border-surface flex items-center justify-center overflow-hidden shadow-sm"
+                >
                   {r.profile_photo_url ? (
-                    <img src={r.profile_photo_url} alt="" className="w-full h-full object-cover" />
+                    <img
+                      src={r.profile_photo_url}
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
                   ) : (
-                    <span className="text-[10px] font-bold text-primary">{r.display_name?.slice(0, 1)}</span>
+                    <span className="text-[10px] font-bold text-primary">
+                      {r.display_name?.slice(0, 1)}
+                    </span>
                   )}
                 </div>
               ))}
               {recapData.reactions?.length > 0 && (
                 <span className="text-[10px] font-bold text-text-secondary ml-2">
-                  {recapData.reactions.length} {recapData.reactions.length === 1 ? 'reaction' : 'reactions'}
+                  {recapData.reactions.length}{" "}
+                  {recapData.reactions.length === 1 ? "reaction" : "reactions"}
                 </span>
               )}
             </div>
 
             {canReact && (
-              <button 
+              <button
                 onClick={() => reactMutation.mutate(recapData.id)}
                 disabled={reactMutation.isPending}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-[10px] font-bold uppercase tracking-widest transition-all ${
-                  hasReacted 
-                    ? 'bg-rose-50 border-rose-100 text-rose-600' 
-                    : 'bg-canvas border-surface-dim text-text-secondary hover:text-rose-500 hover:border-rose-200 hover:bg-rose-50/50'
+                  hasReacted
+                    ? "bg-rose-50 border-rose-100 text-rose-600"
+                    : "bg-canvas border-surface-dim text-text-secondary hover:text-rose-500 hover:border-rose-200 hover:bg-rose-50/50"
                 }`}
               >
-                <Heart size={14} className={hasReacted ? 'fill-rose-600' : ''} />
-                {hasReacted ? 'Liked' : 'Like'}
+                <Heart
+                  size={14}
+                  className={hasReacted ? "fill-rose-600" : ""}
+                />
+                {hasReacted ? "Liked" : "Like"}
               </button>
             )}
           </div>

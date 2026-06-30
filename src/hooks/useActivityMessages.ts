@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import api from '@/lib/api';
-import { useSocket } from './useSocket';
+import { useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/api";
+import { useSocket } from "./useSocket";
 
 export interface ActivityMessage {
   id: string;
@@ -23,10 +23,13 @@ export function useActivityMessages(activityId: string, enabled: boolean) {
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
-    queryKey: ['activity-messages', activityId],
+    queryKey: ["activity-messages", activityId],
     queryFn: async () => {
       const { data } = await api.get(`/activities/${activityId}/messages`);
-      return { messages: data.messages as ActivityMessage[], roomId: data.roomId as string };
+      return {
+        messages: data.messages as ActivityMessage[],
+        roomId: data.roomId as string,
+      };
     },
     enabled: enabled && !!activityId,
   });
@@ -38,32 +41,49 @@ export function useActivityMessages(activityId: string, enabled: boolean) {
 
     // Join the room for this activity using the actual chat_room ID
     const roomName = data.roomId;
-    socket.emit('join_room', roomName);
+    socket.emit("join_room", roomName);
 
     const handleNewMessage = (newMessage: ActivityMessage) => {
       // Optimistically add to React Query cache
-      queryClient.setQueryData(['activity-messages', activityId], (oldData: { messages: ActivityMessage[], roomId: string } | undefined) => {
-        if (!oldData) return { messages: [newMessage], roomId: roomName };
-        if (oldData.messages.find(m => m.id === newMessage.id)) return oldData;
-        return { ...oldData, messages: [...oldData.messages, newMessage] };
-      });
+      queryClient.setQueryData(
+        ["activity-messages", activityId],
+        (
+          oldData: { messages: ActivityMessage[]; roomId: string } | undefined,
+        ) => {
+          if (!oldData) return { messages: [newMessage], roomId: roomName };
+          if (oldData.messages.find((m) => m.id === newMessage.id))
+            return oldData;
+          return { ...oldData, messages: [...oldData.messages, newMessage] };
+        },
+      );
     };
 
-    socket.on('new_message', handleNewMessage);
+    socket.on("new_message", handleNewMessage);
 
     return () => {
-      socket.off('new_message', handleNewMessage);
-      socket.emit('leave_room', roomName);
+      socket.off("new_message", handleNewMessage);
+      socket.emit("leave_room", roomName);
     };
   }, [socket, activityId, enabled, queryClient]);
 
   const postMutation = useMutation({
-    mutationFn: async ({ content, replyToId }: { content: string, replyToId?: string | null }) => {
-      const { data } = await api.post(`/activities/${activityId}/messages`, { content, reply_to_id: replyToId });
+    mutationFn: async ({
+      content,
+      replyToId,
+    }: {
+      content: string;
+      replyToId?: string | null;
+    }) => {
+      const { data } = await api.post(`/activities/${activityId}/messages`, {
+        content,
+        reply_to_id: replyToId,
+      });
       return data.message;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['activity-messages', activityId] });
+      queryClient.invalidateQueries({
+        queryKey: ["activity-messages", activityId],
+      });
     },
   });
 
@@ -72,26 +92,44 @@ export function useActivityMessages(activityId: string, enabled: boolean) {
       await api.delete(`/messages/${msgId}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['activity-messages', activityId] });
+      queryClient.invalidateQueries({
+        queryKey: ["activity-messages", activityId],
+      });
     },
   });
 
   const editMutation = useMutation({
-    mutationFn: async ({ msgId, content }: { msgId: string, content: string }) => {
+    mutationFn: async ({
+      msgId,
+      content,
+    }: {
+      msgId: string;
+      content: string;
+    }) => {
       const { data } = await api.patch(`/messages/${msgId}`, { content });
       return data.message;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['activity-messages', activityId] });
+      queryClient.invalidateQueries({
+        queryKey: ["activity-messages", activityId],
+      });
     },
   });
 
   const pinMutation = useMutation({
-    mutationFn: async ({ msgId, isPinned }: { msgId: string, isPinned: boolean }) => {
+    mutationFn: async ({
+      msgId,
+      isPinned,
+    }: {
+      msgId: string;
+      isPinned: boolean;
+    }) => {
       await api.patch(`/messages/${msgId}/pin`, { is_pinned: isPinned });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['activity-messages', activityId] });
+      queryClient.invalidateQueries({
+        queryKey: ["activity-messages", activityId],
+      });
     },
   });
 

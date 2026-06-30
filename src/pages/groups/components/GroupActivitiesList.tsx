@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { Calendar, ChevronRight, Plus } from 'lucide-react';
+import { Link } from "react-router-dom";
+import { Calendar, ChevronRight, Plus } from "lucide-react";
 
 interface GroupActivitiesListProps {
   groupId: string;
@@ -8,7 +8,12 @@ interface GroupActivitiesListProps {
   isUserMember: boolean;
 }
 
-export default function GroupActivitiesList({ groupId, activities, isLoading, isUserMember }: GroupActivitiesListProps) {
+export default function GroupActivitiesList({
+  groupId,
+  activities,
+  isLoading,
+  isUserMember,
+}: GroupActivitiesListProps) {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -27,7 +32,10 @@ export default function GroupActivitiesList({ groupId, activities, isLoading, is
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {[...Array(2)].map((_, i) => (
-            <div key={i} className="bg-white border border-gray-100 rounded-2xl h-40 animate-pulse" />
+            <div
+              key={i}
+              className="bg-white border border-gray-100 rounded-2xl h-40 animate-pulse"
+            />
           ))}
         </div>
       ) : activities && activities.length > 0 ? (
@@ -53,8 +61,15 @@ export default function GroupActivitiesList({ groupId, activities, isLoading, is
                   </div>
 
                   <p className="text-xs text-gray-500 font-medium">
-                    {startTime.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} at{' '}
-                    {startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    {startTime.toLocaleDateString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                    })}{" "}
+                    at{" "}
+                    {startTime.toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </p>
                   <span className="inline-block px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[9px] font-bold uppercase tracking-wider">
                     {activity.category}
@@ -71,8 +86,12 @@ export default function GroupActivitiesList({ groupId, activities, isLoading, is
       ) : (
         <div className="text-center py-16 bg-white border border-dashed border-gray-200 rounded-2xl">
           <Calendar size={36} className="mx-auto text-gray-300 mb-3" />
-          <h3 className="text-sm font-bold text-gray-700">No activities scheduled</h3>
-          <p className="text-xs text-gray-400 mt-1 mb-5">Be the first to host an activity for this group.</p>
+          <h3 className="text-sm font-bold text-gray-700">
+            No activities scheduled
+          </h3>
+          <p className="text-xs text-gray-400 mt-1 mb-5">
+            Be the first to host an activity for this group.
+          </p>
           {isUserMember && (
             <Link
               to={`/activities/create?groupId=${groupId}`}

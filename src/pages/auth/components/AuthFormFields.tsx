@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from "react-router-dom";
 
 interface AuthFormFieldsProps {
   isRegister: boolean;
@@ -19,13 +19,19 @@ interface AuthFormFieldsProps {
 
 export default function AuthFormFields({
   isRegister,
-  email, setEmail,
-  password, setPassword,
-  displayName, setDisplayName,
-  username, setUsername,
-  interests, toggleInterest,
-  error, setError,
-  AVAILABLE_INTERESTS
+  email,
+  setEmail,
+  password,
+  setPassword,
+  displayName,
+  setDisplayName,
+  username,
+  setUsername,
+  interests,
+  toggleInterest,
+  error,
+  setError,
+  AVAILABLE_INTERESTS,
 }: AuthFormFieldsProps) {
   return (
     <div className="space-y-4">
@@ -82,7 +88,10 @@ export default function AuthFormFields({
             Password
           </label>
           {!isRegister && (
-            <Link to="/forgot-password" className="text-[10px] font-bold text-trust-green hover:underline">
+            <Link
+              to="/forgot-password"
+              className="text-[10px] font-bold text-trust-green hover:underline"
+            >
               Forgot Password?
             </Link>
           )}
@@ -92,7 +101,7 @@ export default function AuthFormFields({
           value={password}
           onChange={(e) => {
             setPassword(e.target.value);
-            if (error) setError('');
+            if (error) setError("");
           }}
           placeholder="••••••••"
           className="w-full px-5 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-4 focus:ring-trust-green/5 focus:border-trust-green transition-all font-bold text-sm tracking-wide"
@@ -111,7 +120,7 @@ export default function AuthFormFields({
             Interests (Optional)
           </label>
           <div className="flex flex-wrap gap-2">
-            {AVAILABLE_INTERESTS.map(interest => {
+            {AVAILABLE_INTERESTS.map((interest) => {
               const isSelected = interests.includes(interest);
               return (
                 <button
@@ -120,8 +129,8 @@ export default function AuthFormFields({
                   onClick={() => toggleInterest(interest)}
                   className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
                     isSelected
-                      ? 'bg-[#064E3B] text-white shadow-md'
-                      : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                      ? "bg-[#064E3B] text-white shadow-md"
+                      : "bg-gray-100 text-gray-500 hover:bg-gray-200"
                   }`}
                 >
                   {interest}

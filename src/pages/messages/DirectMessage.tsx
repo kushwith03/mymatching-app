@@ -1,21 +1,21 @@
-import { useParams, Link } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState, useEffect } from 'react';
-import api from '@/lib/api';
-import { useAuthStore } from '@/store/authStore';
-import { ChevronLeft, Send, User } from 'lucide-react';
-import { formatDistanceToNow } from 'date-fns';
-import { useSocket } from '@/hooks/useSocket';
-import ChatSkeleton from '@/components/ui/ChatSkeleton';
+import { useParams, Link } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import api from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
+import { ChevronLeft, Send, User } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { useSocket } from "@/hooks/useSocket";
+import ChatSkeleton from "@/components/ui/ChatSkeleton";
 
 export default function DirectMessage() {
   const { roomId } = useParams<{ roomId: string }>();
   const { user } = useAuthStore();
-  const [newMessage, setNewMessage] = useState('');
+  const [newMessage, setNewMessage] = useState("");
   const queryClient = useQueryClient();
 
   const { data: messages = [], isLoading } = useQuery({
-    queryKey: ['dm-messages', roomId],
+    queryKey: ["dm-messages", roomId],
     queryFn: async () => {
       const { data } = await api.get(`/dms/${roomId}/messages`);
       return data.data;
@@ -27,23 +27,23 @@ export default function DirectMessage() {
 
   useEffect(() => {
     if (!roomId || !socket) return;
-    
+
     // Join the room for this DM
-    socket.emit('join_room', roomId);
+    socket.emit("join_room", roomId);
 
     const handleNewMessage = (msg: any) => {
-      queryClient.setQueryData(['dm-messages', roomId], (old: any) => {
+      queryClient.setQueryData(["dm-messages", roomId], (old: any) => {
         if (!old) return [msg];
         if (old.find((m: any) => m.id === msg.id)) return old;
         return [...old, msg];
       });
     };
 
-    socket.on('new_message', handleNewMessage);
+    socket.on("new_message", handleNewMessage);
 
     return () => {
-      socket.off('new_message', handleNewMessage);
-      socket.emit('leave_room', roomId);
+      socket.off("new_message", handleNewMessage);
+      socket.emit("leave_room", roomId);
     };
   }, [roomId, queryClient, socket]);
 
@@ -53,7 +53,7 @@ export default function DirectMessage() {
       return data;
     },
     onSuccess: () => {
-      setNewMessage('');
+      setNewMessage("");
     },
   });
 
@@ -63,26 +63,33 @@ export default function DirectMessage() {
     sendMessageMutation.mutate(newMessage);
   };
 
-  if (isLoading) return (
-    <div className="w-full h-full bg-[#F8F9FF] flex flex-col">
-      <header className="px-6 py-4 bg-white border-b border-[#E5E7EB] flex items-center gap-4 sticky top-0 z-10">
-        <Link to="/messages" className="lg:hidden p-2 text-gray-400 hover:text-gray-900 transition-colors bg-gray-50 rounded-full">
-          <ChevronLeft size={20} />
-        </Link>
-        <div>
-          <h1 className="text-lg font-bold text-gray-900">Direct Message</h1>
+  if (isLoading)
+    return (
+      <div className="w-full h-full bg-[#F8F9FF] flex flex-col">
+        <header className="px-6 py-4 bg-white border-b border-[#E5E7EB] flex items-center gap-4 sticky top-0 z-10">
+          <Link
+            to="/messages"
+            className="lg:hidden p-2 text-gray-400 hover:text-gray-900 transition-colors bg-gray-50 rounded-full"
+          >
+            <ChevronLeft size={20} />
+          </Link>
+          <div>
+            <h1 className="text-lg font-bold text-gray-900">Direct Message</h1>
+          </div>
+        </header>
+        <div className="flex-1 overflow-y-auto max-w-3xl mx-auto w-full flex">
+          <ChatSkeleton />
         </div>
-      </header>
-      <div className="flex-1 overflow-y-auto max-w-3xl mx-auto w-full flex">
-        <ChatSkeleton />
       </div>
-    </div>
-  );
+    );
 
   return (
     <div className="w-full h-full bg-[#F8F9FF] flex flex-col">
       <header className="px-6 py-4 bg-white border-b border-[#E5E7EB] flex items-center gap-4 sticky top-0 z-10">
-        <Link to="/messages" className="lg:hidden p-2 text-gray-400 hover:text-gray-900 transition-colors bg-gray-50 rounded-full">
+        <Link
+          to="/messages"
+          className="lg:hidden p-2 text-gray-400 hover:text-gray-900 transition-colors bg-gray-50 rounded-full"
+        >
           <ChevronLeft size={20} />
         </Link>
         <div>
@@ -94,22 +101,35 @@ export default function DirectMessage() {
         {messages.map((msg: any) => {
           const isMine = msg.user_id === user?.id;
           return (
-            <div key={msg.id} className={`flex gap-3 max-w-[80%] ${isMine ? 'ml-auto flex-row-reverse' : ''}`}>
+            <div
+              key={msg.id}
+              className={`flex gap-3 max-w-[80%] ${isMine ? "ml-auto flex-row-reverse" : ""}`}
+            >
               {!isMine && (
                 <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
                   {msg.profile_photo_url ? (
-                    <img src={msg.profile_photo_url} alt="" className="w-full h-full rounded-full object-cover" />
+                    <img
+                      src={msg.profile_photo_url}
+                      alt=""
+                      className="w-full h-full rounded-full object-cover"
+                    />
                   ) : (
                     <User size={14} className="text-gray-400" />
                   )}
                 </div>
               )}
-              <div className={`space-y-1 ${isMine ? 'items-end' : 'items-start'} flex flex-col`}>
-                <div className={`px-4 py-2.5 rounded-2xl text-sm ${isMine ? 'bg-[#064E3B] text-white rounded-br-sm' : 'bg-white border border-gray-200 text-gray-900 rounded-bl-sm'}`}>
+              <div
+                className={`space-y-1 ${isMine ? "items-end" : "items-start"} flex flex-col`}
+              >
+                <div
+                  className={`px-4 py-2.5 rounded-2xl text-sm ${isMine ? "bg-[#064E3B] text-white rounded-br-sm" : "bg-white border border-gray-200 text-gray-900 rounded-bl-sm"}`}
+                >
                   {msg.content}
                 </div>
                 <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">
-                  {formatDistanceToNow(new Date(msg.created_at), { addSuffix: true })}
+                  {formatDistanceToNow(new Date(msg.created_at), {
+                    addSuffix: true,
+                  })}
                 </span>
               </div>
             </div>
@@ -118,7 +138,10 @@ export default function DirectMessage() {
       </div>
 
       <div className="p-4 bg-white border-t border-[#E5E7EB] sticky bottom-0">
-        <form onSubmit={handleSend} className="max-w-3xl mx-auto relative flex items-center">
+        <form
+          onSubmit={handleSend}
+          className="max-w-3xl mx-auto relative flex items-center"
+        >
           <input
             type="text"
             value={newMessage}

@@ -1,10 +1,10 @@
-import { useState, useRef, useEffect } from 'react';
-import { useActivityMessages } from '@/hooks/useActivityMessages';
-import { useAuthStore } from '@/store/authStore';
-import { Clock, ShieldCheck, ChevronLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import MessageItem from './message-board/MessageItem';
-import MessageInputArea from './message-board/MessageInputArea';
+import { useState, useRef, useEffect } from "react";
+import { useActivityMessages } from "@/hooks/useActivityMessages";
+import { useAuthStore } from "@/store/authStore";
+import { Clock, ShieldCheck, ChevronLeft } from "lucide-react";
+import { Link } from "react-router-dom";
+import MessageItem from "./message-board/MessageItem";
+import MessageInputArea from "./message-board/MessageInputArea";
 
 interface MessageBoardProps {
   activityId: string;
@@ -13,26 +13,35 @@ interface MessageBoardProps {
   hostId: string;
 }
 
-export default function MessageBoard({ activityId, isHost, status, hostId }: MessageBoardProps) {
+export default function MessageBoard({
+  activityId,
+  isHost,
+  status,
+  hostId,
+}: MessageBoardProps) {
   const { user } = useAuthStore();
-  const { 
-    messages, 
-    isLoading, 
-    postMessage, 
-    deleteMessage, 
-    editMessage, 
+  const {
+    messages,
+    isLoading,
+    postMessage,
+    deleteMessage,
+    editMessage,
     togglePin,
-    isPosting 
+    isPosting,
   } = useActivityMessages(activityId, true);
 
-  const [content, setContent] = useState('');
+  const [content, setContent] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editContent, setEditContent] = useState('');
-  const [replyTo, setReplyTo] = useState<{id: string, content: string, displayName: string} | null>(null);
-  
+  const [editContent, setEditContent] = useState("");
+  const [replyTo, setReplyTo] = useState<{
+    id: string;
+    content: string;
+    displayName: string;
+  } | null>(null);
+
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const isReadOnly = ['COMPLETED', 'CANCELLED'].includes(status);
+  const isReadOnly = ["COMPLETED", "CANCELLED"].includes(status);
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
@@ -43,9 +52,10 @@ export default function MessageBoard({ activityId, isHost, status, hostId }: Mes
 
   const handlePost = (e: React.FormEvent | React.KeyboardEvent) => {
     e.preventDefault();
-    if (!content.trim() || content.length < 3 || isPosting || isReadOnly) return;
+    if (!content.trim() || content.length < 3 || isPosting || isReadOnly)
+      return;
     postMessage({ content: content.trim(), replyToId: replyTo?.id });
-    setContent('');
+    setContent("");
     setReplyTo(null);
   };
 
@@ -56,7 +66,11 @@ export default function MessageBoard({ activityId, isHost, status, hostId }: Mes
   };
 
   if (isLoading && messages.length === 0) {
-    return <div className="p-12 animate-pulse text-text-primary font-medium text-sm text-center">Syncing Coordination Board...</div>;
+    return (
+      <div className="p-12 animate-pulse text-text-primary font-medium text-sm text-center">
+        Syncing Coordination Board...
+      </div>
+    );
   }
 
   return (
@@ -64,21 +78,31 @@ export default function MessageBoard({ activityId, isHost, status, hostId }: Mes
       {/* Header */}
       <div className="px-6 py-4 border-b border-gray-200 bg-white flex items-center justify-between z-10">
         <div className="flex items-center gap-3">
-           <Link to="/messages" className="lg:hidden p-1 -ml-2 text-gray-500 hover:text-gray-900 transition-colors">
-              <ChevronLeft size={24} />
-           </Link>
-           <div className="flex items-center gap-2">
-             <ShieldCheck className="text-primary" size={18} />
-             <h3 className="text-sm font-semibold text-gray-900">Coordination Chat</h3>
-           </div>
+          <Link
+            to="/messages"
+            className="lg:hidden p-1 -ml-2 text-gray-500 hover:text-gray-900 transition-colors"
+          >
+            <ChevronLeft size={24} />
+          </Link>
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="text-primary" size={18} />
+            <h3 className="text-sm font-semibold text-gray-900">
+              Coordination Chat
+            </h3>
+          </div>
         </div>
         {isReadOnly && (
-          <span className="text-xs font-medium bg-gray-100 text-gray-500 px-2 py-1 rounded">Read Only</span>
+          <span className="text-xs font-medium bg-gray-100 text-gray-500 px-2 py-1 rounded">
+            Read Only
+          </span>
         )}
       </div>
 
       {/* Message List */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4 scroll-smooth">
+      <div
+        ref={scrollRef}
+        className="flex-1 overflow-y-auto p-4 space-y-4 scroll-smooth"
+      >
         {messages.length > 0 ? (
           messages.map((msg) => (
             <MessageItem
@@ -101,7 +125,9 @@ export default function MessageBoard({ activityId, isHost, status, hostId }: Mes
         ) : (
           <div className="h-full flex flex-col items-center justify-center space-y-3 opacity-40">
             <Clock size={32} className="text-gray-500" />
-            <p className="text-sm font-medium text-gray-600">No messages yet. Start the conversation!</p>
+            <p className="text-sm font-medium text-gray-600">
+              No messages yet. Start the conversation!
+            </p>
           </div>
         )}
       </div>
@@ -120,7 +146,9 @@ export default function MessageBoard({ activityId, isHost, status, hostId }: Mes
       ) : (
         <div className="p-4 bg-gray-50 border-t border-gray-200 flex items-center justify-center text-gray-500 gap-2 shadow-inner">
           <Clock size={16} />
-          <span className="text-sm font-medium">This activity has ended. The chat is archived and read-only.</span>
+          <span className="text-sm font-medium">
+            This activity has ended. The chat is archived and read-only.
+          </span>
         </div>
       )}
     </div>

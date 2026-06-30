@@ -13,3 +13,4 @@ Before running the frontend, you must set up your environment variables:
 2. Run `npm install` to install dependencies.
 3. Run `npm run dev` to start the frontend server.
 4. The application will be running at [http://localhost:5173](http://localhost:5173).
+#trigger deployment +1

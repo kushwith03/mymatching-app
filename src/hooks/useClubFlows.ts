@@ -1,6 +1,12 @@
-import { useNavigate } from 'react-router-dom';
-import { useJoinClub, useCreateClub, useCreateClubPost, useApproveClubMember, CreateClubPayload } from '@/hooks/useClubs';
-import { reportError } from '@/lib/errorReporting';
+import { useNavigate } from "react-router-dom";
+import {
+  useJoinClub,
+  useCreateClub,
+  useCreateClubPost,
+  useApproveClubMember,
+  CreateClubPayload,
+} from "@/hooks/useClubs";
+import { reportError } from "@/lib/errorReporting";
 
 export function useJoinClubFlow() {
   const navigate = useNavigate();
@@ -8,13 +14,13 @@ export function useJoinClubFlow() {
 
   const handleJoin = async (clubId: string, isLoggedIn: boolean) => {
     if (!isLoggedIn) {
-      navigate('/auth/login');
+      navigate("/auth/login");
       return;
     }
     try {
       await joinMutation.mutateAsync(clubId);
     } catch (error) {
-      reportError('Failed to join club:', error, { clubId });
+      reportError("Failed to join club:", error, { clubId });
     }
   };
 
@@ -32,7 +38,7 @@ export function useCreateClubFlow() {
         navigate(`/clubs/${newClub.id}`);
       }
     } catch (error) {
-      reportError('Failed to create club:', error, { payload });
+      reportError("Failed to create club:", error, { payload });
       throw error;
     }
   };
@@ -46,10 +52,13 @@ export function useCreatePostFlow(clubId: string) {
   const handleCreatePost = async (content: string, isAnnouncement: boolean) => {
     if (!content.trim()) return;
     try {
-      await createPost.mutateAsync({ clubId, payload: { content, is_announcement: isAnnouncement } });
+      await createPost.mutateAsync({
+        clubId,
+        payload: { content, is_announcement: isAnnouncement },
+      });
       return true;
     } catch (err) {
-      reportError('Failed to post', err, { clubId, isAnnouncement });
+      reportError("Failed to post", err, { clubId, isAnnouncement });
       return false;
     }
   };
@@ -64,7 +73,7 @@ export function useApproveMemberFlow() {
     try {
       await approveMutation.mutateAsync({ clubId, userId });
     } catch (err) {
-      reportError('Failed to approve:', err, { clubId, userId });
+      reportError("Failed to approve:", err, { clubId, userId });
     }
   };
 

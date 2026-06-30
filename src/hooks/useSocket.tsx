@@ -1,9 +1,15 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { io, Socket } from 'socket.io-client';
-import { useAuthStore } from '@/store/authStore';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  ReactNode,
+} from "react";
+import { io, Socket } from "socket.io-client";
+import { useAuthStore } from "@/store/authStore";
 
 // Prefer a dedicated socket URL, fallback to the API origin, or default to localhost
-let defaultSocketUrl = 'http://localhost:3000';
+let defaultSocketUrl = "http://localhost:3000";
 try {
   if (import.meta.env.VITE_API_URL) {
     defaultSocketUrl = new URL(import.meta.env.VITE_API_URL).origin;
@@ -26,19 +32,19 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
     if (isAuthenticated) {
       newSocket = io(SOCKET_URL, {
         withCredentials: true,
-        transports: ['websocket', 'polling'],
+        transports: ["websocket", "polling"],
       });
 
-      newSocket.on('connect', () => {
-        console.log('Socket connected:', newSocket?.id);
+      newSocket.on("connect", () => {
+        console.log("Socket connected:", newSocket?.id);
       });
 
-      newSocket.on('connect_error', (err) => {
-        console.error('Socket connection error:', err.message);
+      newSocket.on("connect_error", (err) => {
+        console.error("Socket connection error:", err.message);
       });
 
-      newSocket.on('disconnect', () => {
-        console.log('Socket disconnected');
+      newSocket.on("disconnect", () => {
+        console.log("Socket disconnected");
       });
 
       setSocket(newSocket);
@@ -53,9 +59,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
   }, [isAuthenticated]);
 
   return (
-    <SocketContext.Provider value={socket}>
-      {children}
-    </SocketContext.Provider>
+    <SocketContext.Provider value={socket}>{children}</SocketContext.Provider>
   );
 };
 

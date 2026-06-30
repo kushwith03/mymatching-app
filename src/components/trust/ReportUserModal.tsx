@@ -1,9 +1,15 @@
-import { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
-import api from '@/lib/api';
-import { AlertCircle, ShieldAlert, X, Loader2, CheckCircle2 } from 'lucide-react';
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import api from "@/lib/api";
+import {
+  AlertCircle,
+  ShieldAlert,
+  X,
+  Loader2,
+  CheckCircle2,
+} from "lucide-react";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -16,16 +22,25 @@ interface ReportUserModalProps {
   reportedUserName: string;
 }
 
-type ReportCategory = 'HARASSMENT' | 'SPAM' | 'SAFETY' | 'NO_SHOW' | 'OTHER';
+type ReportCategory = "HARASSMENT" | "SPAM" | "SAFETY" | "NO_SHOW" | "OTHER";
 
-export default function ReportUserModal({ isOpen, onClose, reportedUserId, reportedUserName }: ReportUserModalProps) {
-  const [category, setCategory] = useState<ReportCategory>('OTHER');
-  const [reason, setReason] = useState('');
+export default function ReportUserModal({
+  isOpen,
+  onClose,
+  reportedUserId,
+  reportedUserName,
+}: ReportUserModalProps) {
+  const [category, setCategory] = useState<ReportCategory>("OTHER");
+  const [reason, setReason] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
   const reportMutation = useMutation({
-    mutationFn: async (data: { reported_user_id: string; category: ReportCategory; reason: string }) => {
-      await api.post('/user/report', data);
+    mutationFn: async (data: {
+      reported_user_id: string;
+      category: ReportCategory;
+      reason: string;
+    }) => {
+      await api.post("/user/report", data);
     },
     onSuccess: () => {
       setSubmitted(true);
@@ -47,7 +62,7 @@ export default function ReportUserModal({ isOpen, onClose, reportedUserId, repor
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       {/* Backdrop */}
-      <div 
+      <div
         className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-300"
         onClick={onClose}
       />
@@ -57,9 +72,11 @@ export default function ReportUserModal({ isOpen, onClose, reportedUserId, repor
         <header className="px-8 py-6 border-b border-gray-100 flex items-center justify-between">
           <div className="flex items-center gap-3 text-red-600">
             <ShieldAlert size={20} />
-            <h2 className="text-lg font-bold uppercase tracking-tight">Report User</h2>
+            <h2 className="text-lg font-bold uppercase tracking-tight">
+              Report User
+            </h2>
           </div>
-          <button 
+          <button
             onClick={onClose}
             className="p-2 hover:bg-gray-50 rounded-full text-gray-400 transition-colors"
           >
@@ -73,12 +90,15 @@ export default function ReportUserModal({ isOpen, onClose, reportedUserId, repor
               <CheckCircle2 size={40} />
             </div>
             <div className="space-y-2">
-              <h3 className="text-xl font-bold text-gray-900 uppercase">Report Received</h3>
+              <h3 className="text-xl font-bold text-gray-900 uppercase">
+                Report Received
+              </h3>
               <p className="text-sm text-gray-500 leading-relaxed px-4">
-                Thank you for helping keep MyMatching safe. Our safety team will review your report within 24 hours.
+                Thank you for helping keep MyMatching safe. Our safety team will
+                review your report within 24 hours.
               </p>
             </div>
-            <button 
+            <button
               onClick={onClose}
               className="w-full py-4 bg-[#064E3B] text-white rounded-2xl font-bold text-xs uppercase tracking-widest"
             >
@@ -88,33 +108,49 @@ export default function ReportUserModal({ isOpen, onClose, reportedUserId, repor
         ) : (
           <form onSubmit={handleSubmit} className="p-8 space-y-6">
             <div className="space-y-1">
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Reporting</p>
-              <p className="text-lg font-bold text-gray-900 uppercase tracking-tight">{reportedUserName}</p>
+              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                Reporting
+              </p>
+              <p className="text-lg font-bold text-gray-900 uppercase tracking-tight">
+                {reportedUserName}
+              </p>
             </div>
 
             <div className="space-y-3">
-              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Category</label>
+              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                Category
+              </label>
               <div className="grid grid-cols-2 gap-2">
-                {(['HARASSMENT', 'SPAM', 'SAFETY', 'NO_SHOW', 'OTHER'] as ReportCategory[]).map((cat) => (
+                {(
+                  [
+                    "HARASSMENT",
+                    "SPAM",
+                    "SAFETY",
+                    "NO_SHOW",
+                    "OTHER",
+                  ] as ReportCategory[]
+                ).map((cat) => (
                   <button
                     key={cat}
                     type="button"
                     onClick={() => setCategory(cat)}
                     className={cn(
                       "px-4 py-2.5 rounded-xl border text-[10px] font-bold uppercase tracking-wider transition-all",
-                      category === cat 
-                        ? "bg-red-50 border-red-200 text-red-700 shadow-sm" 
-                        : "bg-white border-gray-100 text-gray-500 hover:bg-gray-50"
+                      category === cat
+                        ? "bg-red-50 border-red-200 text-red-700 shadow-sm"
+                        : "bg-white border-gray-100 text-gray-500 hover:bg-gray-50",
                     )}
                   >
-                    {cat.replace('_', ' ')}
+                    {cat.replace("_", " ")}
                   </button>
                 ))}
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Detailed Reason</label>
+              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                Detailed Reason
+              </label>
               <textarea
                 required
                 value={reason}
@@ -122,18 +158,22 @@ export default function ReportUserModal({ isOpen, onClose, reportedUserId, repor
                 placeholder="Please describe the incident or behavior..."
                 className="w-full h-32 p-4 bg-gray-50 border border-transparent rounded-2xl focus:outline-none focus:ring-2 focus:ring-red-600/10 focus:border-red-600 transition-all text-sm font-medium resize-none"
               />
-              <p className="text-[9px] text-gray-400 font-bold uppercase">Min 5 characters. Be as specific as possible.</p>
+              <p className="text-[9px] text-gray-400 font-bold uppercase">
+                Min 5 characters. Be as specific as possible.
+              </p>
             </div>
 
             {reportMutation.isError && (
               <div className="p-4 bg-red-50 rounded-2xl flex items-center gap-3 text-red-600">
                 <AlertCircle size={18} />
-                <p className="text-xs font-bold uppercase">Failed to submit report. Please try again.</p>
+                <p className="text-xs font-bold uppercase">
+                  Failed to submit report. Please try again.
+                </p>
               </div>
             )}
 
             <div className="pt-2">
-              <button 
+              <button
                 type="submit"
                 disabled={reportMutation.isPending || reason.length < 5}
                 className="w-full py-4 bg-red-600 text-white rounded-2xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-red-600/20 transition-all hover:opacity-95 active:scale-95 disabled:opacity-50 disabled:grayscale"
@@ -141,11 +181,12 @@ export default function ReportUserModal({ isOpen, onClose, reportedUserId, repor
                 {reportMutation.isPending ? (
                   <Loader2 className="animate-spin mx-auto" size={18} />
                 ) : (
-                  'Submit Report'
+                  "Submit Report"
                 )}
               </button>
               <p className="text-[9px] text-gray-400 text-center mt-4 font-medium leading-relaxed uppercase tracking-tighter">
-                Abuse of the reporting system may result in your own account being restricted.
+                Abuse of the reporting system may result in your own account
+                being restricted.
               </p>
             </div>
           </form>

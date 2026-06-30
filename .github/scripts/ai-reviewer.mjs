@@ -30,7 +30,8 @@ async function run() {
     diff = filteredChunks.length > 0 ? 'diff --git ' + filteredChunks.join('diff --git ') : '';
   } catch (error) {
     console.error('Failed to fetch PR diff:', error.message);
-    process.exit(1);
+    fs.writeFileSync('review_output.md', '<!-- gemini-review-comment -->\n### 🚨 Gemini Reviewer Notice\nFailed to fetch the PR diff. It might be too large (exceeds GitHub API limits). Skipping AI review.');
+    process.exit(0);
   }
 
   if (!diff.trim()) {

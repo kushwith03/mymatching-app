@@ -1,17 +1,13 @@
-import { useParams } from 'react-router-dom';
-import { useActivityDetail } from '@/hooks/useActivityDetail';
-import MessageBoard from '@/pages/activities/components/MessageBoard';
-import ChatSkeleton from '@/components/ui/ChatSkeleton';
+import { useParams } from "react-router-dom";
+import { useActivityDetail } from "@/hooks/useActivityDetail";
+import MessageBoard from "@/pages/activities/components/MessageBoard";
+import ChatSkeleton from "@/components/ui/ChatSkeleton";
 
 export default function ActivityChatWrapper() {
   const { id } = useParams<{ id: string }>();
-  
-  const {
-    activityData,
-    isActivityLoading,
-    activityError,
-    isHost
-  } = useActivityDetail(id);
+
+  const { activityData, isActivityLoading, activityError, isHost } =
+    useActivityDetail(id);
 
   if (isActivityLoading) {
     return (
@@ -31,11 +27,11 @@ export default function ActivityChatWrapper() {
 
   return (
     <div className="w-full h-full">
-      <MessageBoard 
-        activityId={id!} 
-        isHost={isHost} 
-        status={activityData.status} 
-        hostId={activityData.host_id} 
+      <MessageBoard
+        activityId={id!}
+        isHost={isHost}
+        status={activityData.status}
+        hostId={activityData.host_id}
       />
     </div>
   );

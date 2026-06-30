@@ -11,7 +11,7 @@ interface State {
 
 class ErrorBoundary extends Component<Props, State> {
   public state: State = {
-    hasError: false
+    hasError: false,
   };
 
   public static getDerivedStateFromError(_: Error): State {
@@ -31,9 +31,12 @@ class ErrorBoundary extends Component<Props, State> {
               <AlertCircle size={40} />
             </div>
             <div className="space-y-2">
-              <h1 className="text-2xl font-bold text-foreground tracking-tight">Something went wrong</h1>
+              <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                Something went wrong
+              </h1>
               <p className="text-trust-blue font-medium leading-relaxed">
-                The application encountered an unexpected error. Our team has been notified.
+                The application encountered an unexpected error. Our team has
+                been notified.
               </p>
             </div>
             <button

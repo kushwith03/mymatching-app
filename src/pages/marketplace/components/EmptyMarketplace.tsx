@@ -1,11 +1,27 @@
-import { useState } from 'react';
-import { Target, SearchX, CheckCircle2, Loader, Compass, ShieldCheck, MapPin, Star } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useMutation } from '@tanstack/react-query';
-import api from '@/lib/api';
-import { useAuthStore } from '@/store/authStore';
+import { useState } from "react";
+import {
+  Target,
+  SearchX,
+  CheckCircle2,
+  Loader,
+  Compass,
+  ShieldCheck,
+  MapPin,
+  Star,
+} from "lucide-react";
+import { Link } from "react-router-dom";
+import { useMutation } from "@tanstack/react-query";
+import api from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
 
-const CATEGORIES = ['SPORTS', 'OUTDOOR', 'SOCIAL', 'PROFESSIONAL', 'GAMING', 'OTHER'];
+const CATEGORIES = [
+  "SPORTS",
+  "OUTDOOR",
+  "SOCIAL",
+  "PROFESSIONAL",
+  "GAMING",
+  "OTHER",
+];
 
 interface EmptyMarketplaceProps {
   currentLat?: number;
@@ -13,13 +29,17 @@ interface EmptyMarketplaceProps {
   currentRadius?: number;
 }
 
-export default function EmptyMarketplace({ currentLat, currentLng, currentRadius }: EmptyMarketplaceProps) {
-  const [selectedCategory, setSelectedCategory] = useState<string>('SPORTS');
+export default function EmptyMarketplace({
+  currentLat,
+  currentLng,
+  currentRadius,
+}: EmptyMarketplaceProps) {
+  const [selectedCategory, setSelectedCategory] = useState<string>("SPORTS");
   const [sessionId] = useState<string>(() => {
-    let sid = localStorage.getItem('anon_session_id');
+    let sid = localStorage.getItem("anon_session_id");
     if (!sid) {
       sid = Math.random().toString(36).substring(2, 15);
-      localStorage.setItem('anon_session_id', sid);
+      localStorage.setItem("anon_session_id", sid);
     }
     return sid;
   });
@@ -32,7 +52,7 @@ export default function EmptyMarketplace({ currentLat, currentLng, currentRadius
       const lng = currentLng || 77.5946;
       const radius_km = currentRadius || 10;
 
-      const { data } = await api.post('/marketplace/demand', {
+      const { data } = await api.post("/marketplace/demand", {
         category: selectedCategory,
         lat,
         lng,
@@ -40,7 +60,7 @@ export default function EmptyMarketplace({ currentLat, currentLng, currentRadius
         anonymous_session_id: user ? undefined : sessionId,
       });
       return data;
-    }
+    },
   });
 
   if (!user) {
@@ -49,35 +69,47 @@ export default function EmptyMarketplace({ currentLat, currentLng, currentRadius
         <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto text-primary mb-6 shadow-inner">
           <Compass size={40} className="animate-[spin_10s_linear_infinite]" />
         </div>
-        
+
         <div className="space-y-3 max-w-lg mb-10">
-          <h2 className="text-2xl font-black text-text-primary uppercase tracking-tight">Unlock Your Local Scene</h2>
+          <h2 className="text-2xl font-black text-text-primary uppercase tracking-tight">
+            Unlock Your Local Scene
+          </h2>
           <p className="text-sm text-text-secondary leading-relaxed px-4 font-medium">
-            Join MyMatching to discover exclusive activities, connect with verified hosts, and experience real-world events happening around you.
+            Join MyMatching to discover exclusive activities, connect with
+            verified hosts, and experience real-world events happening around
+            you.
           </p>
         </div>
 
         <div className="w-full max-w-md bg-surface border border-surface-dim rounded-3xl p-6 lg:p-8 shadow-elevation-1 space-y-8 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-[100px] -z-10" />
-          
+
           <div className="space-y-6 text-left">
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 rounded-full bg-reliability-green/10 flex items-center justify-center text-reliability-green">
                 <ShieldCheck size={20} />
               </div>
               <div>
-                <p className="text-sm font-bold text-text-primary uppercase">Verified Community</p>
-                <p className="text-xs text-text-secondary">Interact with trusted, accountable members.</p>
+                <p className="text-sm font-bold text-text-primary uppercase">
+                  Verified Community
+                </p>
+                <p className="text-xs text-text-secondary">
+                  Interact with trusted, accountable members.
+                </p>
               </div>
             </div>
-            
+
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500">
                 <MapPin size={20} />
               </div>
               <div>
-                <p className="text-sm font-bold text-text-primary uppercase">Real-time Discovery</p>
-                <p className="text-xs text-text-secondary">Find spontaneous activities near you.</p>
+                <p className="text-sm font-bold text-text-primary uppercase">
+                  Real-time Discovery
+                </p>
+                <p className="text-xs text-text-secondary">
+                  Find spontaneous activities near you.
+                </p>
               </div>
             </div>
 
@@ -86,8 +118,12 @@ export default function EmptyMarketplace({ currentLat, currentLng, currentRadius
                 <Star size={20} />
               </div>
               <div>
-                <p className="text-sm font-bold text-text-primary uppercase">Trust Engine</p>
-                <p className="text-xs text-text-secondary">A marketplace built on real reliability.</p>
+                <p className="text-sm font-bold text-text-primary uppercase">
+                  Trust Engine
+                </p>
+                <p className="text-xs text-text-secondary">
+                  A marketplace built on real reliability.
+                </p>
               </div>
             </div>
           </div>
@@ -108,12 +144,15 @@ export default function EmptyMarketplace({ currentLat, currentLng, currentRadius
       <div className="w-24 h-24 bg-surface-dim rounded-full flex items-center justify-center mx-auto text-text-secondary mb-6 shadow-inner">
         <SearchX size={40} />
       </div>
-      
+
       <div className="space-y-3 max-w-lg mb-10">
-        <h2 className="text-2xl font-semibold text-text-primary tracking-tight">No Activities Found</h2>
+        <h2 className="text-2xl font-semibold text-text-primary tracking-tight">
+          No Activities Found
+        </h2>
         <p className="text-sm text-text-secondary leading-relaxed px-4">
-          There are no upcoming activities in this area right now. 
-          Register your intent, and we'll notify you when someone hosts something you might like!
+          There are no upcoming activities in this area right now. Register your
+          intent, and we'll notify you when someone hosts something you might
+          like!
         </p>
       </div>
 
@@ -124,14 +163,14 @@ export default function EmptyMarketplace({ currentLat, currentLng, currentRadius
             What are you looking for?
           </p>
           <div className="flex flex-wrap gap-2">
-            {CATEGORIES.map(category => (
+            {CATEGORIES.map((category) => (
               <button
                 key={category}
                 onClick={() => setSelectedCategory(category)}
                 className={`px-4 py-2 rounded-xl text-[12px] font-medium transition-all ${
-                  selectedCategory === category 
-                    ? 'bg-primary text-white shadow-sm' 
-                    : 'bg-canvas text-text-secondary hover:bg-surface-dim hover:text-text-primary'
+                  selectedCategory === category
+                    ? "bg-primary text-white shadow-sm"
+                    : "bg-canvas text-text-secondary hover:bg-surface-dim hover:text-text-primary"
                 }`}
               >
                 {category}
@@ -151,7 +190,11 @@ export default function EmptyMarketplace({ currentLat, currentLng, currentRadius
             disabled={demandMutation.isPending}
             className="w-full py-4 bg-primary text-white rounded-xl font-medium text-sm shadow-sm hover:shadow-md active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center"
           >
-            {demandMutation.isPending ? <Loader className="animate-spin" size={16} /> : 'Notify Me When Added'}
+            {demandMutation.isPending ? (
+              <Loader className="animate-spin" size={16} />
+            ) : (
+              "Notify Me When Added"
+            )}
           </button>
         )}
       </div>

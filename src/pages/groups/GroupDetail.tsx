@@ -1,36 +1,44 @@
-import { useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { useGroupDetails, useJoinGroup, useLeaveGroup, useDeleteGroup } from '@/hooks/useGroups';
-import { useQuery } from '@tanstack/react-query';
-import api from '@/lib/api';
-import { useAuthStore } from '@/store/authStore';
+import { useState } from "react";
+import { useParams, Link, useNavigate } from "react-router-dom";
+import {
+  useGroupDetails,
+  useJoinGroup,
+  useLeaveGroup,
+  useDeleteGroup,
+} from "@/hooks/useGroups";
+import { useQuery } from "@tanstack/react-query";
+import api from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
 import {
   ArrowLeft,
   Users,
   Calendar,
   MessageSquare,
   Trash2,
-  Check
-} from 'lucide-react';
-import GroupChat from './components/GroupChat';
-import GroupMembersList from './components/GroupMembersList';
-import GroupActivitiesList from './components/GroupActivitiesList';
-import GroupDetailSkeleton from './components/GroupDetailSkeleton';
+  Check,
+} from "lucide-react";
+import GroupChat from "./components/GroupChat";
+import GroupMembersList from "./components/GroupMembersList";
+import GroupActivitiesList from "./components/GroupActivitiesList";
+import GroupDetailSkeleton from "./components/GroupDetailSkeleton";
 
 export default function GroupDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuthStore();
-  const [activeTab, setActiveTab] = useState<'activities' | 'members' | 'chat'>('activities');
+  const [activeTab, setActiveTab] = useState<"activities" | "members" | "chat">(
+    "activities",
+  );
 
-  const groupId = id || '';
-  const { data: details, isLoading: isLoadingDetails } = useGroupDetails(groupId);
+  const groupId = id || "";
+  const { data: details, isLoading: isLoadingDetails } =
+    useGroupDetails(groupId);
 
   // Fetch group activities
   const { data: groupActivities, isLoading: isLoadingActivities } = useQuery({
-    queryKey: ['group-activities', groupId],
+    queryKey: ["group-activities", groupId],
     queryFn: async () => {
-      const { data } = await api.get('/activities', { params: { groupId } });
+      const { data } = await api.get("/activities", { params: { groupId } });
       return data.activities;
     },
     enabled: !!groupId,
@@ -42,7 +50,7 @@ export default function GroupDetail() {
 
   const isUserMember = !!details?.userMembership;
   const userRole = details?.userMembership?.role;
-  const isOwner = userRole === 'OWNER';
+  const isOwner = userRole === "OWNER";
 
   if (isLoadingDetails) {
     return <GroupDetailSkeleton />;
@@ -51,9 +59,16 @@ export default function GroupDetail() {
   if (!details) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Group Not Found</h2>
-        <p className="text-gray-500 mb-6">The group you are looking for does not exist or has been deleted.</p>
-        <Link to="/groups" className="px-5 py-2.5 bg-[#064E3B] text-white font-semibold rounded-xl">
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+          Group Not Found
+        </h2>
+        <p className="text-gray-500 mb-6">
+          The group you are looking for does not exist or has been deleted.
+        </p>
+        <Link
+          to="/groups"
+          className="px-5 py-2.5 bg-[#064E3B] text-white font-semibold rounded-xl"
+        >
           Back to Groups
         </Link>
       </div>
@@ -71,10 +86,10 @@ export default function GroupDetail() {
   };
 
   const handleLeave = async () => {
-    if (confirm('Are you sure you want to leave this group?')) {
+    if (confirm("Are you sure you want to leave this group?")) {
       try {
         await leaveMutation.mutateAsync(groupId);
-        setActiveTab('activities');
+        setActiveTab("activities");
       } catch (err) {
         console.error(err);
       }
@@ -82,10 +97,14 @@ export default function GroupDetail() {
   };
 
   const handleDeleteGroup = async () => {
-    if (confirm('CRITICAL: Are you sure you want to delete this group? This action is permanent.')) {
+    if (
+      confirm(
+        "CRITICAL: Are you sure you want to delete this group? This action is permanent.",
+      )
+    ) {
       try {
         await deleteGroupMutation.mutateAsync(group.id);
-        navigate('/groups');
+        navigate("/groups");
       } catch (err) {
         console.error(err);
       }
@@ -99,7 +118,10 @@ export default function GroupDetail() {
         to="/groups"
         className="inline-flex items-center gap-2 text-gray-500 hover:text-[#064E3B] transition-all text-sm font-semibold mb-6 group"
       >
-        <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
+        <ArrowLeft
+          size={16}
+          className="group-hover:-translate-x-1 transition-transform"
+        />
         <span>Back to Groups</span>
       </Link>
 
@@ -120,30 +142,40 @@ export default function GroupDetail() {
 
           <div className="flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">{group.name}</h1>
-              <span className={`px-2.5 py-1 text-[10px] font-bold rounded-lg uppercase tracking-wider ${
-                group.is_private ? 'bg-gray-100 text-gray-700' : 'bg-[#064E3B]/10 text-[#064E3B]'
-              }`}>
-                {group.is_private ? 'Private Club' : 'Public Explorer'}
+              <h1 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">
+                {group.name}
+              </h1>
+              <span
+                className={`px-2.5 py-1 text-[10px] font-bold rounded-lg uppercase tracking-wider ${
+                  group.is_private
+                    ? "bg-gray-100 text-gray-700"
+                    : "bg-[#064E3B]/10 text-[#064E3B]"
+                }`}
+              >
+                {group.is_private ? "Private Club" : "Public Explorer"}
               </span>
             </div>
 
-            <p className="text-gray-600 text-sm max-w-2xl">{group.description || 'No description provided.'}</p>
+            <p className="text-gray-600 text-sm max-w-2xl">
+              {group.description || "No description provided."}
+            </p>
 
             <div className="flex items-center gap-4 text-xs text-gray-400 font-medium">
               <span className="flex items-center gap-1">
                 <Users size={14} />
-                {members.length} {members.length === 1 ? 'member' : 'members'}
+                {members.length} {members.length === 1 ? "member" : "members"}
               </span>
               <span>•</span>
-              <span>Created {new Date(group.created_at).toLocaleDateString()}</span>
+              <span>
+                Created {new Date(group.created_at).toLocaleDateString()}
+              </span>
             </div>
           </div>
 
           {/* Action CTAs */}
           <div className="flex flex-wrap gap-3 w-full md:w-auto mt-4 md:mt-0">
-            {user && (
-              isUserMember ? (
+            {user &&
+              (isUserMember ? (
                 <>
                   {!isOwner && (
                     <button
@@ -173,8 +205,7 @@ export default function GroupDetail() {
                     <span>Join Group</span>
                   </button>
                 )
-              )
-            )}
+              ))}
           </div>
         </div>
       </div>
@@ -182,11 +213,11 @@ export default function GroupDetail() {
       {/* Tabs */}
       <div className="flex border-b border-gray-200 mb-8">
         <button
-          onClick={() => setActiveTab('activities')}
+          onClick={() => setActiveTab("activities")}
           className={`flex items-center gap-2 px-6 py-3 text-sm font-semibold border-b-2 transition-all ${
-            activeTab === 'activities'
-              ? 'border-[#064E3B] text-[#064E3B]'
-              : 'border-transparent text-gray-500 hover:text-gray-900'
+            activeTab === "activities"
+              ? "border-[#064E3B] text-[#064E3B]"
+              : "border-transparent text-gray-500 hover:text-gray-900"
           }`}
         >
           <Calendar size={16} />
@@ -194,11 +225,11 @@ export default function GroupDetail() {
         </button>
 
         <button
-          onClick={() => setActiveTab('members')}
+          onClick={() => setActiveTab("members")}
           className={`flex items-center gap-2 px-6 py-3 text-sm font-semibold border-b-2 transition-all ${
-            activeTab === 'members'
-              ? 'border-[#064E3B] text-[#064E3B]'
-              : 'border-transparent text-gray-500 hover:text-gray-900'
+            activeTab === "members"
+              ? "border-[#064E3B] text-[#064E3B]"
+              : "border-transparent text-gray-500 hover:text-gray-900"
           }`}
         >
           <Users size={16} />
@@ -207,11 +238,11 @@ export default function GroupDetail() {
 
         {isUserMember && (
           <button
-            onClick={() => setActiveTab('chat')}
+            onClick={() => setActiveTab("chat")}
             className={`flex items-center gap-2 px-6 py-3 text-sm font-semibold border-b-2 transition-all ${
-              activeTab === 'chat'
-                ? 'border-[#064E3B] text-[#064E3B]'
-                : 'border-transparent text-gray-500 hover:text-gray-900'
+              activeTab === "chat"
+                ? "border-[#064E3B] text-[#064E3B]"
+                : "border-transparent text-gray-500 hover:text-gray-900"
             }`}
           >
             <MessageSquare size={16} />
@@ -221,7 +252,7 @@ export default function GroupDetail() {
       </div>
 
       {/* Tab Panels */}
-      {activeTab === 'activities' && (
+      {activeTab === "activities" && (
         <GroupActivitiesList
           groupId={groupId}
           activities={groupActivities}
@@ -230,11 +261,18 @@ export default function GroupDetail() {
         />
       )}
 
-      {activeTab === 'members' && (
-        <GroupMembersList groupId={groupId} members={members} userRole={userRole || ''} />
+      {activeTab === "members" && (
+        <GroupMembersList
+          groupId={groupId}
+          members={members}
+          userRole={userRole || ""}
+        />
       )}
 
-      <GroupChat groupId={groupId} isActive={activeTab === 'chat' && isUserMember} />
+      <GroupChat
+        groupId={groupId}
+        isActive={activeTab === "chat" && isUserMember}
+      />
     </div>
   );
 }

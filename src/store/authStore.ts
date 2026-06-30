@@ -1,5 +1,5 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 interface User {
   id: string;
@@ -12,7 +12,6 @@ interface User {
   reliability_score: number | null;
   completed_activities_count: number;
   identity_tier: number;
-  interests?: string[];
   username_changed_at?: string | null;
   verification_details?: {
     status: string;
@@ -40,7 +39,7 @@ export const useAuthStore = create<AuthState>()(
       logout: () => set({ user: null }),
     }),
     {
-      name: 'auth-storage',
-    }
-  )
+      name: "auth-storage",
+    },
+  ),
 );

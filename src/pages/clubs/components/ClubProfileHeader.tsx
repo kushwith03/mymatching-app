@@ -1,5 +1,12 @@
-import { Shield, MapPin, Tag, Users, ArrowLeft, MoreVertical } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import {
+  Shield,
+  MapPin,
+  Tag,
+  Users,
+  ArrowLeft,
+  MoreVertical,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 interface ClubProfileHeaderProps {
   club: any;
@@ -7,7 +14,11 @@ interface ClubProfileHeaderProps {
   isJoinPending: boolean;
 }
 
-export default function ClubProfileHeader({ club, handleJoin, isJoinPending }: ClubProfileHeaderProps) {
+export default function ClubProfileHeader({
+  club,
+  handleJoin,
+  isJoinPending,
+}: ClubProfileHeaderProps) {
   const navigate = useNavigate();
 
   return (
@@ -15,16 +26,20 @@ export default function ClubProfileHeader({ club, handleJoin, isJoinPending }: C
       {/* Header / Cover */}
       <div className="relative h-64 md:h-80 w-full bg-gray-200">
         {club.cover_image_url ? (
-          <img src={club.cover_image_url} alt="" className="w-full h-full object-cover" />
+          <img
+            src={club.cover_image_url}
+            alt=""
+            className="w-full h-full object-cover"
+          />
         ) : (
           <div className="w-full h-full bg-gradient-to-r from-gray-200 to-gray-300" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-        
+
         {/* Top actions */}
         <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
-          <button 
-            onClick={() => navigate('/clubs')}
+          <button
+            onClick={() => navigate("/clubs")}
             className="w-10 h-10 bg-white/20 hover:bg-white/30 backdrop-blur-md rounded-full flex items-center justify-center text-white transition-all"
           >
             <ArrowLeft size={20} />
@@ -41,9 +56,9 @@ export default function ClubProfileHeader({ club, handleJoin, isJoinPending }: C
             {/* Logo */}
             <div className="shrink-0 relative">
               {club.logo_url ? (
-                <img 
-                  src={club.logo_url} 
-                  alt={club.name} 
+                <img
+                  src={club.logo_url}
+                  alt={club.name}
                   className="w-32 h-32 rounded-2xl border-4 border-white shadow-md bg-white object-cover"
                 />
               ) : (
@@ -61,7 +76,9 @@ export default function ClubProfileHeader({ club, handleJoin, isJoinPending }: C
 
             {/* Title & Stats */}
             <div className="flex-1 pb-2">
-              <h1 className="text-3xl font-black text-gray-900 tracking-tight">{club.name}</h1>
+              <h1 className="text-3xl font-black text-gray-900 tracking-tight">
+                {club.name}
+              </h1>
               <div className="flex flex-wrap items-center gap-4 text-sm font-medium text-gray-600 mt-2">
                 <span className="flex items-center gap-1.5 bg-gray-100 px-2.5 py-1 rounded-lg">
                   <Tag size={14} className="text-gray-400" />
@@ -85,7 +102,7 @@ export default function ClubProfileHeader({ club, handleJoin, isJoinPending }: C
                 disabled={isJoinPending}
                 className="w-full sm:w-auto px-6 py-2.5 bg-[#064E3B] text-white font-bold rounded-xl shadow-sm hover:bg-[#043427] transition-all disabled:opacity-50 flex items-center justify-center"
               >
-                {isJoinPending ? 'Joining...' : 'Join Club'}
+                {isJoinPending ? "Joining..." : "Join Club"}
               </button>
             </div>
           </div>

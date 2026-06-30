@@ -34,3 +34,4 @@ dist-ssr
 # Remnants
 vite.config.js
 vite.config.d.ts
+.graphify/

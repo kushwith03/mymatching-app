@@ -1,14 +1,15 @@
-import { useState, useMemo } from 'react';
-import { useMutation } from '@tanstack/react-query';
-import api from '@/lib/api';
-import { useAuthStore } from '@/store/authStore';
+import { useState, useMemo } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/api";
+import { useUser } from "@/hooks/useUser";
 
 export function useProfileInterests() {
-  const { user, setUser } = useAuthStore();
+  const { data: user } = useUser();
+  const queryClient = useQueryClient();
   const [saving, setSaving] = useState(false);
 
   const parsedInterests = useMemo(() => {
-    if (typeof user?.interests === 'string') {
+    if (typeof user?.interests === "string") {
       try {
         const parsed = JSON.parse(user.interests);
         return Array.isArray(parsed) ? parsed : [];
@@ -24,12 +25,12 @@ export function useProfileInterests() {
   const updateInterestsMutation = useMutation({
     mutationFn: async (newInterests: string[]) => {
       setSaving(true);
-      const res = await api.patch('/users/me', { interests: newInterests });
+      const res = await api.patch("/users/me", { interests: newInterests });
       return res.data.user;
     },
     onSuccess: (updatedUser) => {
       if (user) {
-        setUser({ ...user, interests: updatedUser.interests });
+        queryClient.setQueryData(["me"], updatedUser);
       }
     },
     onSettled: () => {
@@ -39,14 +40,14 @@ export function useProfileInterests() {
 
   const toggleInterest = (category: string) => {
     if (!user) return;
-    
+
     let newInterests;
     if (parsedInterests.includes(category)) {
       newInterests = parsedInterests.filter((c: string) => c !== category);
     } else {
       newInterests = [...parsedInterests, category];
     }
-    
+
     updateInterestsMutation.mutate(newInterests);
   };
 

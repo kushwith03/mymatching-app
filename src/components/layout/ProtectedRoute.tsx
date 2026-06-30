@@ -1,6 +1,6 @@
-import { Navigate, Outlet } from 'react-router-dom';
-import { useAuthStore } from '@/store/authStore';
-import { useUser } from '@/hooks/useUser';
+import { Navigate, Outlet } from "react-router-dom";
+import { useAuthStore } from "@/store/authStore";
+import { useUser } from "@/hooks/useUser";
 
 export default function ProtectedRoute() {
   const { isLoading } = useUser();
@@ -22,7 +22,10 @@ export default function ProtectedRoute() {
           {/* Content Skeletons */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="bg-surface border border-surface-dim rounded-2xl p-6 space-y-6">
+              <div
+                key={i}
+                className="bg-surface border border-surface-dim rounded-2xl p-6 space-y-6"
+              >
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-full bg-surface-dim animate-pulse shrink-0" />
                   <div className="space-y-2 flex-1">
@@ -38,10 +41,12 @@ export default function ProtectedRoute() {
               </div>
             ))}
           </div>
-          
+
           <div className="pt-12 text-center opacity-50 flex flex-col items-center justify-center gap-4">
             <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-            <p className="text-primary font-black uppercase tracking-widest text-[10px]">Verifying Security State...</p>
+            <p className="text-primary font-black uppercase tracking-widest text-[10px]">
+              Verifying Security State...
+            </p>
           </div>
         </div>
       </div>
