@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   Heart,
   Sliders,
@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  DatingProfile,
   getDatingProfile,
   initDatingChatRoom,
   getDatingUnreadCount,
@@ -33,7 +32,7 @@ export const DatingHome: React.FC = () => {
   const queryClient = useQueryClient();
   const { setUser } = useAuthStore();
 
-  const { data: profile, isLoading: loading, error: profileError } = useQuery({
+  const { data: profile, isLoading: loading } = useQuery({
     queryKey: ['dating-profile'],
     queryFn: async () => {
       try {
@@ -70,7 +69,7 @@ export const DatingHome: React.FC = () => {
     canCreateProfile,
     handleCreateProfile,
     user,
-  } = useDatingOnboarding((newProfile) => {
+  } = useDatingOnboarding(() => {
     // Automatically uses new profile due to query update
   });
 
