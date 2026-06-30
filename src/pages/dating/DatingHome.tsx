@@ -13,16 +13,16 @@ import {
   Square,
   Phone,
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   DatingProfile,
   getDatingProfile,
-  createDatingProfile,
   initDatingChatRoom,
   getDatingUnreadCount,
 } from "@/lib/datingApi";
 import { useAuthStore } from "@/store/authStore";
 import api from "@/lib/api";
+import { useDatingOnboarding } from "./hooks/useDatingOnboarding";
 import { SwipeScreen } from "./components/SwipeScreen";
 import { MatchScreen } from "./components/MatchScreen";
 import { FiltersModal } from "./components/FiltersModal";
@@ -30,8 +30,50 @@ import { DatingChatScreen } from "./components/DatingChatScreen";
 import { MysteryChallengeScreen } from "./components/MysteryChallengeScreen";
 
 export const DatingHome: React.FC = () => {
-  const [profile, setProfile] = useState<DatingProfile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const { setUser } = useAuthStore();
+
+  const { data: profile, isLoading: loading, error: profileError } = useQuery({
+    queryKey: ['dating-profile'],
+    queryFn: async () => {
+      try {
+        api.get("/auth/me").then((res) => {
+          if (res.data?.user) setUser(res.data.user);
+        }).catch(() => {});
+        return await getDatingProfile();
+      } catch (error: any) {
+         if (error.response?.status === 404) return null;
+         throw error;
+      }
+    },
+    retry: false,
+  });
+
+  const {
+    bio,
+    setBio,
+    gender,
+    setGender,
+    interestedIn,
+    toggleInterestedIn,
+    creating,
+    error,
+    ageConfirmed,
+    setAgeConfirmed,
+    guidelinesAccepted,
+    setGuidelinesAccepted,
+    verifyingSelfie,
+    handleVerifySelfie,
+    phoneVerified,
+    selfieVerified,
+    ageVerified,
+    canCreateProfile,
+    handleCreateProfile,
+    user,
+  } = useDatingOnboarding((newProfile) => {
+    // Automatically uses new profile due to query update
+  });
+
   const [activeTab, setActiveTab] = useState<
     "discover" | "mystery" | "matches" | "messages"
   >("discover");
@@ -52,101 +94,6 @@ export const DatingHome: React.FC = () => {
       setActiveTab("messages");
     } catch (err) {
       console.error("Failed to init chat room", err);
-    }
-  };
-
-  const { user, setUser } = useAuthStore();
-
-  // Onboarding form state
-  const [bio, setBio] = useState("");
-  const [gender, setGender] = useState<
-    "MALE" | "FEMALE" | "NON_BINARY" | "OTHER"
-  >("MALE");
-  const [interestedIn, setInterestedIn] = useState<
-    ("MALE" | "FEMALE" | "NON_BINARY" | "OTHER")[]
-  >(["FEMALE"]);
-  const [creating, setCreating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  // Verification progress state
-  const [ageConfirmed, setAgeConfirmed] = useState(false);
-  const [guidelinesAccepted, setGuidelinesAccepted] = useState(false);
-  const [verifyingSelfie, setVerifyingSelfie] = useState(false);
-
-  const phoneVerified = !!user?.phone_number || !!user?.verifications_status?.phone_verified;
-  const selfieVerified = !!user?.verifications_status?.selfie_verified || !!user?.verification_details?.status;
-  const ageVerified = (!!user?.verifications_status?.age_verified && user?.verifications_status?.age_verified) || ageConfirmed;
-
-  const canCreateProfile = phoneVerified && selfieVerified && ageVerified && guidelinesAccepted;
-
-  useEffect(() => {
-    const fetchProfileAndMe = async () => {
-      try {
-        api.get("/auth/me").then((res) => {
-          if (res.data?.user) setUser(res.data.user);
-        }).catch(() => {});
-        const data = await getDatingProfile();
-        setProfile(data);
-      } catch (err) {
-        console.error("Error fetching dating profile", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProfileAndMe();
-  }, [setUser]);
-
-  const handleVerifySelfie = async () => {
-    setVerifyingSelfie(true);
-    try {
-      await api.post("/auth/verify-identity/selfie");
-      const res = await api.get("/auth/me");
-      if (res.data?.user) setUser(res.data.user);
-    } catch (err) {
-      console.error("Failed to verify selfie liveness", err);
-    } finally {
-      setVerifyingSelfie(false);
-    }
-  };
-
-  const handleCreateProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canCreateProfile) return;
-    setCreating(true);
-    setError(null);
-    try {
-      const newProfile = await createDatingProfile({
-        bio,
-        gender,
-        interested_in: interestedIn,
-        min_age_preference: 18,
-        max_age_preference: 50,
-        max_distance_km: 25,
-        is_mystery_opt_in: true,
-        min_required_rs: 4.0,
-        community_guidelines_accepted: guidelinesAccepted,
-        age_confirmed: ageVerified,
-      });
-      setProfile(newProfile);
-    } catch (err: any) {
-      setError(
-        err.response?.data?.error ||
-          err.message ||
-          "Failed to create dating profile",
-      );
-    } finally {
-      setCreating(false);
-    }
-  };
-
-  const toggleInterestedIn = (
-    g: "MALE" | "FEMALE" | "NON_BINARY" | "OTHER",
-  ) => {
-    if (interestedIn.includes(g)) {
-      if (interestedIn.length > 1)
-        setInterestedIn(interestedIn.filter((item) => item !== g));
-    } else {
-      setInterestedIn([...interestedIn, g]);
     }
   };
 
@@ -468,10 +415,10 @@ export const DatingHome: React.FC = () => {
 
       {/* Filters Modal */}
       <FiltersModal
-        profile={profile}
+        profile={profile!}
         isOpen={isFiltersOpen}
         onClose={() => setIsFiltersOpen(false)}
-        onUpdated={(updated) => setProfile(updated)}
+        onUpdated={(updated) => queryClient.setQueryData(['dating-profile'], updated)}
       />
     </div>
   );
