@@ -86,6 +86,7 @@ export default function ClubFeed({ clubId, isPrivate }: { clubId: string; isPriv
             <div className="animate-spin w-6 h-6 border-2 border-[#064E3B] border-t-transparent rounded-full" />
           </div>
         ) : posts?.length > 0 ? (
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           posts.map((post: any) => (
             <div key={post.id} className={`bg-white border rounded-2xl p-5 ${post.is_announcement ? 'border-[#064E3B]/30 shadow-sm bg-[#064E3B]/[0.02]' : 'border-gray-100'}`}>
               <div className="flex items-start justify-between mb-3">

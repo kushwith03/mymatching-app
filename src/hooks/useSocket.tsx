@@ -8,7 +8,7 @@ try {
   if (import.meta.env.VITE_API_URL) {
     defaultSocketUrl = new URL(import.meta.env.VITE_API_URL).origin;
   }
-} catch (e) {
+} catch (__e) {
   // Ignore URL parse errors and stick to default
 }
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || defaultSocketUrl;

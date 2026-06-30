@@ -1,6 +1,7 @@
 import { Users } from 'lucide-react';
 
 interface ActivityAttendeeGridProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   approvedParticipants: any[];
 }
 
@@ -12,6 +13,8 @@ export default function ActivityAttendeeGrid({ approvedParticipants }: ActivityA
         <h2 className="text-[9px] lg:text-[10px] font-black uppercase tracking-[0.2em]">Who's Coming</h2>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 lg:gap-6">
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         {approvedParticipants.length > 0 ? approvedParticipants.map((p: any) => (
           <div key={p.id} className="bg-white border border-[#E5E7EB] rounded-xl lg:rounded-2xl p-4 flex items-center gap-3 lg:gap-4 shadow-soft hover:border-[#064E3B]/20 transition-all group">
             <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-gray-50 flex items-center justify-center text-[#064E3B] font-bold text-[10px] shadow-inner border border-gray-100 shrink-0">

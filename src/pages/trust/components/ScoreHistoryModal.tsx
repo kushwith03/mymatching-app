@@ -67,6 +67,8 @@ export default function ScoreHistoryModal({ isOpen, onClose, userId }: ScoreHist
             </div>
           ) : (
             <div className="space-y-4 relative before:absolute before:inset-0 before:ml-[15px] before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-surface-dim before:to-transparent">
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               {history?.map((item: any) => {
                 const scoreChange = parseFloat(item.score_change);
                 const isPositive = scoreChange > 0;

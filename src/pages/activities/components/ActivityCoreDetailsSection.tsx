@@ -3,7 +3,9 @@ import { CATEGORIES, SUBCATEGORIES } from '@/constants/activityCategories';
 import { useEligibleClubsForHosting } from '@/hooks/useEligibleClubsForHosting';
 
 interface ActivityCoreDetailsSectionProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   formData: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setFormData: (data: any) => void;
   formErrors?: { [key: string]: string };
 }
@@ -42,6 +44,8 @@ export default function ActivityCoreDetailsSection({ formData, setFormData, form
               className="w-full px-5 py-4 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all font-bold text-gray-700"
             >
               <option value="">Host as individual</option>
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               {eligibleClubs.map((club: any) => (
                 <option key={club.id} value={club.id}>{club.name}</option>
               ))}

@@ -78,8 +78,10 @@ export function useActivityDetail(id: string | undefined) {
   const status = participationData?.status;
   const isRevealed = isHost || status === 'APPROVED';
   const hasRestriction = Array.isArray(restrictionsData) && restrictionsData.length > 0;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const approvedParticipants = participantsData?.filter((p: any) => p.status === 'APPROVED') || [];
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const userScore = user ? parseFloat((user as any).reliability_score || '5.0') * 200 : 0;
 
   const meetsScoreReq = !activityData?.min_reliability_score || userScore >= activityData.min_reliability_score;

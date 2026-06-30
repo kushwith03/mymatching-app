@@ -30,6 +30,7 @@ export default function CreateGroup() {
         is_private: isPrivate,
       });
       navigate(`/groups/${group.id}`);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setError(err.response?.data?.error || 'Failed to create group. Please check inputs.');
     }

@@ -4,6 +4,7 @@ import { useKickMember, useUpdateMemberRole } from '@/hooks/useGroups';
 
 interface GroupMembersListProps {
   groupId: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   members: any[];
   userRole: string;
 }

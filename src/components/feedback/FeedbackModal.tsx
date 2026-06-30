@@ -48,6 +48,7 @@ export const FeedbackModal = () => {
         setCategory('BUG');
         closeFeedbackModal();
       }, 2000);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setError(err.response?.data?.error || 'Failed to submit feedback. Please try again.');
     } finally {

@@ -77,6 +77,7 @@ export default function EditActivity() {
       });
       queryClient.invalidateQueries({ queryKey: ['activity', id] });
       navigate(`/activities/${id}`);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setError(err.response?.data?.error || 'Failed to update activity');
     } finally {

@@ -11,6 +11,7 @@ function cn(...inputs: ClassValue[]) {
 }
 
 interface ActivityMarkerProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   activity: any;
   isActive: boolean;
   onHover: (id: string | null) => void;

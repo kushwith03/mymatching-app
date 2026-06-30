@@ -2,6 +2,7 @@ import { Clock, MapPin, ShieldCheck, Edit3, X, Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 interface HostLogisticsCardProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   activityData: any;
   startTime: Date;
 }

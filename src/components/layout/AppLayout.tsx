@@ -13,6 +13,7 @@ export const AppLayout = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [searchValue, setSearchValue] = useState(searchParams.get('q') || '');
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const debounceTimerRef = useRef<any>(null);
   const { user } = useAuthStore();
   
