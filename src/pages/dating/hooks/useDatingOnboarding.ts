@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { createDatingProfile } from '@/lib/datingApi';
 import api from '@/lib/api';
-import { useAuthStore } from '@/store/authStore';
 import { useQueryClient } from '@tanstack/react-query';
 
+import { useUser } from '@/hooks/useUser';
+
 export function useDatingOnboarding(onSuccess: (profile: any) => void) {
-  const { user, setUser } = useAuthStore();
+  const { data: serverUser, refetch } = useUser();
   const queryClient = useQueryClient();
 
   const [bio, setBio] = useState('');
@@ -18,9 +19,9 @@ export function useDatingOnboarding(onSuccess: (profile: any) => void) {
   const [guidelinesAccepted, setGuidelinesAccepted] = useState(false);
   const [verifyingSelfie, setVerifyingSelfie] = useState(false);
 
-  const phoneVerified = !!user?.phone_number || !!user?.verifications_status?.phone_verified;
-  const selfieVerified = !!user?.verifications_status?.selfie_verified || !!user?.verification_details?.status;
-  const ageVerified = (!!user?.verifications_status?.age_verified && user?.verifications_status?.age_verified) || ageConfirmed;
+  const phoneVerified = !!serverUser?.phone_number || !!serverUser?.verifications_status?.phone_verified;
+  const selfieVerified = !!serverUser?.verifications_status?.selfie_verified || !!serverUser?.verification_details?.status;
+  const ageVerified = (!!serverUser?.verifications_status?.age_verified && serverUser?.verifications_status?.age_verified) || ageConfirmed;
 
   const canCreateProfile = phoneVerified && selfieVerified && ageVerified && guidelinesAccepted;
 
@@ -28,8 +29,7 @@ export function useDatingOnboarding(onSuccess: (profile: any) => void) {
     setVerifyingSelfie(true);
     try {
       await api.post('/auth/verify-identity/selfie');
-      const res = await api.get('/auth/me');
-      if (res.data?.user) setUser(res.data.user);
+      await refetch();
     } catch (err) {
       console.error('Failed to verify selfie liveness', err);
     } finally {
@@ -94,6 +94,6 @@ export function useDatingOnboarding(onSuccess: (profile: any) => void) {
     ageVerified,
     canCreateProfile,
     handleCreateProfile,
-    user,
+    user: serverUser,
   };
 }

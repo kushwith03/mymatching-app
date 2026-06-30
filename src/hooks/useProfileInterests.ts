@@ -1,10 +1,11 @@
 import { useState, useMemo } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
-import { useAuthStore } from "@/store/authStore";
+import { useUser } from "@/hooks/useUser";
 
 export function useProfileInterests() {
-  const { user, setUser } = useAuthStore();
+  const { data: user } = useUser();
+  const queryClient = useQueryClient();
   const [saving, setSaving] = useState(false);
 
   const parsedInterests = useMemo(() => {
@@ -29,7 +30,7 @@ export function useProfileInterests() {
     },
     onSuccess: (updatedUser) => {
       if (user) {
-        setUser({ ...user, interests: updatedUser.interests });
+        queryClient.setQueryData(["me"], updatedUser);
       }
     },
     onSettled: () => {

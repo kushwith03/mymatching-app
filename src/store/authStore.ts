@@ -12,12 +12,6 @@ interface User {
   reliability_score: number | null;
   completed_activities_count: number;
   identity_tier: number;
-  interests?: string[];
-  bio?: string | null;
-  gender?: string | null;
-  languages?: string[];
-  active_intents?: string[];
-  connection_preferences?: Record<string, any>;
   username_changed_at?: string | null;
   verification_details?: {
     status: string;
@@ -29,11 +23,6 @@ interface User {
     verified_gender?: string;
     verified_masked_id?: string;
   } | null;
-  verifications_status?: {
-    phone_verified: boolean;
-    selfie_verified: boolean;
-    age_verified: boolean;
-  };
 }
 
 interface AuthState {
