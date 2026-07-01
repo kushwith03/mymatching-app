@@ -101,8 +101,7 @@ export default function DirectMessage() {
       </header>
 
       <div className="flex-1 p-6 space-y-4 overflow-y-auto custom-scrollbar flex flex-col justify-end max-w-3xl mx-auto w-full">
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        {messages.map((msg: any) => {
+        {messages.map((msg: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => {
           const isMine = msg.user_id === user?.id;
           return (
             <div
@@ -165,4 +164,4 @@ export default function DirectMessage() {
       </div>
     </div>
   );
-}
+}

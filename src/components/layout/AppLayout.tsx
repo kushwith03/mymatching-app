@@ -27,6 +27,7 @@ export const AppLayout = () => {
     if (q !== searchValue) {
       setSearchValue(q);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
   const handleSearch = (val: string) => {
@@ -121,4 +122,4 @@ export const AppLayout = () => {
       <DemoDataControl />
     </div>
   );
-};
+};

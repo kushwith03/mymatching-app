@@ -62,8 +62,7 @@ export default function ActivityCoreDetailsSection({
               className="w-full px-5 py-4 rounded-xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-[#064E3B]/5 focus:border-[#064E3B] transition-all font-bold text-gray-700"
             >
               <option value="">Host as individual</option>
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              {eligibleClubs.map((club: any) => (
+              {eligibleClubs.map((club: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => (
                 <option key={club.id} value={club.id}>
                   {club.name}
                 </option>
@@ -203,4 +202,4 @@ export default function ActivityCoreDetailsSection({
       </div>
     </section>
   );
-}
+}

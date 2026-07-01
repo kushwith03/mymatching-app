@@ -62,8 +62,7 @@ export default function ClubBasicInfoForm({
             className="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#064E3B]/20 focus:border-[#064E3B] transition-all font-medium"
           >
             <option value="">Select Category...</option>
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            {CATEGORIES.map((c: any) => (
+            {CATEGORIES.map((c: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => (
               <option key={c.id} value={c.id}>
                 {c.label}
               </option>
@@ -102,4 +101,4 @@ export default function ClubBasicInfoForm({
       </div>
     </>
   );
-}
+}

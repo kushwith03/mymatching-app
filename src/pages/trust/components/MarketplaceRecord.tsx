@@ -25,8 +25,7 @@ export default function MarketplaceRecord({
         </div>
       </div>
       <div className="divide-y divide-[#F3F4F6]">
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        {outcomes.map((outcome: any) => (
+        {outcomes.map((outcome: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => (
           <div
             key={outcome.id}
             className="p-6 lg:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-gray-50/50 transition-colors group"
@@ -84,4 +83,4 @@ export default function MarketplaceRecord({
       </div>
     </div>
   );
-}
+}

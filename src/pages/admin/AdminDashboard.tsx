@@ -50,8 +50,7 @@ export default function AdminDashboard() {
               Top Requested Categories
             </p>
             <div className="flex flex-wrap gap-4">
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              {data?.topCategories?.map((cat: any, i: number) => (
+              {data?.topCategories?.map((cat: any /* eslint-disable-line @typescript-eslint/no-explicit-any */, i: number) => (
                 <div
                   key={i}
                   className="flex items-center gap-3 bg-canvas px-4 py-3 rounded-xl border border-surface-dim"
@@ -81,8 +80,7 @@ export default function AdminDashboard() {
             </h2>
           </div>
           <div className="divide-y divide-surface-dim">
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            {data?.recentSignals?.map((signal: any) => (
+            {data?.recentSignals?.map((signal: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => (
               <div
                 key={signal.id}
                 className="p-4 flex items-center justify-between hover:bg-surface-hover transition-colors"
@@ -113,4 +111,4 @@ export default function AdminDashboard() {
       </div>
     </div>
   );
-}
+}

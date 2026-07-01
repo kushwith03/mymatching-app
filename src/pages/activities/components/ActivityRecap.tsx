@@ -156,8 +156,7 @@ export default function ActivityRecap({
 
           <div className="flex items-center justify-between pt-6 border-t border-surface-dim">
             <div className="flex items-center gap-2">
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              {recapData.reactions?.slice(0, 3).map((r: any) => (
+              {recapData.reactions?.slice(0, 3).map((r: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => (
                 <div
                   key={r.id}
                   className="w-8 h-8 rounded-full bg-canvas border-2 border-surface flex items-center justify-center overflow-hidden shadow-sm"
@@ -207,4 +206,4 @@ export default function ActivityRecap({
   }
 
   return null;
-}
+}

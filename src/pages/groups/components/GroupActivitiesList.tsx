@@ -41,8 +41,7 @@ export default function GroupActivitiesList({
         </div>
       ) : activities && activities.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          {activities.map((activity: any) => {
+          {activities.map((activity: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => {
             const startTime = new Date(activity.start_time);
             return (
               <Link
@@ -106,4 +105,4 @@ export default function GroupActivitiesList({
       )}
     </div>
   );
-}
+}

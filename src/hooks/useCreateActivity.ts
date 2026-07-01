@@ -73,6 +73,7 @@ export function useCreateActivity() {
         ? prev
         : next;
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData, error]);
 
   const createMutation = useMutation({
@@ -177,8 +178,7 @@ export function useCreateActivity() {
         start_time: startDate,
         end_time: endDate,
       });
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (err: any) {
+    } catch {
       // Catch any unexpected sync errors
       setError("An unexpected error occurred.");
     }

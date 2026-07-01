@@ -48,8 +48,7 @@ export default function ReviewPrompt() {
       </div>
 
       <div className="grid grid-cols-2 gap-6">
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        {pendingData.participations.map((activity: any) => (
+        {pendingData.participations.map((activity: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => (
           <div
             key={activity.id}
             onClick={() =>
@@ -87,8 +86,7 @@ export default function ReviewPrompt() {
           </div>
         ))}
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        {pendingData.hosted.map((p: any) => (
+        {pendingData.hosted.map((p: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => (
           <div
             key={`${p.activity_id}-${p.participant_id}`}
             onClick={() =>
@@ -137,4 +135,4 @@ export default function ReviewPrompt() {
       />
     </div>
   );
-}
+}

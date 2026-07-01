@@ -64,6 +64,7 @@ export function useActivityMessages(activityId: string, enabled: boolean) {
       socket.off("new_message", handleNewMessage);
       socket.emit("leave_room", roomName);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket, activityId, enabled, queryClient]);
 
   const postMutation = useMutation({
@@ -142,4 +143,4 @@ export function useActivityMessages(activityId: string, enabled: boolean) {
     togglePin: pinMutation.mutate,
     isPosting: postMutation.isPending,
   };
-}
+}
