@@ -87,7 +87,7 @@ export const BottomNav = () => {
               <span
                 className={cn(
                   "text-[10px] font-medium mt-0.5",
-                  isActive ? "opacity-100" : "opacity-0 h-0 overflow-hidden"
+                  isActive ? "block" : "hidden"
                 )}
               >
                 {item.label}
