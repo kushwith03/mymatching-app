@@ -6,8 +6,7 @@ import ReviewModal from "@/pages/activities/ReviewModal";
 
 export default function ReviewPrompt() {
   const queryClient = useQueryClient();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [selectedReview, setSelectedReview] = useState<any>(null);
+  const [selectedReview, setSelectedReview] = useState<unknown>(null);
 
   const { data: pendingData, isLoading } = useQuery({
     queryKey: ["pending-reviews"],
@@ -48,7 +47,7 @@ export default function ReviewPrompt() {
       </div>
 
       <div className="grid grid-cols-2 gap-6">
-        {pendingData.participations.map((activity: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => (
+        {pendingData.participations.map((activity: { id?: unknown; host_id?: unknown; host_display_name?: unknown; host_username?: unknown; title?: unknown }) => (
           <div
             key={activity.id}
             onClick={() =>
@@ -86,7 +85,7 @@ export default function ReviewPrompt() {
           </div>
         ))}
 
-        {pendingData.hosted.map((p: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => (
+        {pendingData.hosted.map((p: { activity_id?: unknown; participant_id?: unknown; participant_display_name?: unknown; participant_username?: unknown; activity_title?: unknown }) => (
           <div
             key={`${p.activity_id}-${p.participant_id}`}
             onClick={() =>

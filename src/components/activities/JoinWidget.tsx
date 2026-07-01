@@ -7,8 +7,7 @@ function cn(...inputs: ClassValue[]) {
 }
 
 interface JoinWidgetProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  activityData: any;
+  activityData: Record<string, unknown>;
   status?: string;
   hasRestriction: boolean;
   canRequest: boolean;

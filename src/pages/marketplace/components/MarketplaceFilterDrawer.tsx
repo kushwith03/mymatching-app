@@ -10,8 +10,7 @@ function cn(...inputs: ClassValue[]) {
 interface MarketplaceFilterDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  filters: any;
+  filters: unknown;
   onFilterToggle: (key: string) => void;
   onDistanceChange: (distance: number) => void;
   onSortChange: (sortBy: string) => void;

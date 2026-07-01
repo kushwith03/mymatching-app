@@ -28,8 +28,7 @@ export default function ActivityRecap({
       try {
         const { data } = await api.get(`/activities/${activityId}/recap`);
         return data.recap;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } catch (e: any) {
+      } catch (e: unknown) {
         if (e.response?.status === 404) return null;
         throw e;
       }
@@ -129,8 +128,7 @@ export default function ActivityRecap({
   }
 
   if (recapData) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const hasReacted = recapData.reactions?.some((r: any) => r.id === user?.id);
+    const hasReacted = recapData.reactions?.some((r: { id?: unknown }) => r.id === user?.id);
     const canReact = isHost || participationStatus === "APPROVED";
 
     return (
@@ -156,7 +154,7 @@ export default function ActivityRecap({
 
           <div className="flex items-center justify-between pt-6 border-t border-surface-dim">
             <div className="flex items-center gap-2">
-              {recapData.reactions?.slice(0, 3).map((r: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => (
+              {recapData.reactions?.slice(0, 3).map((r: { id?: unknown; profile_photo_url?: unknown; display_name?: unknown }) => (
                 <div
                   key={r.id}
                   className="w-8 h-8 rounded-full bg-canvas border-2 border-surface flex items-center justify-center overflow-hidden shadow-sm"

@@ -60,8 +60,7 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
       queryClient.invalidateQueries({ queryKey: ['mysteryHistory'] });
       queryClient.invalidateQueries({ queryKey: ['mysteryInvitations'] });
     },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onError: (err: any) => {
+    onError: (err: { response?: unknown; message?: unknown }) => {
       setErrorMsg(err.response?.data?.error || err.message || 'Failed to cancel meetup');
     },
   });
@@ -73,8 +72,7 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
       queryClient.invalidateQueries({ queryKey: ['datingMatches'] });
       queryClient.invalidateQueries({ queryKey: ['mysteryHistory'] });
     },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onError: (err: any) => {
+    onError: (err: { response?: unknown; message?: unknown }) => {
       setErrorMsg(err.response?.data?.error || err.message || 'Failed to block user');
     },
   });
@@ -89,8 +87,7 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
       setReportSuccess('Your report has been logged and sent to the moderation desk.');
       setReportReason('');
     },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onError: (err: any) => {
+    onError: (err: { response?: unknown; message?: unknown }) => {
       setErrorMsg(err.response?.data?.error || err.message || 'Failed to submit report');
     },
   });
@@ -111,8 +108,7 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
       setErrorMsg(null);
       queryClient.invalidateQueries({ queryKey: ['emergencyContacts'] });
     },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onError: (err: any) => {
+    onError: (err: { response?: unknown; message?: unknown }) => {
       setErrorMsg(err.response?.data?.error || err.message || 'Failed to add contact');
     },
   });
@@ -150,8 +146,7 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
       queryClient.invalidateQueries({ queryKey: ['mysteryHistory'] });
       queryClient.invalidateQueries({ queryKey: ['mysteryInvitations'] });
     },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onError: (err: any) => {
+    onError: (err: { response?: unknown; message?: unknown }) => {
       setErrorMsg(err.response?.data?.error || err.message || 'Failed to trigger SOS');
     },
   });
@@ -336,8 +331,7 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
                     <label className="text-[11px] text-slate-400">Report Category</label>
                     <select
                       value={reportCategory}
-                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                      onChange={(e) => setReportCategory(e.target.value as any)}
+                      onChange={(e) => setReportCategory(e.target.value as unknown)}
                       className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"
                     >
                       <option value="SAFETY">Safety Concerns / Harassment</option>

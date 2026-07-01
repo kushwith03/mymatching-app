@@ -9,8 +9,7 @@ import {
 declare global {
   interface Window {
     recaptchaVerifier?: RecaptchaVerifier;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    grecaptcha?: any;
+    grecaptcha?: unknown;
   }
 }
 
@@ -60,8 +59,7 @@ export function usePhoneVerification(auth: Auth) {
       );
       setConfirmationResult(result);
       setStep(2);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       if (err.code === "auth/billing-not-enabled") {
         setInlineError(

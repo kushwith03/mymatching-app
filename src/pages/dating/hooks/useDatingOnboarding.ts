@@ -5,8 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { useUser } from '@/hooks/useUser';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function useDatingOnboarding(onSuccess: (profile: any) => void) {
+export function useDatingOnboarding(onSuccess: (profile: unknown) => void) {
   const { data: serverUser, refetch } = useUser();
   const queryClient = useQueryClient();
 
@@ -58,8 +57,7 @@ export function useDatingOnboarding(onSuccess: (profile: any) => void) {
       });
       queryClient.setQueryData(['dating-profile'], newProfile);
       onSuccess(newProfile);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       setError(
         err.response?.data?.error || err.message || 'Failed to create dating profile'
       );

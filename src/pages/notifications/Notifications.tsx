@@ -56,8 +56,7 @@ export default function Notifications() {
     }
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleNotificationClick = (n: any) => {
+  const handleNotificationClick = (n: { is_read?: unknown; id?: unknown; type?: unknown; activity_id?: unknown }) => {
     if (!n.is_read) markRead(n.id);
 
     // Deep linking logic

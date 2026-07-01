@@ -1,10 +1,8 @@
 import { Shield } from "lucide-react";
 
 interface ClubSettingsFormProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  formData: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  setFormData: (data: any) => void;
+  formData: Record<string, unknown>;
+  setFormData: (data: Record<string, unknown>) => void;
 }
 
 export default function ClubSettingsForm({

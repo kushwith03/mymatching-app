@@ -1,10 +1,8 @@
 import { ShieldCheck, Star } from "lucide-react";
 
 interface ActivityRequirementsSectionProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  formData: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  setFormData: (data: any) => void;
+  formData: Record<string, unknown>;
+  setFormData: (data: Record<string, unknown>) => void;
   formErrors?: { [key: string]: string };
 }
 

@@ -45,7 +45,7 @@ export default function ClubMembers({ clubId }: { clubId: string }) {
             Pending Requests
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {pendingMembers.map((member: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => (
+            {pendingMembers.map((member: { user_id?: unknown; profile_picture_url?: unknown; display_name?: unknown; username?: unknown; joined_at?: unknown }) => (
               <div
                 key={member.user_id}
                 className="bg-white border border-gray-200 rounded-xl p-4 flex items-center justify-between"
@@ -101,7 +101,7 @@ export default function ClubMembers({ clubId }: { clubId: string }) {
           </span>
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-          {approvedMembers.map((member: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => (
+          {approvedMembers.map((member: { user_id?: unknown; profile_picture_url?: unknown; display_name?: unknown; username?: unknown; role?: unknown; joined_at?: unknown }) => (
             <div
               key={member.user_id}
               className="bg-white border border-gray-100 hover:border-gray-200 rounded-xl p-4 flex items-center gap-3 transition-colors"

@@ -7,8 +7,7 @@ function cn(...inputs: ClassValue[]) {
 }
 
 interface MarketplaceRecordProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  outcomes: any[];
+  outcomes: unknown[];
 }
 
 export default function MarketplaceRecord({
@@ -25,7 +24,7 @@ export default function MarketplaceRecord({
         </div>
       </div>
       <div className="divide-y divide-[#F3F4F6]">
-        {outcomes.map((outcome: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => (
+        {outcomes.map((outcome: { id?: unknown; outcome?: unknown; activity_title?: unknown; created_at?: unknown; points?: unknown }) => (
           <div
             key={outcome.id}
             className="p-6 lg:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-gray-50/50 transition-colors group"

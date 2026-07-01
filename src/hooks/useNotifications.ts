@@ -9,8 +9,7 @@ export interface Notification {
   body: string;
   is_read: boolean;
   activity_id: string | null;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  metadata: any;
+  metadata: Record<string, unknown>;
   created_at: string;
 }
 
@@ -27,8 +26,7 @@ export function useNotifications() {
     },
     enabled: isAuthenticated,
     refetchInterval: isAuthenticated ? 30000 : false,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    retry: (failureCount, error: any) => {
+    retry: (failureCount, error: { response?: unknown }) => {
       if (error?.response?.status === 401 || error?.response?.status === 403)
         return false;
       return failureCount < 3;
@@ -43,8 +41,7 @@ export function useNotifications() {
     },
     enabled: isAuthenticated,
     refetchInterval: isAuthenticated ? 30000 : false,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    retry: (failureCount, error: any) => {
+    retry: (failureCount, error: { response?: unknown }) => {
       if (error?.response?.status === 401 || error?.response?.status === 403)
         return false;
       return failureCount < 3;

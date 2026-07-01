@@ -91,8 +91,7 @@ export default function MessagesInbox({
               </div>
             ))
           ) : allChats.length > 0 ? (
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            allChats.map((chat: any) => {
+            allChats.map((chat: { start_time?: unknown; id?: unknown; is_dm?: unknown; other_user?: unknown; category?: unknown; title?: unknown; host_id?: unknown; current_user_id?: unknown; latest_message?: unknown; approved_count?: unknown }) => {
               const startTime = new Date(chat.start_time);
               const isPast = startTime.getTime() < now;
 

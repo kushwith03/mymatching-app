@@ -57,8 +57,7 @@ export const getDatingProfile = async (): Promise<DatingProfile | null> => {
   try {
     const res = await api.get("/dating/profile");
     return res.data.profile;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (error.response?.status === 404) return null;
     throw error;
   }
@@ -342,8 +341,7 @@ export const deleteEmergencyContact = async (id: string): Promise<void> => {
   await api.delete(`/dating/safety/emergency-contacts/${id}`);
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const triggerSos = async (data: { challenge_id?: string; latitude?: number; longitude?: number; reason?: string }): Promise<any> => {
+export const triggerSos = async (data: { challenge_id?: string; latitude?: number; longitude?: number; reason?: string }): Promise<unknown> => {
   const res = await api.post('/dating/safety/sos', data);
   return res.data;
 };
@@ -351,20 +349,17 @@ export const triggerSos = async (data: { challenge_id?: string; latitude?: numbe
 export const submitChallengeRating = async (
   challengeId: string,
   data: { ratee_id: string; safety_rating: number; trust_rating: number; comments?: string },
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-): Promise<any> => {
+): Promise<unknown> => {
   const res = await api.post(`/dating/safety/challenges/${challengeId}/rate`, data);
   return res.data.rating;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const cancelChallenge = async (challengeId: string, reason: string): Promise<any> => {
+export const cancelChallenge = async (challengeId: string, reason: string): Promise<unknown> => {
   const res = await api.post(`/dating/safety/challenges/${challengeId}/cancel`, { reason });
   return res.data;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const blockUser = async (blockedUserId: string): Promise<any> => {
+export const blockUser = async (blockedUserId: string): Promise<unknown> => {
   const res = await api.post('/user/block', { blocked_user_id: blockedUserId });
   return res.data;
 };
@@ -373,8 +368,7 @@ export const reportUser = async (data: {
   reported_user_id: string;
   category: 'HARASSMENT' | 'SPAM' | 'SAFETY' | 'NO_SHOW' | 'OTHER';
   reason: string;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-}): Promise<any> => {
+}): Promise<unknown> => {
   const res = await api.post('/user/report', data);
   return res.data;
 };

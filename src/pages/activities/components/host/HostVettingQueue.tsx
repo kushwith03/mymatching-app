@@ -1,8 +1,7 @@
 import { Users, ShieldCheck, Smartphone, MessageSquare } from "lucide-react";
 
 interface HostVettingQueueProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  pendingRequests: any[];
+  pendingRequests: unknown[];
   onTransition: (data: { participationId: string; status: string }) => void;
   onOpenVettingChat?: (participationId: string) => void;
 }
@@ -23,8 +22,7 @@ export default function HostVettingQueue({
 
       <div className="space-y-4">
         {pendingRequests.length > 0 ? (
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          pendingRequests.map((p: any) => (
+          pendingRequests.map((p: { id?: unknown; display_name?: unknown; reliability_score?: unknown; message?: unknown }) => (
             <div
               key={p.id}
               className="bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-[32px] p-6 lg:p-8 shadow-soft hover:shadow-soft-lg transition-all flex flex-col gap-6 lg:gap-8 items-stretch"

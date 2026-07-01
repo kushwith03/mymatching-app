@@ -3,8 +3,7 @@ import { Calendar, ChevronRight, Plus } from "lucide-react";
 
 interface GroupActivitiesListProps {
   groupId: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  activities: any[] | undefined;
+  activities: unknown[] | undefined;
   isLoading: boolean;
   isUserMember: boolean;
 }
@@ -41,7 +40,7 @@ export default function GroupActivitiesList({
         </div>
       ) : activities && activities.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {activities.map((activity: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => {
+          {activities.map((activity: { start_time?: unknown; id?: unknown; title?: unknown; is_urgent?: unknown; category?: unknown }) => {
             const startTime = new Date(activity.start_time);
             return (
               <Link

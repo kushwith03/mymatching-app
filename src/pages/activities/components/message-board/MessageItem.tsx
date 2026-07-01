@@ -7,10 +7,8 @@ function cn(...inputs: ClassValue[]) {
 }
 
 interface MessageItemProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  msg: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  user: any;
+  msg: unknown;
+  user: unknown;
   hostId: string;
   isReadOnly: boolean;
   editingId: string | null;
@@ -44,8 +42,7 @@ export default function MessageItem({
   const isMsgHost = msg.user_id === hostId;
   const isMe = msg.user_id === user?.id;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const canEdit = (m: any) => {
+  const canEdit = (m: { user_id?: unknown; created_at?: unknown }) => {
     if (m.user_id !== user?.id) return false;
     const diffMs = Date.now() - new Date(m.created_at).getTime();
     return diffMs < 5 * 60 * 1000; // 5 mins

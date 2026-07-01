@@ -35,8 +35,7 @@ export default function CheckInFlow() {
       queryClient.invalidateQueries({ queryKey: ["participation", id] });
       setStep("SUCCESS");
     },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onError: (error: any) => {
+    onError: (error: { response?: unknown }) => {
       setErrorMessage(
         error.response?.data?.error ||
           "GPS check-in failed. You might be too far from the venue.",
@@ -57,8 +56,7 @@ export default function CheckInFlow() {
       queryClient.invalidateQueries({ queryKey: ["participation", id] });
       setStep("SUCCESS");
     },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onError: (error: any) => {
+    onError: (error: { response?: unknown }) => {
       setErrorMessage(
         error.response?.data?.error || "Invalid PIN or rate limit exceeded.",
       );

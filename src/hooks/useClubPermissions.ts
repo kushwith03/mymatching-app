@@ -5,8 +5,7 @@ export function useClubPermissions(clubId: string) {
   const { user } = useAuthStore();
   const { data: members, isLoading } = useClubMembers(clubId);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const myMember = members?.find((m: any) => m.user_id === user?.id);
+  const myMember = members?.find((m: { user_id?: unknown }) => m.user_id === user?.id);
 
   const isApproved = myMember?.status === "APPROVED";
   const isAdmin = ["OWNER", "ADMIN"].includes(myMember?.role);

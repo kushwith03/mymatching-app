@@ -230,8 +230,7 @@ export const FriendsDirectory = () => {
 
   let activeData: FriendProfile[] = [];
   let isLoading = false;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let activeError: any = null;
+  let activeError: unknown = null;
 
   if (activeTab === "FRIENDS") {
     activeData = filteredFriends;

@@ -6,8 +6,7 @@ function cn(...inputs: ClassValue[]) {
 }
 
 interface MobileJoinBarProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  activityData: any;
+  activityData: Record<string, unknown>;
   status?: string;
   hasRestriction: boolean;
   canRequest: boolean;
