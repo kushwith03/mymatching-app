@@ -73,19 +73,19 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-md bg-surface rounded-3xl shadow-elevation-3 border border-surface-dim flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h2 className="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
+        <div className="p-5 border-b border-surface-dim flex items-center justify-between">
+          <h2 className="text-lg font-black text-text-primary flex items-center gap-2">
             <Sliders
               size={18}
-              className="text-[#064E3B] dark:text-emerald-400"
+              className="text-[#064E3B] "
             />
             <span>Connection Preferences & Filters</span>
           </h2>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"
+            className="p-1.5 rounded-full hover:bg-canvas shadow-sm :bg-canvas text-text-secondary"
           >
             <X size={18} />
           </button>
@@ -97,14 +97,14 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
           className="p-6 overflow-y-auto space-y-6 flex-1"
         >
           {error && (
-            <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-xs rounded-xl font-medium">
+            <div className="p-3 bg-red-50  border border-red-200  text-red-600  text-xs rounded-xl font-medium">
               {error}
             </div>
           )}
 
           {/* Bio */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">
+            <label className="text-xs font-bold text-text-primary uppercase">
               My Bio
             </label>
             <textarea
@@ -113,13 +113,13 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
               rows={3}
               maxLength={500}
               placeholder="Tell others about your activities and dating expectations..."
-              className="w-full p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#064E3B]"
+              className="w-full p-3 text-sm rounded-xl border border-surface-dim bg-canvas focus:outline-none focus:ring-2 focus:ring-[#064E3B]"
             />
           </div>
 
           {/* Interested In */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">
+            <label className="text-xs font-bold text-text-primary uppercase">
               Interested In
             </label>
             <div className="flex flex-wrap gap-2">
@@ -133,7 +133,7 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                     className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
                       selected
                         ? "bg-[#064E3B] text-white shadow-md"
-                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200"
+                        : "bg-canvas shadow-sm  text-text-secondary  hover:bg-surface border border-surface-dim"
                     }`}
                   >
                     {selected && <Check size={13} />}
@@ -147,7 +147,7 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
           {/* Age Range */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">
+              <label className="text-xs font-bold text-text-primary uppercase">
                 Min Age ({minAge})
               </label>
               <input
@@ -156,11 +156,11 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                 max={maxAge}
                 value={minAge}
                 onChange={(e) => setMinAge(parseInt(e.target.value, 10) || 18)}
-                className="w-full p-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
+                className="w-full p-2.5 text-sm rounded-xl border border-surface-dim bg-canvas font-semibold"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">
+              <label className="text-xs font-bold text-text-primary uppercase">
                 Max Age ({maxAge})
               </label>
               <input
@@ -169,16 +169,16 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                 max={99}
                 value={maxAge}
                 onChange={(e) => setMaxAge(parseInt(e.target.value, 10) || 99)}
-                className="w-full p-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
+                className="w-full p-2.5 text-sm rounded-xl border border-surface-dim bg-canvas font-semibold"
               />
             </div>
           </div>
 
           {/* Max Distance */}
           <div className="space-y-1.5">
-            <div className="flex justify-between items-center text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+            <div className="flex justify-between items-center text-xs font-bold uppercase text-text-primary">
               <span>Max Distance Radius</span>
-              <span className="text-[#064E3B] dark:text-emerald-400 font-black">
+              <span className="text-[#064E3B]  font-black">
                 {maxDistance} km
               </span>
             </div>
@@ -193,14 +193,14 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
           </div>
 
           {/* Min Required RS */}
-          <div className="space-y-1.5 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-500/20">
-            <div className="flex justify-between items-center text-xs font-bold uppercase text-[#064E3B] dark:text-emerald-400">
+          <div className="space-y-1.5 p-4 rounded-2xl bg-emerald-50  border border-emerald-500/20">
+            <div className="flex justify-between items-center text-xs font-bold uppercase text-[#064E3B] ">
               <span className="flex items-center gap-1">
                 <ShieldCheck size={14} /> Min Required Reliability Score
               </span>
               <span className="font-black">Score {Number(minRs).toFixed(1)}+</span>
             </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 my-1">
+            <p className="text-[11px] text-text-secondary  my-1">
               Only match with members who maintain at least this reliability
               score.
             </p>
@@ -220,7 +220,7 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-1/3 py-3 rounded-xl font-bold text-sm bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200"
+              className="w-1/3 py-3 rounded-xl font-bold text-sm bg-canvas shadow-sm  text-text-secondary hover:bg-surface border border-surface-dim"
             >
               Cancel
             </button>

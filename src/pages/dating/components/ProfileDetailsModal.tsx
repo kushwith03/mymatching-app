@@ -23,7 +23,7 @@ export const ProfileDetailsModal: React.FC<ProfileDetailsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-lg bg-white  rounded-3xl shadow-2xl overflow-hidden border border-surface-dim  flex flex-col max-h-[90vh]">
         {/* Header Banner */}
         <div className="relative h-40 bg-gradient-to-r from-[#064E3B] to-emerald-800 p-6 flex items-end justify-between text-white">
           <button
@@ -52,27 +52,27 @@ export const ProfileDetailsModal: React.FC<ProfileDetailsModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="p-6 overflow-y-auto space-y-6 flex-1 text-slate-800 dark:text-slate-100">
+        <div className="p-6 overflow-y-auto space-y-6 flex-1 text-text-primary ">
           {/* Trust Engine Metrics */}
-          <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-500/20 space-y-3">
-            <h3 className="text-xs font-black uppercase tracking-wider text-[#064E3B] dark:text-emerald-400 flex items-center gap-1.5">
+          <div className="p-4 rounded-2xl bg-emerald-50  border border-emerald-500/20 space-y-3">
+            <h3 className="text-xs font-black uppercase tracking-wider text-[#064E3B]  flex items-center gap-1.5">
               <ShieldCheck size={16} /> MyMatching Trust Engine Stats
             </h3>
             <div className="grid grid-cols-2 gap-4 pt-1">
-              <div className="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
-                <span className="text-[11px] font-bold text-slate-400 uppercase">
+              <div className="bg-white  p-3 rounded-xl border border-slate-100 ">
+                <span className="text-[11px] font-bold text-text-secondary uppercase">
                   Reliability Score
                 </span>
-                <div className="text-xl font-black text-[#064E3B] dark:text-emerald-400 flex items-center gap-1 mt-0.5">
+                <div className="text-xl font-black text-[#064E3B]  flex items-center gap-1 mt-0.5">
                   <Award size={18} className="text-amber-500" />
                   <span>{profile.reliability_score || 100}</span>
                 </div>
               </div>
-              <div className="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
-                <span className="text-[11px] font-bold text-slate-400 uppercase">
+              <div className="bg-white  p-3 rounded-xl border border-slate-100 ">
+                <span className="text-[11px] font-bold text-text-secondary uppercase">
                   Verification Level
                 </span>
-                <div className="text-lg font-black text-slate-800 dark:text-slate-200 mt-0.5">
+                <div className="text-lg font-black text-text-primary  mt-0.5">
                   Tier {profile.identity_tier || 1} Verified
                 </div>
               </div>
@@ -81,10 +81,10 @@ export const ProfileDetailsModal: React.FC<ProfileDetailsModalProps> = ({
 
           {/* Bio Section */}
           <div className="space-y-2">
-            <h4 className="text-xs font-black uppercase tracking-wider text-slate-400">
+            <h4 className="text-xs font-black uppercase tracking-wider text-text-secondary">
               About Me
             </h4>
-            <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300 whitespace-pre-wrap bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl">
+            <p className="text-sm leading-relaxed text-text-primary  whitespace-pre-wrap bg-canvas  p-4 rounded-2xl">
               {profile.bio ||
                 "No bio provided yet. Looking to connect for real-world activities with high commitment."}
             </p>
@@ -92,14 +92,14 @@ export const ProfileDetailsModal: React.FC<ProfileDetailsModalProps> = ({
 
           {/* Preferences info */}
           <div className="space-y-2">
-            <h4 className="text-xs font-black uppercase tracking-wider text-slate-400">
+            <h4 className="text-xs font-black uppercase tracking-wider text-text-secondary">
               Dating Preferences
             </h4>
             <div className="flex flex-wrap gap-2 text-xs font-semibold">
-              <span className="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <span className="px-3 py-1.5 rounded-full bg-canvas  text-text-primary ">
                 Gender: {profile.gender}
               </span>
-              <span className="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <span className="px-3 py-1.5 rounded-full bg-canvas  text-text-primary ">
                 Min Partner RS: {profile.min_required_rs}+
               </span>
             </div>
@@ -108,14 +108,14 @@ export const ProfileDetailsModal: React.FC<ProfileDetailsModalProps> = ({
 
         {/* Footer actions */}
         {(onLike || onPass) && (
-          <div className="p-4 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
+          <div className="p-4 bg-canvas  border-t border-surface-dim  flex items-center justify-end gap-3">
             {onPass && (
               <button
                 onClick={() => {
                   onPass();
                   onClose();
                 }}
-                className="px-5 py-2.5 rounded-xl font-bold text-sm bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 transition-colors"
+                className="px-5 py-2.5 rounded-xl font-bold text-sm bg-slate-200  text-text-primary  hover:bg-slate-300 transition-colors"
               >
                 Pass
               </button>

@@ -61,7 +61,7 @@ export const ProgressiveRevealCard: React.FC<ProgressiveRevealCardProps> = ({
 
   if (isLoading) {
     return (
-      <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-6 flex items-center justify-center gap-3 text-slate-400 text-xs">
+      <div className="bg-slate-950/80 border border-surface-dim rounded-2xl p-6 flex items-center justify-center gap-3 text-text-secondary text-xs">
         <Loader2 className="w-5 h-5 animate-spin text-emerald-500" />
         Decrypting Trust Engine reveal state...
       </div>
@@ -110,7 +110,7 @@ export const ProgressiveRevealCard: React.FC<ProgressiveRevealCardProps> = ({
           <ShieldCheck className="w-4 h-4" />
           Progressive Face Reveal
         </div>
-        <span className="bg-slate-900 text-slate-300 font-mono px-2 py-0.5 rounded border border-slate-800 text-[11px]">
+        <span className="bg-surface shadow-sm text-text-secondary font-mono px-2 py-0.5 rounded border border-surface-dim text-[11px]">
           {is100
             ? "100% UNLOCKED"
             : is50
@@ -148,7 +148,7 @@ export const ProgressiveRevealCard: React.FC<ProgressiveRevealCardProps> = ({
           {!is100 && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-950/30 backdrop-blur-[1px] pointer-events-none text-white">
               <Lock className="w-8 h-8 text-emerald-400 drop-shadow-md mb-1 animate-pulse" />
-              <span className="text-[10px] font-extrabold tracking-widest uppercase bg-slate-900/80 px-2 py-0.5 rounded border border-slate-700">
+              <span className="text-[10px] font-extrabold tracking-widest uppercase bg-surface shadow-sm px-2 py-0.5 rounded border border-surface-dim">
                 {is50 ? "50% Clarity" : "20% Clarity"}
               </span>
             </div>
@@ -171,7 +171,7 @@ export const ProgressiveRevealCard: React.FC<ProgressiveRevealCardProps> = ({
                 {category} Date
               </span>
             </h4>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-text-secondary mt-1">
               To guarantee physical safety and prevent no-shows, profile clarity
               unlocks progressively as you complete verification checkpoints.
             </p>
@@ -180,7 +180,7 @@ export const ProgressiveRevealCard: React.FC<ProgressiveRevealCardProps> = ({
           {/* Milestone Progress Bar */}
           <div className="grid grid-cols-3 gap-2 text-center pt-1">
             <div
-              className={`p-2 rounded-xl border text-[11px] font-bold transition ${is20 || is50 || is100 ? "bg-emerald-950/80 border-emerald-600 text-emerald-300" : "bg-slate-900 border-slate-800 text-slate-500"}`}
+              className={`p-2 rounded-xl border text-[11px] font-bold transition ${is20 || is50 || is100 ? "bg-emerald-950/80 border-emerald-600 text-emerald-300" : "bg-surface shadow-sm border-surface-dim text-text-secondary"}`}
             >
               <CheckCircle2 className="w-4 h-4 mx-auto mb-1 text-emerald-400" />
               Accepted
@@ -190,21 +190,21 @@ export const ProgressiveRevealCard: React.FC<ProgressiveRevealCardProps> = ({
             </div>
 
             <div
-              className={`p-2 rounded-xl border text-[11px] font-bold transition ${is50 || is100 ? "bg-emerald-950/80 border-emerald-600 text-emerald-300" : "bg-slate-900 border-slate-800 text-slate-500"}`}
+              className={`p-2 rounded-xl border text-[11px] font-bold transition ${is50 || is100 ? "bg-emerald-950/80 border-emerald-600 text-emerald-300" : "bg-surface shadow-sm border-surface-dim text-text-secondary"}`}
             >
               <MapPin className="w-4 h-4 mx-auto mb-1 text-amber-400" />
               Venue Confirmed
-              <div className="text-[9px] text-slate-400 font-normal">
+              <div className="text-[9px] text-text-secondary font-normal">
                 50% Reveal
               </div>
             </div>
 
             <div
-              className={`p-2 rounded-xl border text-[11px] font-bold transition ${is100 ? "bg-emerald-950/80 border-emerald-600 text-emerald-300" : "bg-slate-900 border-slate-800 text-slate-500"}`}
+              className={`p-2 rounded-xl border text-[11px] font-bold transition ${is100 ? "bg-emerald-950/80 border-emerald-600 text-emerald-300" : "bg-surface shadow-sm border-surface-dim text-text-secondary"}`}
             >
               <Eye className="w-4 h-4 mx-auto mb-1 text-blue-400" />
               GPS Check-In
-              <div className="text-[9px] text-slate-400 font-normal">
+              <div className="text-[9px] text-text-secondary font-normal">
                 100% Reveal
               </div>
             </div>

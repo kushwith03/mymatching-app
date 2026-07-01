@@ -13,9 +13,8 @@ export const useUser = () => {
         setUser(data.user);
         return data.user;
       } catch (error: any) {
-        // Only wipe the user session if the server explicitly says the token is invalid (401),
-        // not if the server is just restarting or offline (Network Error).
-        if (error.response?.status === 401) {
+        // Wipe the user session if the token is invalid (401) or the user is not found (404)
+        if (error.response?.status === 401 || error.response?.status === 404) {
           setUser(null);
         }
         throw error;

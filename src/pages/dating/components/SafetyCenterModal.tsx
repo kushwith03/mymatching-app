@@ -158,18 +158,18 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="safety-center-title"
-        className="bg-slate-950 border border-slate-800 rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+        className="bg-surface shadow-elevation-3 border border-surface-dim rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-red-950/80 via-slate-900 to-slate-950 p-5 border-b border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-2.5 text-red-400 font-extrabold text-lg">
+        <div className="bg-surface border-b border-surface-dim p-5 border-b border-surface-dim flex items-center justify-between">
+          <div className="flex items-center gap-2.5 text-red-600 font-extrabold text-lg">
             <ShieldAlert className="w-6 h-6 animate-pulse" />
             <span id="safety-center-title">MyMatching Trust & Safety Center</span>
           </div>
           <button
             onClick={onClose}
             aria-label="Close Safety Center"
-            className="text-slate-400 hover:text-white p-1 rounded-lg"
+            className="text-text-secondary hover:text-white p-1 rounded-lg"
           >
             <X className="w-5 h-5" />
           </button>
@@ -178,15 +178,15 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
         {/* Content */}
         <div className="p-6 overflow-y-auto space-y-6">
           {/* Emergency SOS Banner */}
-          <div className="bg-red-950/40 border border-red-800/60 rounded-2xl p-5 text-center space-y-3">
-            <h4 className="text-red-300 font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-1.5">
+          <div className="bg-red-50 border border-red-200 rounded-2xl p-5 text-center space-y-3">
+            <h4 className="text-red-600 font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-1.5">
               <AlertTriangle className="w-4 h-4" /> Instant Emergency Protocol
             </h4>
-            <p className="text-xs text-red-200/80 max-w-sm mx-auto">
+            <p className="text-xs text-red-800 max-w-sm mx-auto">
               If you feel unsafe or experience a security incident during a real-world challenge, press below to instantly notify our 24/7 moderation desk and alert your emergency contacts.
             </p>
             {sosSuccess ? (
-              <div className="bg-red-900/80 border border-red-500 text-white p-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+              <div className="bg-red-100 border border-red-300 text-red-700 p-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
                 <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
                 {sosSuccess}
               </div>
@@ -212,11 +212,11 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
           {/* Trusted Emergency Contacts */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <h4 className="text-sm font-bold text-text-primary flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#064E3B]" />
                 Trusted Emergency Contacts ({contacts?.length || 0}/3)
               </h4>
-              <span className="text-[11px] text-slate-400">Notified via SMS during alerts</span>
+              <span className="text-[11px] text-text-secondary">Notified via SMS during alerts</span>
             </div>
 
             {loadingContacts ? (
@@ -226,15 +226,15 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
             ) : contacts && contacts.length > 0 ? (
               <div className="space-y-2.5">
                 {contacts.map((c) => (
-                  <div key={c.id} className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 flex justify-between items-center">
+                  <div key={c.id} className="bg-surface shadow-sm border border-surface-dim rounded-xl p-3.5 flex justify-between items-center">
                     <div>
-                      <h5 className="text-xs font-bold text-slate-200">{c.name}</h5>
-                      <p className="text-[11px] text-slate-400 font-mono">{c.phone} • <span className="text-emerald-400">{c.relationship}</span></p>
+                      <h5 className="text-xs font-bold text-text-primary">{c.name}</h5>
+                      <p className="text-[11px] text-text-secondary font-mono">{c.phone} • <span className="text-emerald-400">{c.relationship}</span></p>
                     </div>
                     <button
                       onClick={() => deleteMutation.mutate(c.id)}
                       disabled={deleteMutation.isPending}
-                      className="text-slate-500 hover:text-red-400 p-1.5 rounded transition"
+                      className="text-text-secondary hover:text-red-600 p-1.5 rounded transition"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -242,42 +242,42 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-slate-500 italic text-center py-3 bg-slate-900/40 rounded-xl border border-slate-800/60">
+              <p className="text-xs text-text-secondary italic text-center py-3 bg-surface shadow-sm rounded-xl border border-surface-dim">
                 No emergency contacts configured yet.
               </p>
             )}
 
             {/* Form to Add Contact */}
             {(!contacts || contacts.length < 3) && (
-              <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-xl space-y-3">
-                <h5 className="text-xs font-bold text-slate-300">Add Trusted Contact</h5>
+              <div className="bg-surface shadow-sm border border-surface-dim p-4 rounded-xl space-y-3">
+                <h5 className="text-xs font-bold text-text-secondary">Add Trusted Contact</h5>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <input
                     type="text"
                     placeholder="Full Name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+                    className="bg-canvas border border-surface-dim rounded-lg px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-[#064E3B]"
                   />
                   <input
                     type="text"
                     placeholder="Phone (e.g. +1...)"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+                    className="bg-canvas border border-surface-dim rounded-lg px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-[#064E3B]"
                   />
                   <input
                     type="text"
                     placeholder="Relationship"
                     value={relationship}
                     onChange={(e) => setRelationship(e.target.value)}
-                    className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+                    className="bg-canvas border border-surface-dim rounded-lg px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-[#064E3B]"
                   />
                 </div>
                 <button
                   onClick={() => addMutation.mutate()}
                   disabled={!name || !phone || !relationship || addMutation.isPending}
-                  className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-lg transition flex items-center justify-center gap-1.5 disabled:opacity-40"
+                  className="w-full py-2 bg-surface hover:bg-canvas border border-surface-dim shadow-sm text-text-primary font-bold text-xs rounded-lg transition flex items-center justify-center gap-1.5 disabled:opacity-40"
                 >
                   {addMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
                   Save Trusted Contact
@@ -289,14 +289,14 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
 
           {/* Block & Report Partner (Only if in a challenge/context) */}
           {partnerId && (
-            <div className="border-t border-slate-800/80 pt-5 space-y-4">
+            <div className="border-t border-surface-dim pt-5 space-y-4">
               <h4 className="text-sm font-bold text-white flex items-center gap-2">
                 <Ban className="w-4 h-4 text-red-400" />
                 Moderate Participant: {partnerName || 'Partner'}
               </h4>
 
               {blockSuccess ? (
-                <div className="bg-emerald-950/50 border border-emerald-800 text-emerald-300 p-3 rounded-xl text-xs font-bold flex items-center gap-2">
+                <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-3 rounded-xl text-xs font-bold flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                   {blockSuccess}
                 </div>
@@ -308,7 +308,7 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
                     }
                   }}
                   disabled={blockMutation.isPending}
-                  className="w-full py-2 bg-red-950/40 hover:bg-red-950 border border-red-800/50 text-red-200 hover:text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5"
+                  className="w-full py-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 hover:text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5"
                 >
                   {blockMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Ban className="w-3.5 h-3.5" />}
                   Block {partnerName || 'Partner'}
@@ -321,17 +321,17 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
                   {reportSuccess}
                 </div>
               ) : (
-                <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-xl space-y-3">
-                  <h5 className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                <div className="bg-surface shadow-sm border border-surface-dim p-4 rounded-xl space-y-3">
+                  <h5 className="text-xs font-bold text-text-secondary flex items-center gap-1.5">
                     <Flag className="w-3.5 h-3.5 text-amber-400" />
                     File Safety Report
                   </h5>
                   <div className="space-y-1">
-                    <label className="text-[11px] text-slate-400">Report Category</label>
+                    <label className="text-[11px] text-text-secondary">Report Category</label>
                     <select
                       value={reportCategory}
                       onChange={(e) => setReportCategory(e.target.value as any)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-canvas border border-surface-dim rounded-lg px-2.5 py-1.5 text-xs text-text-primary focus:outline-none focus:border-[#064E3B]"
                     >
                       <option value="SAFETY">Safety Concerns / Harassment</option>
                       <option value="NO_SHOW">No-Show / Late Arrival</option>
@@ -340,18 +340,18 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
                     </select>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] text-slate-400">Reason / Details</label>
+                    <label className="text-[11px] text-text-secondary">Reason / Details</label>
                     <textarea
                       value={reportReason}
                       onChange={(e) => setReportReason(e.target.value)}
                       placeholder="Please provide specific details for the moderation team..."
-                      className="w-full h-16 bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 resize-none"
+                      className="w-full h-16 bg-canvas border border-surface-dim rounded-lg p-2.5 text-xs text-text-primary focus:outline-none focus:border-[#064E3B] resize-none"
                     />
                   </div>
                   <button
                     onClick={() => reportMutation.mutate()}
                     disabled={reportReason.length < 5 || reportMutation.isPending}
-                    className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-lg transition flex items-center justify-center gap-1.5 disabled:opacity-40"
+                    className="w-full py-2 bg-canvas hover:bg-slate-700 text-text-primary font-bold text-xs rounded-lg transition flex items-center justify-center gap-1.5 disabled:opacity-40"
                   >
                     {reportMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Flag className="w-3.5 h-3.5" />}
                     Submit Report to Admin
@@ -363,7 +363,7 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
 
           {/* Challenge Cancellation (Only if in an active challenge) */}
           {activeChallengeId && (
-            <div className="border-t border-slate-800/80 pt-5 space-y-4">
+            <div className="border-t border-surface-dim pt-5 space-y-4">
               <h4 className="text-sm font-bold text-white flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-500" />
                 Cancel Active Meetup
@@ -375,15 +375,15 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
                   {cancelSuccess}
                 </div>
               ) : (
-                <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-xl space-y-3">
-                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                <div className="bg-surface shadow-sm border border-surface-dim p-4 rounded-xl space-y-3">
+                  <p className="text-[11px] text-text-secondary leading-relaxed">
                     ⚠️ Cancelling a meetup will instantly notify {partnerName || 'your partner'}. If you report a <strong>no-show or fake check-in</strong>, the system will apply a Reliability Score penalty to their account.
                   </p>
                   <textarea
                     value={cancelReason}
                     onChange={(e) => setCancelReason(e.target.value)}
                     placeholder="Why are you cancelling? (e.g. Partner never showed up, fake location coordinates, plans changed...)"
-                    className="w-full h-16 bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 resize-none"
+                    className="w-full h-16 bg-canvas border border-surface-dim rounded-lg p-2.5 text-xs text-text-primary focus:outline-none focus:border-[#064E3B] resize-none"
                   />
                   <button
                     onClick={() => cancelMutation.mutate()}
@@ -401,8 +401,8 @@ export const SafetyCenterModal: React.FC<SafetyCenterModalProps> = ({
 
 
         {/* Footer */}
-        <div className="p-4 bg-slate-900/80 border-t border-slate-800 text-right">
-          <button onClick={onClose} className="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl transition">
+        <div className="p-4 bg-canvas border-t border-surface-dim text-right">
+          <button onClick={onClose} className="px-5 py-2 bg-canvas hover:bg-slate-700 text-text-secondary font-bold text-xs rounded-xl transition">
             Done
           </button>
         </div>

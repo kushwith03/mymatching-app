@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createDatingProfile } from '@/lib/datingApi';
 import api from '@/lib/api';
 import { useQueryClient } from '@tanstack/react-query';
@@ -8,6 +8,10 @@ import { useUser } from '@/hooks/useUser';
 export function useDatingOnboarding(onSuccess: (profile: any) => void) {
   const { data: serverUser, refetch } = useUser();
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
 
   const [bio, setBio] = useState('');
   const [gender, setGender] = useState<'MALE' | 'FEMALE' | 'NON_BINARY' | 'OTHER'>('MALE');
@@ -51,7 +55,7 @@ export function useDatingOnboarding(onSuccess: (profile: any) => void) {
         max_age_preference: 50,
         max_distance_km: 25,
         is_mystery_opt_in: true,
-        min_required_rs: 4.0,
+        min_required_rs: 0.0,
         community_guidelines_accepted: guidelinesAccepted,
         age_confirmed: ageVerified,
       });

@@ -276,12 +276,12 @@ export const MysteryChallengeScreen: React.FC = () => {
       {activeTab === "NEW" && (
         <div className="space-y-6">
           <div className="flex justify-between items-center">
-            <h3 className="text-lg font-bold text-slate-100">
+            <h3 className="text-lg font-bold text-text-primary">
               Select Activity Category
             </h3>
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className="flex items-center gap-2 text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-emerald-400 px-3 py-1.5 rounded-lg border border-slate-700 transition"
+              className="flex items-center gap-2 text-xs font-semibold bg-surface hover:bg-canvas text-[#064E3B] px-3 py-1.5 rounded-lg border border-surface-dim shadow-sm transition"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               {showFilters ? "Hide Filters" : "Adjust Filters"}
@@ -290,15 +290,15 @@ export const MysteryChallengeScreen: React.FC = () => {
 
           {/* Optional Filter Adjuster */}
           {showFilters && (
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-5 space-y-4 animate-fadeIn">
-              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <div className="bg-surface border border-surface-dim shadow-sm hover:shadow-md transition-shadow rounded-xl p-5 space-y-4 animate-fadeIn">
+              <h4 className="text-xs font-bold text-text-secondary uppercase tracking-wider">
                 Matching Constraints
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <div className="flex justify-between text-xs font-medium text-slate-300 mb-1.5">
+                  <div className="flex justify-between text-xs font-medium text-text-primary mb-1.5">
                     <span>Minimum Reliability Score</span>
-                    <span className="text-emerald-400 font-bold">Score {Number(minRs).toFixed(1)}+</span>
+                    <span className="text-[#064E3B] font-bold">Score {Number(minRs).toFixed(1)}+</span>
                   </div>
                   <input
                     type="range"
@@ -307,17 +307,17 @@ export const MysteryChallengeScreen: React.FC = () => {
                     step="0.1"
                     value={minRs}
                     onChange={(e) => setMinRs(Number(e.target.value))}
-                    className="w-full accent-emerald-500 bg-slate-800 rounded-lg h-2 cursor-pointer"
+                    className="w-full accent-emerald-500 bg-canvas rounded-lg h-2 cursor-pointer"
                   />
-                  <p className="text-[11px] text-slate-500 mt-1">
+                  <p className="text-[11px] text-text-secondary mt-1">
                     Only match with vetted users exceeding this safety
                     threshold.
                   </p>
                 </div>
                 <div>
-                  <div className="flex justify-between text-xs font-medium text-slate-300 mb-1.5">
+                  <div className="flex justify-between text-xs font-medium text-text-primary mb-1.5">
                     <span>Maximum Distance</span>
-                    <span className="text-emerald-400 font-bold">
+                    <span className="text-[#064E3B] font-bold">
                       {maxDistance} km
                     </span>
                   </div>
@@ -328,9 +328,9 @@ export const MysteryChallengeScreen: React.FC = () => {
                     step="5"
                     value={maxDistance}
                     onChange={(e) => setMaxDistance(Number(e.target.value))}
-                    className="w-full accent-emerald-500 bg-slate-800 rounded-lg h-2 cursor-pointer"
+                    className="w-full accent-emerald-500 bg-canvas rounded-lg h-2 cursor-pointer"
                   />
-                  <p className="text-[11px] text-slate-500 mt-1">
+                  <p className="text-[11px] text-text-secondary mt-1">
                     Search radius for secret meetup venue selection.
                   </p>
                 </div>
@@ -349,25 +349,25 @@ export const MysteryChallengeScreen: React.FC = () => {
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`flex flex-col items-center justify-center p-4 rounded-xl border text-center transition-all group ${
                     isSelected
-                      ? "bg-[#064E3B] border-emerald-500 shadow-lg shadow-emerald-950/50 scale-[1.02]"
-                      : "bg-slate-900/60 border-slate-800 hover:border-slate-700 hover:bg-slate-800/50"
+                      ? "bg-[#064E3B] border-[#064E3B] shadow-lg shadow-[#064E3B]/20 scale-[1.02]"
+                      : "bg-gradient-to-b from-surface to-emerald-50/30 border-emerald-100/50 hover:border-[#064E3B]/40 hover:shadow-sm hover:from-surface hover:to-emerald-50/60"
                   }`}
                 >
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center mb-2.5 transition-transform group-hover:scale-110 ${
                       isSelected
-                        ? "bg-emerald-500 text-slate-950 font-bold"
-                        : "bg-slate-800 text-emerald-400"
+                        ? "bg-emerald-400 text-emerald-950 font-black shadow-inner"
+                        : "bg-[#064E3B]/10 text-[#064E3B]"
                     }`}
                   >
                     <Icon className="w-5 h-5" />
                   </div>
                   <span
-                    className={`text-sm font-bold ${isSelected ? "text-white" : "text-slate-200"}`}
+                    className={`text-sm font-bold ${isSelected ? "text-white" : "text-text-primary"}`}
                   >
                     {cat.label}
                   </span>
-                  <span className="text-[10px] text-slate-400 mt-1 line-clamp-1">
+                  <span className="text-[10px] text-text-secondary mt-1 line-clamp-1">
                     {cat.desc}
                   </span>
                 </button>
@@ -376,13 +376,13 @@ export const MysteryChallengeScreen: React.FC = () => {
           </div>
 
           {/* Action Trigger */}
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 text-center space-y-4">
-            <div className="inline-flex items-center gap-2 bg-emerald-950/80 border border-emerald-800/60 text-emerald-300 text-xs px-3 py-1.5 rounded-full">
+          <div className="bg-surface border border-surface-dim shadow-sm rounded-2xl p-6 text-center space-y-4">
+            <div className="inline-flex items-center gap-2 bg-[#064E3B] border border-[#064E3B]/20 text-emerald-100 text-xs px-3 py-1.5 rounded-full">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
               Selected Category:{" "}
               <span className="font-bold text-white">{selectedCategory}</span>
             </div>
-            <p className="text-slate-300 text-sm max-w-md mx-auto">
+            <p className="text-text-secondary text-sm max-w-md mx-auto">
               Our Trust Engine will pair you with the most compatible partner
               opting into Mystery Challenges. Both users must accept before the
               venue unlocks.
@@ -411,7 +411,7 @@ export const MysteryChallengeScreen: React.FC = () => {
       {/* Tab 2: Invitations List */}
       {activeTab === "INVITATIONS" && (
         <div className="space-y-4">
-          <h3 className="text-lg font-bold text-slate-100">
+          <h3 className="text-lg font-bold text-text-primary">
             Pending Invitations
           </h3>
           {loadingInvites ? (
@@ -419,12 +419,12 @@ export const MysteryChallengeScreen: React.FC = () => {
               <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
             </div>
           ) : !invitations || invitations.length === 0 ? (
-            <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-10 text-center space-y-3">
-              <Sparkles className="w-10 h-10 text-slate-600 mx-auto" />
-              <p className="text-slate-300 font-semibold">
+            <div className="bg-surface border border-surface-dim shadow-sm rounded-2xl p-10 text-center space-y-3">
+              <Sparkles className="w-10 h-10 text-text-secondary opacity-50 mx-auto" />
+              <p className="text-text-primary font-bold">
                 No active invitations
               </p>
-              <p className="text-slate-500 text-xs max-w-sm mx-auto">
+              <p className="text-text-secondary text-xs max-w-sm mx-auto">
                 Initiate a new Mystery Challenge to get paired with compatible
                 partners in your area.
               </p>
@@ -446,14 +446,14 @@ export const MysteryChallengeScreen: React.FC = () => {
                 return (
                   <div
                     key={inv.id}
-                    className="bg-slate-900/90 border border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-slate-700 transition"
+                    className="bg-surface border border-surface-dim shadow-sm hover:shadow-md transition-shadow rounded-xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-surface-dim transition"
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2">
                         <span className="bg-emerald-950 text-emerald-400 border border-emerald-800/60 text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase">
                           {inv.category}
                         </span>
-                        <span className="flex items-center gap-1 text-xs text-slate-400">
+                        <span className="flex items-center gap-1 text-xs text-text-secondary">
                           <Clock className="w-3.5 h-3.5 text-amber-400" />
                           Expires {expiresText}
                         </span>
@@ -461,12 +461,12 @@ export const MysteryChallengeScreen: React.FC = () => {
                       <h4 className="text-base font-bold text-white flex items-center gap-2">
                         Challenge with {partnerName}
                         {partnerRs !== undefined && (
-                          <span className="text-xs bg-slate-800 text-emerald-400 px-2 py-0.5 rounded font-mono">
+                          <span className="text-xs bg-canvas text-emerald-400 px-2 py-0.5 rounded font-mono">
                             {partnerRs}% RS
                           </span>
                         )}
                       </h4>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-text-secondary">
                         {isSender
                           ? "Waiting for partner to accept your invitation..."
                           : "Partner invited you to a surprise challenge! Accept to reveal meetup details."}
@@ -507,7 +507,7 @@ export const MysteryChallengeScreen: React.FC = () => {
                               })
                             }
                             disabled={respondMutation.isPending}
-                            className="flex-1 sm:flex-initial px-4 py-2 bg-slate-800 hover:bg-red-900/60 hover:text-red-300 text-slate-300 font-bold text-xs rounded-lg transition flex items-center justify-center gap-1.5 disabled:opacity-50"
+                            className="flex-1 sm:flex-initial px-4 py-2 bg-canvas hover:bg-red-900/60 hover:text-red-300 text-text-secondary font-bold text-xs rounded-lg transition flex items-center justify-center gap-1.5 disabled:opacity-50"
                           >
                             <XCircle className="w-4 h-4" />
                             Pass
@@ -526,7 +526,7 @@ export const MysteryChallengeScreen: React.FC = () => {
       {/* Tab 3: Challenge History */}
       {activeTab === "HISTORY" && (
         <div className="space-y-4">
-          <h3 className="text-lg font-bold text-slate-100">
+          <h3 className="text-lg font-bold text-text-primary">
             Past & Active Challenges
           </h3>
           {loadingHistory ? (
@@ -534,12 +534,12 @@ export const MysteryChallengeScreen: React.FC = () => {
               <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
             </div>
           ) : !history || history.length === 0 ? (
-            <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-10 text-center space-y-3">
-              <BookOpen className="w-10 h-10 text-slate-600 mx-auto" />
-              <p className="text-slate-300 font-semibold">
+            <div className="bg-surface border border-surface-dim shadow-sm rounded-2xl p-10 text-center space-y-3">
+              <BookOpen className="w-10 h-10 text-text-secondary mx-auto" />
+              <p className="text-text-secondary font-semibold">
                 No history recorded
               </p>
-              <p className="text-slate-500 text-xs">
+              <p className="text-text-secondary text-xs">
                 Completed, declined, or expired challenges will appear here.
               </p>
             </div>
@@ -551,7 +551,7 @@ export const MysteryChallengeScreen: React.FC = () => {
                   ? item.receiver_name || "Partner"
                   : item.sender_name || "Partner";
 
-                let badgeColor = "bg-slate-800 text-slate-400 border-slate-700";
+                let badgeColor = "bg-canvas text-text-secondary border-surface-dim";
                 if (item.status === "ACTIVE")
                   badgeColor =
                     "bg-emerald-950 text-emerald-400 border-emerald-800";
@@ -606,10 +606,10 @@ export const MysteryChallengeScreen: React.FC = () => {
                        )
                      )}
 
-                    <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex justify-between items-center">
+                    <div className="bg-surface border border-surface-dim shadow-sm rounded-xl p-4 flex justify-between items-center">
                       <div>
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-xs font-bold text-slate-200">
+                          <span className="text-xs font-bold text-text-primary">
                             {item.title}
                           </span>
                           <span
@@ -618,7 +618,7 @@ export const MysteryChallengeScreen: React.FC = () => {
                             {item.status}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-text-secondary">
                           Partner: {partnerName}
                         </p>
                         {item.status === "COMPLETED" && (
@@ -629,14 +629,14 @@ export const MysteryChallengeScreen: React.FC = () => {
                                setSafetyPartnerName(partnerName);
                                setIsRatingOpen(true);
                              }}
-                             className="mt-2.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-750 text-[11px] font-bold text-amber-400 border border-slate-700/60 rounded-lg flex items-center gap-1 transition"
+                             className="mt-2.5 px-3 py-1.5 bg-canvas hover:bg-slate-750 text-[11px] font-bold text-amber-400 border border-surface-dim rounded-lg flex items-center gap-1 transition"
                            >
                              <Star className="w-3.5 h-3.5 fill-current" />
                              Rate Meetup Experience
                            </button>
                          )}
                       </div>
-                      <span className="text-[11px] text-slate-500">
+                      <span className="text-[11px] text-text-secondary">
                         {item.created_at
                           ? formatDistanceToNow(new Date(item.created_at), {
                               addSuffix: true,
