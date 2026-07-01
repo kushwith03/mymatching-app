@@ -21,7 +21,6 @@ const MyActivities = React.lazy(() => import("./pages/activities/MyActivities"))
 const GroupsDirectory = React.lazy(() => import("./pages/groups/GroupsDirectory"));
 const CreateGroup = React.lazy(() => import("./pages/groups/CreateGroup"));
 const GroupDetail = React.lazy(() => import("./pages/groups/GroupDetail"));
-const TrustDashboard = React.lazy(() => import("@/pages/trust/TrustDashboard"));
 const TrustProfile = React.lazy(() => import("@/pages/trust/TrustProfile"));
 const ProfileSettings = React.lazy(() => import("@/pages/auth/ProfileSettings"));
 const DirectMessage = React.lazy(() => import("@/pages/messages/DirectMessage"));
@@ -102,7 +101,7 @@ function App() {
                     <Route path="/clubs/create" element={<CreateClub />} />
                     <Route path="/friends" element={<FriendsDirectory />} />
                     <Route path="dating" element={<DatingHome />} />
-                    <Route path="trust" element={<TrustDashboard />} />
+                    <Route path="trust" element={<Navigate to="/profile" replace />} />
                     <Route path="trust/profile/:username" element={<TrustProfile />} />
                     <Route path="messages" element={<MessagesLayout />}>
                       <Route index element={<MessagesIndex />} />

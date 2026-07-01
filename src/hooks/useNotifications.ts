@@ -8,6 +8,7 @@ export interface Notification {
   title: string;
   body: string;
   is_read: boolean;
+  is_seen: boolean;
   activity_id: string | null;
   metadata: any;
   created_at: string;
@@ -36,7 +37,7 @@ export function useNotifications() {
   const { data: unreadCount = 0 } = useQuery({
     queryKey: ["notifications-unread-count"],
     queryFn: async () => {
-      const { data } = await api.get("/notifications/unread-count");
+      const { data } = await api.get("/notifications/unseen-count");
       return data.count as number;
     },
     enabled: isAuthenticated,
@@ -103,6 +104,27 @@ export function useNotifications() {
     },
   });
 
+  const markAllAsSeenMutation = useMutation({
+    mutationFn: async () => {
+      await api.patch("/notifications/seen");
+    },
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ["notifications-unread-count"] });
+      const previousCount = queryClient.getQueryData<number>(["notifications-unread-count"]);
+      queryClient.setQueryData(["notifications-unread-count"], 0);
+      return { previousCount };
+    },
+    onError: (_err, _variables, context) => {
+      if (context) {
+        queryClient.setQueryData(["notifications-unread-count"], context.previousCount);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["notifications-unread-count"] });
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
+
   const markAllReadMutation = useMutation({
     mutationFn: async () => {
       await api.post("/notifications/read-all");
@@ -157,5 +179,6 @@ export function useNotifications() {
     isLoading,
     markRead: markReadMutation.mutate,
     markAllRead: markAllReadMutation.mutate,
+    markAllAsSeen: markAllAsSeenMutation.mutate,
   };
 }

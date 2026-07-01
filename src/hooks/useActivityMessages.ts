@@ -17,6 +17,7 @@ export interface ActivityMessage {
   reply_to_id?: string | null;
   reply_to_content?: string | null;
   reply_to_display_name?: string | null;
+  deleted_at?: string | null;
 }
 
 export function useActivityMessages(activityId: string, enabled: boolean) {
@@ -58,10 +59,29 @@ export function useActivityMessages(activityId: string, enabled: boolean) {
       );
     };
 
+    const handleMessageDeleted = (deletedMsgId: string) => {
+      queryClient.setQueryData(
+        ["activity-messages", activityId],
+        (oldData: { messages: ActivityMessage[]; roomId: string } | undefined) => {
+          if (!oldData) return oldData;
+          return {
+            ...oldData,
+            messages: oldData.messages.map((m) =>
+              m.id === deletedMsgId
+                ? { ...m, deleted_at: new Date().toISOString() }
+                : m
+            ),
+          };
+        }
+      );
+    };
+
     socket.on("new_message", handleNewMessage);
+    socket.on("message_deleted", handleMessageDeleted);
 
     return () => {
       socket.off("new_message", handleNewMessage);
+      socket.off("message_deleted", handleMessageDeleted);
       socket.emit("leave_room", roomName);
     };
   }, [socket, activityId, enabled, queryClient]);

@@ -1,6 +1,7 @@
 import { Pin, Trash2, Edit2, ShieldCheck, Reply } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { format } from "date-fns";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -80,7 +81,7 @@ export default function MessageItem({
           )}
         >
           {/* Quoted Reply Box */}
-          {msg.reply_to_id && (
+          {msg.reply_to_id && !msg.deleted_at && (
             <div className="mb-1.5 p-2 rounded-lg bg-black/5 border-l-4 border-l-primary flex flex-col gap-0.5 cursor-pointer hover:bg-black/10 transition-colors">
               <span className="text-[11px] font-semibold text-primary">
                 {msg.reply_to_display_name || "Unknown"}
@@ -92,7 +93,7 @@ export default function MessageItem({
           )}
 
           {/* Message Content */}
-          {editingId === msg.id ? (
+          {editingId === msg.id && !msg.deleted_at ? (
             <div className="space-y-2 min-w-[200px]">
               <textarea
                 value={editContent}
@@ -116,8 +117,12 @@ export default function MessageItem({
               </div>
             </div>
           ) : (
-            <p className="text-[15px] font-medium leading-relaxed whitespace-pre-wrap">
-              {msg.content}
+            <p className="text-[14px] leading-relaxed break-words">
+              {msg.deleted_at ? (
+                <span className="italic opacity-60">This message was deleted</span>
+              ) : (
+                msg.content
+              )}
             </p>
           )}
 
@@ -131,14 +136,11 @@ export default function MessageItem({
             {msg.is_pinned && (
               <Pin size={10} className="text-amber-500 fill-amber-500 mr-1" />
             )}
-            {msg.updated_at !== msg.created_at && (
+            {msg.updated_at !== msg.created_at && !msg.deleted_at && (
               <p className="text-[10px] font-medium italic">Edited</p>
             )}
             <p className="text-[10px] font-medium">
-              {new Date(msg.created_at).toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
+              {format(new Date(msg.created_at), "h:mm a")}
             </p>
           </div>
 
