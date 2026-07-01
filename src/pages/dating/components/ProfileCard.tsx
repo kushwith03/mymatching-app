@@ -26,14 +26,14 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
       case 2:
         return {
           label: "Tier 2 • ID Verified",
-          bg: "bg-emerald-100 dark:bg-emerald-900/40",
-          text: "text-[#064E3B] dark:text-emerald-300",
+          bg: "bg-emerald-100 ",
+          text: "text-[#064E3B] ",
         };
       default:
         return {
           label: "Tier 1 • Reliable Member",
-          bg: "bg-slate-100 dark:bg-slate-800",
-          text: "text-slate-600 dark:text-slate-300",
+          bg: "bg-canvas ",
+          text: "text-text-secondary ",
         };
     }
   };
@@ -63,38 +63,38 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
           <span>{tierInfo.label}</span>
         </div>
 
-        <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md text-[#064E3B] dark:text-emerald-400 px-3 py-1.5 rounded-full text-xs font-black tracking-wide flex items-center gap-1 shadow-md border border-emerald-500/20">
+        <div className="bg-white/90  backdrop-blur-md text-[#064E3B]  px-3 py-1.5 rounded-full text-xs font-black tracking-wide flex items-center gap-1 shadow-md border border-emerald-500/20">
           <Award size={14} className="text-amber-500" />
           <span>RS {profile.reliability_score || 100}</span>
         </div>
       </div>
 
       {/* Bottom Glass Overlay with Profile Info */}
-      <div className="relative z-10 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl p-6 border-t border-white/20 dark:border-slate-800 flex flex-col gap-3">
+      <div className="relative z-10 bg-white/85  backdrop-blur-xl p-6 border-t border-white/20  flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight truncate">
+            <h2 className="text-2xl font-black text-text-primary  tracking-tight truncate">
               {profile.display_name || profile.username}
             </h2>
             <UserCheck
               size={18}
-              className="text-[#064E3B] dark:text-emerald-400 shrink-0"
+              className="text-[#064E3B]  shrink-0"
             />
           </div>
-          <div className="flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0">
+          <div className="flex items-center gap-1 text-xs font-semibold text-text-secondary  shrink-0">
             <MapPin size={13} className="text-emerald-600" />
             <span>{distanceKm} km away</span>
           </div>
         </div>
 
-        <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed min-h-[3rem]">
+        <p className="text-sm text-text-secondary  line-clamp-3 leading-relaxed min-h-[3rem]">
           {profile.bio ||
             "No bio provided yet. Committed to high reliability and real-world connections."}
         </p>
 
         {/* Mutual interests or trust indicators */}
-        <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800 flex items-center justify-between">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#064E3B] dark:text-emerald-400 flex items-center gap-1">
+        <div className="pt-2 border-t border-surface-dim/60  flex items-center justify-between">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#064E3B]  flex items-center gap-1">
             <Heart size={12} className="fill-current" /> Trust Engine Verified
           </span>
 
@@ -102,7 +102,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
             <button
               onClick={onInfoClick}
               type="button"
-              className="text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#064E3B] dark:hover:text-emerald-400 underline underline-offset-4 transition-colors"
+              className="text-xs font-bold text-text-primary  hover:text-[#064E3B] :text-emerald-400 underline underline-offset-4 transition-colors"
             >
               Full Profile & Stats →
             </button>

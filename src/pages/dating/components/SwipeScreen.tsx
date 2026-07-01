@@ -114,7 +114,7 @@ export const SwipeScreen: React.FC<SwipeScreenProps> = ({ onMatchCreated }) => {
     return (
       <div className="flex flex-col items-center justify-center h-[520px] space-y-4">
         <div className="w-12 h-12 rounded-full border-4 border-[#064E3B]/20 border-t-[#064E3B] animate-spin" />
-        <p className="text-sm font-bold text-slate-500 uppercase tracking-wider animate-pulse">
+        <p className="text-sm font-bold text-text-secondary uppercase tracking-wider animate-pulse">
           Finding verified real-world matches...
         </p>
       </div>
@@ -125,14 +125,14 @@ export const SwipeScreen: React.FC<SwipeScreenProps> = ({ onMatchCreated }) => {
 
   if (!currentCandidate) {
     return (
-      <div className="flex flex-col items-center justify-center h-[520px] max-w-sm mx-auto p-8 rounded-3xl bg-surface-dim border border-surface text-center space-y-4 shadow-xl">
+      <div className="flex flex-col items-center justify-center h-[520px] max-w-sm mx-auto p-8 rounded-3xl bg-surface border border-surface-dim shadow-elevation-2 text-center space-y-4 shadow-xl">
         <div className="w-16 h-16 rounded-full bg-[#064E3B]/10 flex items-center justify-center text-[#064E3B] mx-auto">
           <Sparkles size={32} />
         </div>
-        <h3 className="text-xl font-black text-slate-800 dark:text-white">
+        <h3 className="text-xl font-black text-text-primary">
           You caught up!
         </h3>
-        <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+        <p className="text-sm text-text-secondary leading-relaxed">
           There are no more candidates within your current trust radius and
           preferences. Check back soon or broaden your search criteria.
         </p>
@@ -211,7 +211,7 @@ export const SwipeScreen: React.FC<SwipeScreenProps> = ({ onMatchCreated }) => {
         <button
           onClick={() => handleSwipe("PASS")}
           disabled={swipeAnimation !== null}
-          className="w-14 h-14 rounded-full bg-white dark:bg-slate-800 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 shadow-xl border border-red-100 dark:border-red-900/30 flex items-center justify-center transition-transform active:scale-90 disabled:opacity-50"
+          className="w-14 h-14 rounded-full bg-white  text-red-600 hover:bg-red-50 :bg-red-950/50 shadow-xl border border-red-100  flex items-center justify-center transition-transform active:scale-90 disabled:opacity-50"
           title="Pass"
         >
           <X size={26} strokeWidth={3} />
@@ -220,7 +220,7 @@ export const SwipeScreen: React.FC<SwipeScreenProps> = ({ onMatchCreated }) => {
         <button
           onClick={() => handleSwipe("SUPER_LIKE")}
           disabled={swipeAnimation !== null}
-          className="w-12 h-12 rounded-full bg-white dark:bg-slate-800 text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/50 shadow-xl border border-amber-100 dark:border-amber-900/30 flex items-center justify-center transition-transform active:scale-90 disabled:opacity-50"
+          className="w-12 h-12 rounded-full bg-white  text-amber-500 hover:bg-amber-50 :bg-amber-950/50 shadow-xl border border-amber-100  flex items-center justify-center transition-transform active:scale-90 disabled:opacity-50"
           title="Super Like"
         >
           <Star size={22} className="fill-current" />

@@ -48,13 +48,13 @@ export const PostChallengeRatingModal: React.FC<PostChallengeRatingModalProps> =
 
   return (
     <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fadeIn">
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-6">
+      <div className="bg-slate-950 border border-surface-dim rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-6">
         <div className="text-center space-y-2">
           <div className="w-12 h-12 rounded-full bg-emerald-950 border border-emerald-800 flex items-center justify-center mx-auto text-emerald-400">
             <HeartHandshake className="w-6 h-6" />
           </div>
           <h3 className="text-lg font-extrabold text-white">Rate Your Mystery Meetup</h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-text-secondary">
             Help maintain MyMatching&apos;s Trust Engine (<span className="text-emerald-400 font-bold">&lt; 5% no-show rate</span>). Your ratings directly impact {partnerName}&apos;s Reliability Score.
           </p>
         </div>
@@ -74,8 +74,8 @@ export const PostChallengeRatingModal: React.FC<PostChallengeRatingModalProps> =
             )}
 
             {/* Safety Rating */}
-            <div className="space-y-2 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-              <div className="flex justify-between items-center text-xs font-bold text-slate-200">
+            <div className="space-y-2 bg-surface shadow-sm p-4 rounded-xl border border-surface-dim">
+              <div className="flex justify-between items-center text-xs font-bold text-text-primary">
                 <span className="flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-emerald-400" /> Physical Safety & Comfort
                 </span>
@@ -87,7 +87,7 @@ export const PostChallengeRatingModal: React.FC<PostChallengeRatingModalProps> =
                     key={star}
                     type="button"
                     onClick={() => setSafetyRating(star)}
-                    className={`p-1.5 rounded transition ${star <= safetyRating ? 'text-amber-400 scale-110' : 'text-slate-700'}`}
+                    className={`p-1.5 rounded transition ${star <= safetyRating ? 'text-amber-400 scale-110' : 'text-text-primary'}`}
                   >
                     <Star className="w-6 h-6 fill-current" />
                   </button>
@@ -101,8 +101,8 @@ export const PostChallengeRatingModal: React.FC<PostChallengeRatingModalProps> =
             </div>
 
             {/* Trust & Punctuality Rating */}
-            <div className="space-y-2 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-              <div className="flex justify-between items-center text-xs font-bold text-slate-200">
+            <div className="space-y-2 bg-surface shadow-sm p-4 rounded-xl border border-surface-dim">
+              <div className="flex justify-between items-center text-xs font-bold text-text-primary">
                 <span>Reliability & Punctuality</span>
                 <span className="text-emerald-400">{trustRating}/5</span>
               </div>
@@ -112,7 +112,7 @@ export const PostChallengeRatingModal: React.FC<PostChallengeRatingModalProps> =
                     key={star}
                     type="button"
                     onClick={() => setTrustRating(star)}
-                    className={`p-1.5 rounded transition ${star <= trustRating ? 'text-amber-400 scale-110' : 'text-slate-700'}`}
+                    className={`p-1.5 rounded transition ${star <= trustRating ? 'text-amber-400 scale-110' : 'text-text-primary'}`}
                   >
                     <Star className="w-6 h-6 fill-current" />
                   </button>
@@ -122,12 +122,12 @@ export const PostChallengeRatingModal: React.FC<PostChallengeRatingModalProps> =
 
             {/* Comments */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-300">Confidential Feedback (Optional)</label>
+              <label className="text-xs font-bold text-text-secondary">Confidential Feedback (Optional)</label>
               <textarea
                 value={comments}
                 onChange={(e) => setComments(e.target.value)}
                 placeholder="Share venue ambiance, punctuality details, or verification feedback..."
-                className="w-full h-20 bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-emerald-500 resize-none"
+                className="w-full h-20 bg-surface shadow-sm border border-surface-dim rounded-xl p-3 text-xs text-white focus:outline-none focus:border-emerald-500 resize-none"
               />
             </div>
 
@@ -136,7 +136,7 @@ export const PostChallengeRatingModal: React.FC<PostChallengeRatingModalProps> =
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 py-3 bg-slate-900 hover:bg-slate-800 text-slate-400 font-bold text-xs rounded-xl transition"
+                className="flex-1 py-3 bg-surface shadow-sm hover:bg-canvas text-text-secondary font-bold text-xs rounded-xl transition"
               >
                 Skip
               </button>

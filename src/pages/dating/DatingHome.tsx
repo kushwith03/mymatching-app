@@ -14,6 +14,7 @@ import {
   Phone,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import {
   getDatingProfile,
   initDatingChatRoom,
@@ -27,9 +28,11 @@ import { MatchScreen } from "./components/MatchScreen";
 import { FiltersModal } from "./components/FiltersModal";
 import { DatingChatScreen } from "./components/DatingChatScreen";
 import { MysteryChallengeScreen } from "./components/MysteryChallengeScreen";
+import { DatingGuidelinesModal } from "./components/DatingGuidelinesModal";
 
 export const DatingHome: React.FC = () => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { setUser } = useAuthStore();
 
   const { data: profile, isLoading: loading } = useQuery({
@@ -79,6 +82,7 @@ export const DatingHome: React.FC = () => {
 
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const [isGuidelinesModalOpen, setIsGuidelinesModalOpen] = useState(false);
 
   const { data: unreadCount = 0 } = useQuery({
     queryKey: ["dating-unread-count"],
@@ -100,7 +104,7 @@ export const DatingHome: React.FC = () => {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-3">
         <div className="w-10 h-10 rounded-full border-4 border-[#064E3B]/20 border-t-[#064E3B] animate-spin" />
-        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+        <p className="text-xs font-bold text-text-secondary uppercase tracking-wider">
           Initializing Trust Engine...
         </p>
       </div>
@@ -110,31 +114,61 @@ export const DatingHome: React.FC = () => {
   // Onboarding screen if profile doesn't exist
   if (!profile) {
     return (
-      <div className="max-w-xl mx-auto py-8 px-4 animate-fade-in">
-        <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-          {/* Banner */}
-          <div className="bg-gradient-to-r from-[#064E3B] via-emerald-800 to-teal-900 p-8 text-white text-center space-y-3">
-            <div className="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center mx-auto shadow-lg border border-white/20">
-              <Heart size={32} className="text-emerald-300 fill-current" />
+      <div className="w-full h-full p-0 animate-fade-in flex flex-col">
+        <div className="bg-surface flex-1 overflow-hidden flex flex-col md:flex-row min-h-[calc(100vh)]">
+          {/* Left Column: Pitch & Trust Engine Explanation */}
+          <div className="md:w-5/12 bg-gradient-to-br from-[#064E3B] via-emerald-800 to-teal-950 p-10 lg:p-14 text-white flex flex-col justify-center relative overflow-hidden">
+            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+            <div className="relative z-10 space-y-8">
+              <div className="w-20 h-20 rounded-3xl bg-white/10 backdrop-blur-md flex items-center justify-center shadow-lg border border-white/20">
+                <Heart size={40} className="text-emerald-300 fill-current" />
+              </div>
+
+              <div className="space-y-4">
+                <h1 className="text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+                  Enable Romantic connections
+                </h1>
+                <p className="text-emerald-100/90 text-sm lg:text-base leading-relaxed max-w-sm">
+                  Activate your Romantic Intent on your Universal Profile.
+                  Experience real-world connections backed by our Trust Engine,
+                  guaranteeing a <strong>&lt; 5% no-show rate</strong>.
+                </p>
+              </div>
+
+              <div className="pt-8 space-y-4 border-t border-white/10">
+                <div className="flex items-center gap-3 text-sm font-bold text-emerald-200">
+                  <ShieldCheck size={20} className="text-emerald-300" /> Identity Verified
+                </div>
+                <div className="flex items-center gap-3 text-sm font-bold text-emerald-200">
+                  <Sparkles size={20} className="text-emerald-300" /> Curated Mystery Dates
+                </div>
+                <div className="flex items-center gap-3 text-sm font-bold text-emerald-200">
+                  <CheckCircle2 size={20} className="text-emerald-300" /> Escrow-Backed Commitment
+                </div>
+              </div>
             </div>
-            <h1 className="text-2xl font-black tracking-tight">
-              Enable Romantic Connections
-            </h1>
-            <p className="text-xs text-emerald-200 max-w-sm mx-auto leading-relaxed">
-              Activate your Romantic Intent on your Universal Profile. Real-world connections backed by our Trust Engine and guaranteed low no-show rates.
-            </p>
           </div>
 
-          {/* Form */}
+          {/* Right Column: Onboarding Form */}
+          <div className="md:w-7/12 bg-surface p-6 lg:p-12 overflow-y-auto custom-scrollbar flex flex-col justify-center">
+            <div className="max-w-xl mx-auto w-full">
+              <div className="mb-8">
+                <h2 className="text-3xl font-black text-text-primary tracking-tight">
+                  Dating & Connections
+                </h2>
+                <p className="text-sm text-text-secondary mt-2">
+                  Complete these steps to unlock discovery.
+                </p>
+              </div>
           <form onSubmit={handleCreateProfile} className="p-8 space-y-6">
             {error && (
-              <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-xs rounded-xl font-medium">
+              <div className="p-3 bg-red-50  border border-red-200  text-red-600  text-xs rounded-xl font-medium">
                 {error}
               </div>
             )}
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">
+              <label className="text-xs font-bold text-slate-700  uppercase">
                 My Gender Identity
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -147,7 +181,7 @@ export const DatingHome: React.FC = () => {
                       className={`py-2.5 rounded-xl text-xs font-bold border transition-all ${
                         gender === g
                           ? "bg-[#064E3B] text-white border-[#064E3B] shadow-md"
-                          : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100"
+                          : "bg-slate-50  border-slate-200  text-slate-600  hover:bg-slate-100"
                       }`}
                     >
                       {g}
@@ -158,7 +192,7 @@ export const DatingHome: React.FC = () => {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">
+              <label className="text-xs font-bold text-slate-700  uppercase">
                 Interested In
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -173,7 +207,7 @@ export const DatingHome: React.FC = () => {
                         className={`py-2.5 rounded-xl text-xs font-bold border transition-all ${
                           selected
                             ? "bg-[#064E3B] text-white border-[#064E3B] shadow-md"
-                            : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100"
+                            : "bg-slate-50  border-slate-200  text-slate-600  hover:bg-slate-100"
                         }`}
                       >
                         {g}
@@ -185,7 +219,7 @@ export const DatingHome: React.FC = () => {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">
+              <label className="text-xs font-bold text-slate-700  uppercase">
                 Short Bio
               </label>
               <textarea
@@ -193,20 +227,20 @@ export const DatingHome: React.FC = () => {
                 onChange={(e) => setBio(e.target.value)}
                 rows={3}
                 placeholder="Share your favorite real-world activities (e.g. coffee chats, tennis, art walks)..."
-                className="w-full p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#064E3B]"
+                className="w-full p-3 text-sm rounded-xl border border-slate-200  bg-slate-50  focus:outline-none focus:ring-2 focus:ring-[#064E3B]"
               />
             </div>
 
             {/* Verification Progress Component */}
-            <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
+            <div className="p-5 rounded-2xl bg-slate-50  border border-slate-200  space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-200  pb-3">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck size={20} className="text-[#064E3B] dark:text-emerald-400" />
-                  <span className="text-xs font-black uppercase text-slate-800 dark:text-slate-200 tracking-wider">
+                  <ShieldCheck size={20} className="text-[#064E3B] " />
+                  <span className="text-xs font-black uppercase text-slate-800  tracking-wider">
                     Trust Lifecycle Verification Progress
                   </span>
                 </div>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-[#064E3B] dark:text-emerald-300">
+                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100  text-[#064E3B] ">
                   {[phoneVerified, selfieVerified, ageVerified, guidelinesAccepted].filter(Boolean).length} / 4 Steps
                 </span>
               </div>
@@ -214,27 +248,32 @@ export const DatingHome: React.FC = () => {
               <div className="space-y-3">
                 {/* 1. Phone Verification */}
                 <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300 font-semibold">
-                    <Phone size={16} className={phoneVerified ? "text-emerald-600 dark:text-emerald-400" : "text-slate-400"} />
+                  <div className="flex items-center gap-2.5 text-slate-700  font-semibold">
+                    <Phone size={16} className={phoneVerified ? "text-emerald-600 " : "text-text-secondary"} />
                     <span>Phone Verification</span>
                   </div>
                   {phoneVerified ? (
-                    <span className="flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
-                      Verified ✔
+                    <span className="flex items-center gap-1 font-bold text-emerald-600 ">
+                      <CheckCircle2 className="text-emerald-500 w-6 h-6" />
                     </span>
                   ) : (
-                    <span className="text-amber-600 dark:text-amber-400 font-bold">Pending linking</span>
+                    <button 
+                      onClick={() => navigate('/profile')}
+                      className="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-600 border border-amber-500/20 hover:bg-amber-500/20 transition-colors"
+                    >
+                      Verify
+                    </button>
                   )}
                 </div>
 
                 {/* 2. Live Selfie Verification */}
                 <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300 font-semibold">
-                    <Camera size={16} className={selfieVerified ? "text-emerald-600 dark:text-emerald-400" : "text-slate-400"} />
+                  <div className="flex items-center gap-2.5 text-slate-700  font-semibold">
+                    <Camera size={16} className={selfieVerified ? "text-emerald-600 " : "text-text-secondary"} />
                     <span>Live Selfie Verification (Liveness Detection)</span>
                   </div>
                   {selfieVerified ? (
-                    <span className="flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="flex items-center gap-1 font-bold text-emerald-600 ">
                       Verified ✔
                     </span>
                   ) : (
@@ -251,21 +290,21 @@ export const DatingHome: React.FC = () => {
 
                 {/* 3. Age Confirmation */}
                 <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300 font-semibold">
-                    <CheckCircle2 size={16} className={ageVerified ? "text-emerald-600 dark:text-emerald-400" : "text-slate-400"} />
+                  <div className="flex items-center gap-2.5 text-slate-700  font-semibold">
+                    <CheckCircle2 size={16} className={ageVerified ? "text-emerald-600 " : "text-text-secondary"} />
                     <span>Age Confirmation (18+)</span>
                   </div>
                   {user?.verifications_status?.age_verified ? (
-                    <span className="flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="flex items-center gap-1 font-bold text-emerald-600 ">
                       Verified ✔
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => setAgeConfirmed(!ageConfirmed)}
-                      className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 font-bold"
+                      className="flex items-center gap-1.5 text-slate-600  hover:text-slate-900 font-bold"
                     >
-                      {ageConfirmed ? <CheckSquare size={16} className="text-[#064E3B] dark:text-emerald-400" /> : <Square size={16} />}
+                      {ageConfirmed ? <CheckSquare size={16} className="text-[#064E3B] " /> : <Square size={16} />}
                       <span>I confirm I am 18+</span>
                     </button>
                   )}
@@ -273,23 +312,30 @@ export const DatingHome: React.FC = () => {
 
                 {/* 4. Community Guidelines */}
                 <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300 font-semibold">
-                    <ShieldCheck size={16} className={guidelinesAccepted ? "text-emerald-600 dark:text-emerald-400" : "text-slate-400"} />
+                  <div className="flex items-center gap-2.5 text-slate-700  font-semibold">
+                    <ShieldCheck size={16} className={guidelinesAccepted ? "text-emerald-600 " : "text-text-secondary"} />
                     <span>Accept Dating Community Guidelines</span>
+                    <button
+                      type="button"
+                      onClick={() => setIsGuidelinesModalOpen(true)}
+                      className="text-[#064E3B] underline hover:text-emerald-700 ml-1"
+                    >
+                      (View Draft)
+                    </button>
                   </div>
                   <button
                     type="button"
                     onClick={() => setGuidelinesAccepted(!guidelinesAccepted)}
-                    className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 font-bold"
+                    className="flex items-center gap-1.5 text-slate-600  hover:text-slate-900 font-bold"
                   >
-                    {guidelinesAccepted ? <CheckSquare size={16} className="text-[#064E3B] dark:text-emerald-400" /> : <Square size={16} />}
+                    {guidelinesAccepted ? <CheckSquare size={16} className="text-[#064E3B] " /> : <Square size={16} />}
                     <span>I Accept</span>
                   </button>
                 </div>
               </div>
 
               {!canCreateProfile && (
-                <div className="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-400 font-medium pt-2 border-t border-slate-200 dark:border-slate-700">
+                <div className="flex items-center gap-2 text-xs text-amber-600  font-medium pt-2 border-t border-slate-200 ">
                   <AlertCircle size={16} className="shrink-0" />
                   <span>Please complete all 4 verification progress steps above to activate your profile.</span>
                 </div>
@@ -307,6 +353,8 @@ export const DatingHome: React.FC = () => {
           </form>
         </div>
       </div>
+      </div>
+      </div>
     );
   }
 
@@ -321,10 +369,10 @@ export const DatingHome: React.FC = () => {
           </div>
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h1 className="text-2xl font-black text-slate-900  tracking-tight">
                 Dating & Connections
               </h1>
-              <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-[#064E3B] dark:text-emerald-300 font-extrabold uppercase tracking-wider border border-emerald-300 dark:border-emerald-800">
+              <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-100  text-[#064E3B]  font-extrabold uppercase tracking-wider border border-emerald-300 ">
                 Intent Active
               </span>
             </div>
@@ -334,34 +382,34 @@ export const DatingHome: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200 dark:border-slate-700 flex-1 sm:flex-initial">
+        <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+          <div className="flex bg-slate-100 p-1 rounded-2xl border border-slate-200 flex-1 sm:flex-initial overflow-x-auto no-scrollbar snap-x">
             <button
               onClick={() => setActiveTab("discover")}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex-1 sm:flex-initial text-center ${
+              className={`whitespace-nowrap shrink-0 snap-start px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-black transition-all flex-1 sm:flex-initial text-center ${
                 activeTab === "discover"
-                  ? "bg-white dark:bg-slate-900 text-[#064E3B] dark:text-emerald-400 shadow-sm"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+                  ? "bg-white  text-[#064E3B]  shadow-sm"
+                  : "text-slate-600  hover:text-slate-900"
               }`}
             >
               Discovery
             </button>
             <button
               onClick={() => setActiveTab("mystery")}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex-1 sm:flex-initial text-center flex items-center justify-center gap-1.5 ${
+              className={`whitespace-nowrap shrink-0 snap-start px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-black transition-all flex-1 sm:flex-initial text-center flex items-center justify-center gap-1.5 ${
                 activeTab === "mystery"
-                  ? "bg-white dark:bg-slate-900 text-[#064E3B] dark:text-emerald-400 shadow-sm"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+                  ? "bg-white  text-[#064E3B]  shadow-sm"
+                  : "text-slate-600  hover:text-slate-900"
               }`}
             >
               <Sparkles size={14} className="text-emerald-500" /> Mystery
             </button>
             <button
               onClick={() => setActiveTab("matches")}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex-1 sm:flex-initial text-center ${
+              className={`whitespace-nowrap shrink-0 snap-start px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-black transition-all flex-1 sm:flex-initial text-center ${
                 activeTab === "matches"
-                  ? "bg-white dark:bg-slate-900 text-[#064E3B] dark:text-emerald-400 shadow-sm"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+                  ? "bg-white  text-[#064E3B]  shadow-sm"
+                  : "text-slate-600  hover:text-slate-900"
               }`}
             >
               Matches
@@ -371,15 +419,15 @@ export const DatingHome: React.FC = () => {
                 setSelectedRoomId(null);
                 setActiveTab("messages");
               }}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex-1 sm:flex-initial text-center relative flex items-center justify-center gap-1.5 ${
+              className={`whitespace-nowrap shrink-0 snap-start px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-black transition-all flex-1 sm:flex-initial text-center relative flex items-center justify-center gap-1.5 ${
                 activeTab === "messages"
-                  ? "bg-white dark:bg-slate-900 text-[#064E3B] dark:text-emerald-400 shadow-sm"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+                  ? "bg-white  text-[#064E3B]  shadow-sm"
+                  : "text-slate-600  hover:text-slate-900"
               }`}
             >
               <MessageCircle size={14} /> Messages
               {unreadCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 font-black text-[10px] flex items-center justify-center shadow">
+                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 font-black text-[10px] flex items-center justify-center shadow ml-1">
                   {unreadCount}
                 </span>
               )}
@@ -388,7 +436,7 @@ export const DatingHome: React.FC = () => {
 
           <button
             onClick={() => setIsFiltersOpen(true)}
-            className="p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 shadow-sm transition-transform active:scale-95"
+            className="shrink-0 p-3 rounded-2xl bg-white  border border-slate-200  text-slate-700  hover:bg-slate-50 shadow-sm transition-transform active:scale-95"
             title="Dating Preferences"
           >
             <Sliders size={18} />
@@ -418,6 +466,11 @@ export const DatingHome: React.FC = () => {
         isOpen={isFiltersOpen}
         onClose={() => setIsFiltersOpen(false)}
         onUpdated={(updated) => queryClient.setQueryData(['dating-profile'], updated)}
+      />
+
+      <DatingGuidelinesModal
+        isOpen={isGuidelinesModalOpen}
+        onClose={() => setIsGuidelinesModalOpen(false)}
       />
     </div>
   );

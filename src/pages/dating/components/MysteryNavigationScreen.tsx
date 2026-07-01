@@ -114,9 +114,9 @@ export const MysteryNavigationScreen: React.FC<MysteryNavigationScreenProps> = (
   const isCompleted = challenge.status === 'COMPLETED';
 
   return (
-    <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden p-5 space-y-5 animate-fadeIn shadow-2xl">
+    <div className="bg-slate-950 border border-surface-dim rounded-2xl overflow-hidden p-5 space-y-5 animate-fadeIn shadow-2xl">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-surface-dim pb-4">
         <div>
           <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm uppercase tracking-wider">
             <Navigation className="w-4 h-4 animate-bounce" />
@@ -134,7 +134,7 @@ export const MysteryNavigationScreen: React.FC<MysteryNavigationScreenProps> = (
 
         <div className="flex items-center gap-2 self-stretch sm:self-auto">
           {challenge.scheduled_at && (
-            <div className="flex items-center gap-1.5 text-xs text-slate-300 bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800">
+            <div className="flex items-center gap-1.5 text-xs text-text-secondary bg-surface shadow-sm px-3 py-1.5 rounded-xl border border-surface-dim">
               <Clock className="w-4 h-4 text-amber-400" />
               <span>Scheduled: {new Date(challenge.scheduled_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
             </div>
@@ -153,7 +153,7 @@ export const MysteryNavigationScreen: React.FC<MysteryNavigationScreenProps> = (
       </div>
 
       {/* Map Display */}
-      <div className="h-64 w-full rounded-2xl overflow-hidden border border-slate-800 relative shadow-inner">
+      <div className="h-64 w-full rounded-2xl overflow-hidden border border-surface-dim relative shadow-inner">
         <MapContainer
           center={venuePos}
           zoom={16}
@@ -176,7 +176,7 @@ export const MysteryNavigationScreen: React.FC<MysteryNavigationScreenProps> = (
           )}
         </MapContainer>
         
-        <div className="absolute bottom-3 left-3 z-[400] bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-700 text-[11px] text-slate-200 flex items-center gap-2 shadow-lg">
+        <div className="absolute bottom-3 left-3 z-[400] bg-surface shadow-sm backdrop-blur-md px-3 py-1.5 rounded-xl border border-surface-dim text-[11px] text-text-primary flex items-center gap-2 shadow-lg">
           <MapPin className="w-3.5 h-3.5 text-emerald-400" />
           <span>100m Geofence Active</span>
           {userPos && (
@@ -203,8 +203,8 @@ export const MysteryNavigationScreen: React.FC<MysteryNavigationScreenProps> = (
 
       {/* Checkpoint Statuses */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="bg-slate-900/60 border border-slate-800/80 p-3.5 rounded-xl flex items-center justify-between text-xs">
-          <span className="text-slate-400 font-semibold">Your Arrival Status</span>
+        <div className="bg-surface shadow-sm border border-surface-dim p-3.5 rounded-xl flex items-center justify-between text-xs">
+          <span className="text-text-secondary font-semibold">Your Arrival Status</span>
           {myArrival ? (
             <span className="text-emerald-400 font-bold flex items-center gap-1">
               <CheckCircle2 className="w-4 h-4" /> Verified Arrived
@@ -214,14 +214,14 @@ export const MysteryNavigationScreen: React.FC<MysteryNavigationScreenProps> = (
           )}
         </div>
 
-        <div className="bg-slate-900/60 border border-slate-800/80 p-3.5 rounded-xl flex items-center justify-between text-xs">
-          <span className="text-slate-400 font-semibold">Partner Arrival</span>
+        <div className="bg-surface shadow-sm border border-surface-dim p-3.5 rounded-xl flex items-center justify-between text-xs">
+          <span className="text-text-secondary font-semibold">Partner Arrival</span>
           {isInProgress || partnerArrival ? (
             <span className="text-emerald-400 font-bold flex items-center gap-1">
               <CheckCircle2 className="w-4 h-4" /> Partner Arrived
             </span>
           ) : (
-            <span className="text-slate-500 font-semibold">Waiting at venue...</span>
+            <span className="text-text-secondary font-semibold">Waiting at venue...</span>
           )}
         </div>
       </div>
@@ -244,7 +244,7 @@ export const MysteryNavigationScreen: React.FC<MysteryNavigationScreenProps> = (
               <button
                 onClick={() => checkInMutation.mutate(venuePos)}
                 disabled={checkInMutation.isPending}
-                className="px-3 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl transition"
+                className="px-3 py-3 bg-canvas hover:bg-slate-700 text-text-secondary font-bold text-xs rounded-xl transition"
                 title="Simulate GPS check-in at exact venue coordinates for demonstration"
               >
                 Demo GPS Check-In

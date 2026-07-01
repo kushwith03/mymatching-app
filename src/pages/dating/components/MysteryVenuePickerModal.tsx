@@ -75,16 +75,16 @@ export const MysteryVenuePickerModal: React.FC<MysteryVenuePickerModalProps> = (
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn">
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+      <div className="bg-surface shadow-sm border border-surface-dim rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="p-5 bg-gradient-to-r from-emerald-950 to-slate-900 border-b border-slate-800 flex items-center justify-between">
+        <div className="p-5 bg-gradient-to-r from-emerald-950 to-slate-900 border-b border-surface-dim flex items-center justify-between">
           <div className="flex items-center gap-2 text-white font-bold text-base">
             <MapPin className="w-5 h-5 text-emerald-400" />
             Set Meeting Point & Schedule
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white transition p-1 rounded-lg bg-slate-800/50"
+            className="text-text-secondary hover:text-white transition p-1 rounded-lg bg-canvas"
           >
             <X className="w-5 h-5" />
           </button>
@@ -93,7 +93,7 @@ export const MysteryVenuePickerModal: React.FC<MysteryVenuePickerModalProps> = (
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5 flex-1">
           {/* Popular Suggestions */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+            <label className="text-xs font-bold text-text-secondary flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
               Quick Pick Verified Trust Venues
             </label>
@@ -106,7 +106,7 @@ export const MysteryVenuePickerModal: React.FC<MysteryVenuePickerModalProps> = (
                   className={`text-left p-2.5 rounded-xl border text-xs transition flex items-center justify-between ${
                     venueName === v.name
                       ? 'bg-emerald-950/80 border-emerald-500 text-emerald-300 font-semibold'
-                      : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700'
+                      : 'bg-slate-950/60 border-surface-dim text-text-secondary hover:border-surface-dim'
                   }`}
                 >
                   <span className="truncate">{v.name}</span>
@@ -118,26 +118,26 @@ export const MysteryVenuePickerModal: React.FC<MysteryVenuePickerModalProps> = (
 
           {/* Custom Venue Name */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-300">Venue / Landmark Name</label>
+            <label className="text-xs font-bold text-text-secondary">Venue / Landmark Name</label>
             <input
               type="text"
               value={venueName}
               onChange={(e) => setVenueName(e.target.value)}
               placeholder="e.g. Starbucks Koramangala, Table 4"
               required
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition"
+              className="w-full bg-slate-950 border border-surface-dim rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition"
             />
           </div>
 
           {/* Interactive Map */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-300 flex items-center justify-between">
+            <label className="text-xs font-bold text-text-secondary flex items-center justify-between">
               <span>Pin Meeting Coordinates on Map</span>
-              <span className="text-[10px] font-mono text-slate-500">
+              <span className="text-[10px] font-mono text-text-secondary">
                 {position[0].toFixed(4)}, {position[1].toFixed(4)}
               </span>
             </label>
-            <div className="h-48 w-full rounded-2xl overflow-hidden border border-slate-800 shadow-inner">
+            <div className="h-48 w-full rounded-2xl overflow-hidden border border-surface-dim shadow-inner">
               <MapContainer center={position} zoom={13} style={{ height: '100%', width: '100%' }}>
                 <TileLayer
                   attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -146,13 +146,13 @@ export const MysteryVenuePickerModal: React.FC<MysteryVenuePickerModalProps> = (
                 <LocationSelector position={position} setPosition={setPosition} />
               </MapContainer>
             </div>
-            <p className="text-[11px] text-slate-500 italic">Click anywhere on the map to place the meeting marker.</p>
+            <p className="text-[11px] text-text-secondary italic">Click anywhere on the map to place the meeting marker.</p>
           </div>
 
           {/* Schedule Date & Time */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-300 flex items-center gap-1">
+              <label className="text-xs font-bold text-text-secondary flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-amber-400" />
                 Meetup Date
               </label>
@@ -160,11 +160,11 @@ export const MysteryVenuePickerModal: React.FC<MysteryVenuePickerModalProps> = (
                 type="date"
                 value={scheduledDate}
                 onChange={(e) => setScheduledDate(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition"
+                className="w-full bg-slate-950 border border-surface-dim rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-300 flex items-center gap-1">
+              <label className="text-xs font-bold text-text-secondary flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5 text-blue-400" />
                 Meetup Time
               </label>
@@ -172,7 +172,7 @@ export const MysteryVenuePickerModal: React.FC<MysteryVenuePickerModalProps> = (
                 type="time"
                 value={scheduledTime}
                 onChange={(e) => setScheduledTime(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition"
+                className="w-full bg-slate-950 border border-surface-dim rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition"
               />
             </div>
           </div>
@@ -182,7 +182,7 @@ export const MysteryVenuePickerModal: React.FC<MysteryVenuePickerModalProps> = (
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl transition"
+              className="flex-1 px-4 py-2.5 bg-canvas hover:bg-slate-700 text-text-secondary font-bold text-xs rounded-xl transition"
             >
               Cancel
             </button>
