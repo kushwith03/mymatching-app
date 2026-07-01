@@ -28,6 +28,7 @@ import { MatchScreen } from "./components/MatchScreen";
 import { FiltersModal } from "./components/FiltersModal";
 import { DatingChatScreen } from "./components/DatingChatScreen";
 import { MysteryChallengeScreen } from "./components/MysteryChallengeScreen";
+import { DatingGuidelinesModal } from "./components/DatingGuidelinesModal";
 
 export const DatingHome: React.FC = () => {
   const queryClient = useQueryClient();
@@ -81,6 +82,7 @@ export const DatingHome: React.FC = () => {
 
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const [isGuidelinesModalOpen, setIsGuidelinesModalOpen] = useState(false);
 
   const { data: unreadCount = 0 } = useQuery({
     queryKey: ["dating-unread-count"],
@@ -313,6 +315,13 @@ export const DatingHome: React.FC = () => {
                   <div className="flex items-center gap-2.5 text-slate-700  font-semibold">
                     <ShieldCheck size={16} className={guidelinesAccepted ? "text-emerald-600 " : "text-text-secondary"} />
                     <span>Accept Dating Community Guidelines</span>
+                    <button
+                      type="button"
+                      onClick={() => setIsGuidelinesModalOpen(true)}
+                      className="text-[#064E3B] underline hover:text-emerald-700 ml-1"
+                    >
+                      (View Draft)
+                    </button>
                   </div>
                   <button
                     type="button"
@@ -457,6 +466,11 @@ export const DatingHome: React.FC = () => {
         isOpen={isFiltersOpen}
         onClose={() => setIsFiltersOpen(false)}
         onUpdated={(updated) => queryClient.setQueryData(['dating-profile'], updated)}
+      />
+
+      <DatingGuidelinesModal
+        isOpen={isGuidelinesModalOpen}
+        onClose={() => setIsGuidelinesModalOpen(false)}
       />
     </div>
   );
