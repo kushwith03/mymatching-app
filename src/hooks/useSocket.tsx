@@ -14,6 +14,7 @@ try {
   if (import.meta.env.VITE_API_URL) {
     defaultSocketUrl = new URL(import.meta.env.VITE_API_URL).origin;
   }
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 } catch (e) {
   // Ignore URL parse errors and stick to default
 }

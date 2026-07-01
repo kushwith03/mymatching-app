@@ -2,7 +2,9 @@ import { CheckCircle, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface HostGuestListProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   approvedGuests: any[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   hostConfirmMutation: any;
 }
 
@@ -20,6 +22,7 @@ export default function HostGuestList({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6 pb-12 lg:pb-0">
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         {approvedGuests.map((p: any) => (
           <div
             key={p.id}

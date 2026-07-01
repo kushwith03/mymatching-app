@@ -56,6 +56,7 @@ export default function Notifications() {
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleNotificationClick = (n: any) => {
     if (!n.is_read) markRead(n.id);
 

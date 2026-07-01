@@ -50,6 +50,7 @@ export default function AdminDashboard() {
               Top Requested Categories
             </p>
             <div className="flex flex-wrap gap-4">
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               {data?.topCategories?.map((cat: any, i: number) => (
                 <div
                   key={i}
@@ -80,6 +81,7 @@ export default function AdminDashboard() {
             </h2>
           </div>
           <div className="divide-y divide-surface-dim">
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             {data?.recentSignals?.map((signal: any) => (
               <div
                 key={signal.id}

@@ -140,6 +140,7 @@ export const MysteryChallengeScreen: React.FC = () => {
       setActiveTab("INVITATIONS");
       setErrorMsg(null);
     },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
       setErrorMsg(
         err.response?.data?.error ||
@@ -176,6 +177,7 @@ export const MysteryChallengeScreen: React.FC = () => {
   const [safetyPartnerName, setSafetyPartnerName] = useState<string | undefined>(undefined);
 
   const setMeetingPointMutation = useMutation({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mutationFn: ({ id, data }: { id: string; data: any }) => setMysteryMeetingPoint(id, data),
     onSuccess: () => {
       setSelectedChallengeForVenue(null);

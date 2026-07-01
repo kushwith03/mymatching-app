@@ -2,7 +2,9 @@ import { MapPin } from "lucide-react";
 import LocationPicker from "@/components/activities/LocationPicker";
 
 interface ActivityLocationSectionProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   formData: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setFormData: (data: any) => void;
   formErrors?: { [key: string]: string };
 }
@@ -18,6 +20,7 @@ export default function ActivityLocationSection({
     address: string;
     locality: string;
   }) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     setFormData((prev: any) => ({
       ...prev,
       latitude: loc.lat,

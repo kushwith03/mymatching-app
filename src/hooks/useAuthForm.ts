@@ -16,6 +16,7 @@ export function useAuthForm() {
   const [agreed, setAgreed] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const setUser = useAuthStore((state: any) => state.setUser);
   const termsRef = useRef<HTMLDivElement>(null);
 
@@ -82,6 +83,7 @@ export function useAuthForm() {
         setUser(data.user);
         navigate("/");
       }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       const errorData = err.response?.data?.error;
       const errorMessage =

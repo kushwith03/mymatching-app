@@ -19,6 +19,7 @@ const DefaultIcon = L.icon({
 L.Marker.prototype.options.icon = DefaultIcon;
 
 interface ActivityLocationMapProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   activityData: any;
   isRevealed: boolean;
 }

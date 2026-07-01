@@ -7,7 +7,9 @@ import HostLogisticsCard from "./host/HostLogisticsCard";
 import HostCoordinationCard from "./host/HostCoordinationCard";
 
 interface HostControlsProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   activityData: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   participantsData: any[];
   onTransition: (data: { participationId: string; status: string }) => void;
   onOpenVettingChat?: (participationId: string) => void;

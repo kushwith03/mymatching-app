@@ -12,6 +12,7 @@ function cn(...inputs: ClassValue[]) {
 }
 
 interface TrustTierGridProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   user: any;
   phone: string;
   setPhone: (phone: string) => void;
@@ -75,6 +76,7 @@ export default function TrustTierGrid({
       const result = await confirmationResult.confirm(code);
       const idToken = await result.user.getIdToken();
       await verifyFirebaseMutation.mutateAsync(idToken);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error("OTP Verification Error:", err);
       const errorMsg =

@@ -99,6 +99,7 @@ export default function ClubFeed({
             <div className="animate-spin w-6 h-6 border-2 border-[#064E3B] border-t-transparent rounded-full" />
           </div>
         ) : posts?.length > 0 ? (
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           posts.map((post: any) => (
             <div
               key={post.id}

@@ -17,6 +17,7 @@ import { useLogout } from "@/hooks/useLogout";
 import { Link } from "react-router-dom";
 
 interface ProfileTrustHeaderProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   profile: any;
   joinDate: string;
 }

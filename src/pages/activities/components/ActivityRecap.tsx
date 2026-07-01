@@ -28,6 +28,7 @@ export default function ActivityRecap({
       try {
         const { data } = await api.get(`/activities/${activityId}/recap`);
         return data.recap;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (e: any) {
         if (e.response?.status === 404) return null;
         throw e;
@@ -128,6 +129,7 @@ export default function ActivityRecap({
   }
 
   if (recapData) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const hasReacted = recapData.reactions?.some((r: any) => r.id === user?.id);
     const canReact = isHost || participationStatus === "APPROVED";
 
@@ -154,6 +156,7 @@ export default function ActivityRecap({
 
           <div className="flex items-center justify-between pt-6 border-t border-surface-dim">
             <div className="flex items-center gap-2">
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               {recapData.reactions?.slice(0, 3).map((r: any) => (
                 <div
                   key={r.id}

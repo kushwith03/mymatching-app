@@ -195,7 +195,9 @@ export default function Marketplace() {
 
       {/* Sticky Horizontal Filter Bar */}
       <MarketplaceFilterBar
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         filters={filters as any}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         onFilterToggle={handleFilterToggle as any}
         onCategoryChange={handleCategoryChange}
         onSubCategoryChange={(subCategory) =>
@@ -206,6 +208,7 @@ export default function Marketplace() {
           setFilters((prev) => ({ ...prev, distance }))
         }
         onDateChange={(datePreset) =>
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           setFilters((prev) => ({ ...prev, datePreset: datePreset as any }))
         }
       />

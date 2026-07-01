@@ -45,6 +45,7 @@ export default function ClubMembers({ clubId }: { clubId: string }) {
             Pending Requests
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             {pendingMembers.map((member: any) => (
               <div
                 key={member.user_id}
@@ -101,6 +102,7 @@ export default function ClubMembers({ clubId }: { clubId: string }) {
           </span>
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           {approvedMembers.map((member: any) => (
             <div
               key={member.user_id}

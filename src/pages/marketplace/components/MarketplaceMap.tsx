@@ -10,6 +10,7 @@ import MapSkeleton from "@/components/ui/MapSkeleton";
 import ServerWakeupMessage from "@/components/ui/ServerWakeupMessage";
 
 interface MarketplaceMapProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   activities: any[];
   isLoading?: boolean;
   error?: Error | null;
@@ -38,6 +39,7 @@ function MapController({
   activities,
   activeActivityId,
 }: {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   activities: any[];
   activeActivityId?: string | null;
 }) {

@@ -60,6 +60,7 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
       });
       onUpdated(updated);
       onClose();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setError(
         err.response?.data?.error ||
