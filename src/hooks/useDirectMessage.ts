@@ -75,7 +75,6 @@ export function useDirectMessage(roomId: string | undefined) {
     onSuccess: () => {
       setNewMessage("");
       setReplyTo(null);
-      queryClient.invalidateQueries({ queryKey: ["dm-messages", roomId] });
     },
   });
 
@@ -84,7 +83,6 @@ export function useDirectMessage(roomId: string | undefined) {
       await api.delete(`/dms/${roomId}/messages/${msgId}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["dm-messages", roomId] });
       setActiveMenuId(null);
     },
   });
@@ -97,7 +95,6 @@ export function useDirectMessage(roomId: string | undefined) {
     onSuccess: () => {
       setNewMessage("");
       setEditingMessageId(null);
-      queryClient.invalidateQueries({ queryKey: ["dm-messages", roomId] });
     },
   });
 

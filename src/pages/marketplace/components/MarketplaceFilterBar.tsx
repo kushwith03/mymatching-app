@@ -10,6 +10,7 @@ import {
   Star,
   TrendingUp,
   Check,
+  ChevronDown,
 } from "lucide-react";
 import MarketplaceFilterDrawer from "./MarketplaceFilterDrawer";
 
@@ -184,6 +185,7 @@ export default function MarketplaceFilterBar({
                     className={isRadiusOpen || filters.distance < 20000000 ? "text-primary" : "text-gray-400"}
                   />
                   {currentRadiusLabel}
+                  <ChevronDown size={14} className={cn("transition-transform ml-0.5", isRadiusOpen && "rotate-180")} />
                 </button>
                 {isRadiusOpen &&
               createPortal(
@@ -226,6 +228,7 @@ export default function MarketplaceFilterBar({
               )}
             >
               {currentDateLabel}
+              <ChevronDown size={14} className={cn("transition-transform ml-0.5", isDateOpen && "rotate-180")} />
             </button>
             {isDateOpen &&
               createPortal(
@@ -288,6 +291,7 @@ export default function MarketplaceFilterBar({
               )}
             >
               {currentCategoryLabel}
+              <ChevronDown size={14} className={cn("transition-transform ml-0.5", isCategoryOpen && "rotate-180")} />
             </button>
             {isCategoryOpen &&
               createPortal(

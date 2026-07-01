@@ -40,10 +40,10 @@ export const useAuthStore = create<AuthState>()(
       logout: async () => {
         try {
           await api.post("/auth/logout");
+          set({ user: null });
         } catch (error) {
           console.error("Logout API failed", error);
         }
-        set({ user: null });
       },
     }),
     {

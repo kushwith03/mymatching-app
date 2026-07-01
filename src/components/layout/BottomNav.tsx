@@ -10,6 +10,8 @@ import { Link, useLocation } from "react-router-dom";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useAuthStore } from "@/store/authStore";
+import { useNotifications } from "@/hooks/useNotifications";
+import { useMyScheduleCounts } from "@/hooks/useMySchedule";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -18,9 +20,11 @@ function cn(...inputs: ClassValue[]) {
 export const BottomNav = () => {
   const location = useLocation();
   const { user } = useAuthStore();
+  const { unreadCount } = useNotifications();
+  const { data: scheduleCounts } = useMyScheduleCounts();
 
   const navItems = [
-    { icon: LayoutGrid, label: "Explore", path: "/" },
+    { icon: LayoutGrid, label: "Explore", path: "/", badge: scheduleCounts?.pending },
     ...(user
       ? [
           { icon: Heart, label: "Dating", path: "/dating" },
@@ -33,7 +37,7 @@ export const BottomNav = () => {
           { icon: MessageSquare, label: "Chat", path: "/messages" },
           {
             icon: () => (
-              <div className={cn("w-6 h-6 rounded-full overflow-hidden flex items-center justify-center", location.pathname.startsWith("/profile") ? "ring-2 ring-primary ring-offset-1 ring-offset-surface" : "border border-surface-dim")}>
+              <div className={cn("w-6 h-6 rounded-full overflow-hidden flex items-center justify-center relative", location.pathname.startsWith("/profile") ? "ring-2 ring-primary ring-offset-1 ring-offset-surface" : "border border-surface-dim")}>
                 {user.profile_photo_url ? (
                   <img src={user.profile_photo_url} alt="Profile" className="w-full h-full object-cover" />
                 ) : (
@@ -44,6 +48,7 @@ export const BottomNav = () => {
             label: "Profile",
             path: user.username ? `/profile/${user.username}` : "/profile",
             isProfile: true,
+            badge: unreadCount,
           },
         ]
       : [{ icon: ShieldCheck, label: "Login", path: "/auth/login" }]),
@@ -81,6 +86,11 @@ export const BottomNav = () => {
                   strokeWidth={isActive ? 2 : 1.5}
                   className={cn(isActive && "drop-shadow-sm")}
                 />
+              )}
+              {item.badge !== undefined && item.badge > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-destructive-red text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-sm z-10">
+                  {item.badge > 9 ? "9+" : item.badge}
+                </span>
               )}
             </div>
             {!item.isCreate && (
