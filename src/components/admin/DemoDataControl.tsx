@@ -37,7 +37,7 @@ export default function DemoDataControl() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-[9999]">
+    <div className="fixed bottom-24 lg:bottom-6 right-6 z-[9999]">
       {isOpen && (
         <div className="absolute bottom-16 right-0 mb-2 w-64 bg-white p-4 rounded-lg shadow-2xl border border-trust-green/20">
           <h3 className="text-xs font-black text-trust-green uppercase tracking-widest mb-4">

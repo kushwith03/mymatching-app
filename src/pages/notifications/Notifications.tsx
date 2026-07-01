@@ -11,6 +11,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 import NotificationSkeleton from "./components/NotificationSkeleton";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -29,9 +30,16 @@ function formatRelativeTime(date: Date) {
 }
 
 export default function Notifications() {
-  const { notifications, isLoading, markRead, markAllRead } =
+  const { notifications, isLoading, unreadCount, markRead, markAllRead, markAllAsSeen } =
     useNotifications();
   const navigate = useNavigate();
+
+  // Mark all notifications as seen when opening the page
+  useEffect(() => {
+    if (unreadCount > 0) {
+      markAllAsSeen();
+    }
+  }, [unreadCount, markAllAsSeen]);
 
   const getIcon = (type: string) => {
     switch (type) {

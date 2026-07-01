@@ -4,9 +4,10 @@ import { Sidebar } from "./Sidebar";
 import { BottomNav } from "./BottomNav";
 import { FeedbackModal } from "../feedback/FeedbackModal";
 import { NotificationToast } from "../notifications/NotificationToast";
-import { Search, Plus, User } from "lucide-react";
-import { useAuthStore } from "@/store/authStore";
+import { Search, Bell } from "lucide-react";
 import DemoDataControl from "../admin/DemoDataControl";
+import { MobileMenu } from "./MobileMenu";
+import { useNotifications } from "@/hooks/useNotifications";
 
 import { useUser } from "@/hooks/useUser";
 
@@ -15,7 +16,7 @@ export const AppLayout = () => {
   const [searchParams] = useSearchParams();
   const [searchValue, setSearchValue] = useState(searchParams.get("q") || "");
   const debounceTimerRef = useRef<any>(null);
-  const { user } = useAuthStore();
+  const { unreadCount } = useNotifications();
 
   // Silently fetch user profile on app load to sync OAuth logins
   useUser();
@@ -56,21 +57,10 @@ export const AppLayout = () => {
       <main className="flex-1 flex flex-col min-w-0 pb-[64px] lg:pb-0 relative">
         {/* Content Header: Mobile Only (Desktop moved to Sidebar) */}
         <header className="lg:hidden h-14 bg-surface/95 backdrop-blur-md border-b border-surface-dim flex items-center justify-between px-4 z-10 shrink-0 sticky top-0 shadow-sm">
-          {/* Mobile Logo & Profile */}
-          <div className="flex items-center gap-3">
-            <Link
-              to={user?.username ? `/profile/${user.username}` : "/profile"}
-              className="w-8 h-8 rounded-full bg-canvas border border-surface-dim flex items-center justify-center text-primary overflow-hidden shadow-sm"
-            >
-              {user?.profile_photo_url ? (
-                <img
-                  src={user.profile_photo_url}
-                  alt=""
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <User size={18} />
-              )}
+          {/* Mobile Logo */}
+          <div className="flex items-center gap-2">
+            <Link to="/" className="w-8 h-8 flex items-center justify-center">
+              <img src="/favicon.svg" alt="Logo" className="w-7 h-7 drop-shadow-sm" />
             </Link>
           </div>
 
@@ -89,14 +79,20 @@ export const AppLayout = () => {
             />
           </div>
 
-          {/* Actions: Icon-only on Mobile */}
-          <div className="flex items-center">
+          {/* Actions: Notifications & Menu */}
+          <div className="flex items-center gap-1">
             <Link
-              to="/activities/create"
-              className="flex items-center justify-center w-8 h-8 bg-primary text-white rounded-full hover:bg-primary-hover transition-all shadow-sm"
+              to="/notifications"
+              className="p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover rounded-full transition-colors relative"
             >
-              <Plus size={18} />
+              <Bell size={22} />
+              {unreadCount > 0 && (
+                <span className="absolute top-1 right-1 bg-destructive-red text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-sm">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
             </Link>
+            <MobileMenu />
           </div>
         </header>
 
