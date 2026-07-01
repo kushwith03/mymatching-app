@@ -7,7 +7,7 @@ export const reportError = (
   error?: unknown,
   context?: Record<string, any>,
 ) => {
-  // eslint-disable-next-line no-console
+   
   console.error(`[Error Report] ${message}`, error, context || "");
 
   // TODO: Integrate with Sentry or similar observability tool
