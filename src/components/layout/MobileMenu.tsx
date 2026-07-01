@@ -9,7 +9,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
-import api from "@/lib/api";
+
 
 export const MobileMenu = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -17,14 +17,9 @@ export const MobileMenu = () => {
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    try {
-      await api.post("/auth/logout");
-      logout();
-      setIsOpen(false);
-      navigate("/auth/login");
-    } catch (error) {
-      console.error("Logout failed", error);
-    }
+    await logout();
+    setIsOpen(false);
+    navigate("/auth/login");
   };
 
   const navItems = [

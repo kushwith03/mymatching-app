@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { ChevronLeft, User, Phone, Video } from "lucide-react";
-import { useState } from "react";
 
 interface DirectMessageHeaderProps {
   otherUserName: string;
@@ -13,21 +12,13 @@ export default function DirectMessageHeader({
   otherUserUsername,
   otherUserAvatar,
 }: DirectMessageHeaderProps) {
-  const [showToast, setShowToast] = useState(false);
-
   const handleCallClick = () => {
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 3000);
+    // Calling functionality to be implemented
   };
 
   return (
     <>
-      {/* Toast Popup */}
-      {showToast && (
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 z-50 bg-[#064E3B] text-white px-6 py-3 rounded-full shadow-lg text-sm font-medium animate-in fade-in slide-in-from-top-4">
-          Our developers are working on it, it will be available soon
-        </div>
-      )}
+
 
       <header className="px-6 py-4 bg-white border-b border-[#E5E7EB] flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-4">

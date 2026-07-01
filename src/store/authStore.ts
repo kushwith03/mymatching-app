@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import api from "@/lib/api";
 
 interface User {
   id: string;
@@ -36,7 +37,14 @@ export const useAuthStore = create<AuthState>()(
     (set) => ({
       user: null,
       setUser: (user) => set({ user }),
-      logout: () => set({ user: null }),
+      logout: async () => {
+        try {
+          await api.post("/auth/logout");
+        } catch (error) {
+          console.error("Logout API failed", error);
+        }
+        set({ user: null });
+      },
     }),
     {
       name: "auth-storage",

@@ -37,7 +37,7 @@ export function useNotifications() {
   const { data: unreadCount = 0 } = useQuery({
     queryKey: ["notifications-unread-count"],
     queryFn: async () => {
-      const { data } = await api.get("/notifications/unread-count");
+      const { data } = await api.get("/notifications/unseen-count");
       return data.count as number;
     },
     enabled: isAuthenticated,
