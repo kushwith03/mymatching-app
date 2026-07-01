@@ -382,11 +382,11 @@ export const DatingHome: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          <div className="flex bg-slate-100  p-1 rounded-2xl border border-slate-200  flex-1 sm:flex-initial">
+        <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+          <div className="flex bg-slate-100 p-1 rounded-2xl border border-slate-200 flex-1 sm:flex-initial overflow-x-auto no-scrollbar snap-x">
             <button
               onClick={() => setActiveTab("discover")}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex-1 sm:flex-initial text-center ${
+              className={`whitespace-nowrap shrink-0 snap-start px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-black transition-all flex-1 sm:flex-initial text-center ${
                 activeTab === "discover"
                   ? "bg-white  text-[#064E3B]  shadow-sm"
                   : "text-slate-600  hover:text-slate-900"
@@ -396,7 +396,7 @@ export const DatingHome: React.FC = () => {
             </button>
             <button
               onClick={() => setActiveTab("mystery")}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex-1 sm:flex-initial text-center flex items-center justify-center gap-1.5 ${
+              className={`whitespace-nowrap shrink-0 snap-start px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-black transition-all flex-1 sm:flex-initial text-center flex items-center justify-center gap-1.5 ${
                 activeTab === "mystery"
                   ? "bg-white  text-[#064E3B]  shadow-sm"
                   : "text-slate-600  hover:text-slate-900"
@@ -406,7 +406,7 @@ export const DatingHome: React.FC = () => {
             </button>
             <button
               onClick={() => setActiveTab("matches")}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex-1 sm:flex-initial text-center ${
+              className={`whitespace-nowrap shrink-0 snap-start px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-black transition-all flex-1 sm:flex-initial text-center ${
                 activeTab === "matches"
                   ? "bg-white  text-[#064E3B]  shadow-sm"
                   : "text-slate-600  hover:text-slate-900"
@@ -419,7 +419,7 @@ export const DatingHome: React.FC = () => {
                 setSelectedRoomId(null);
                 setActiveTab("messages");
               }}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex-1 sm:flex-initial text-center relative flex items-center justify-center gap-1.5 ${
+              className={`whitespace-nowrap shrink-0 snap-start px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-black transition-all flex-1 sm:flex-initial text-center relative flex items-center justify-center gap-1.5 ${
                 activeTab === "messages"
                   ? "bg-white  text-[#064E3B]  shadow-sm"
                   : "text-slate-600  hover:text-slate-900"
@@ -427,7 +427,7 @@ export const DatingHome: React.FC = () => {
             >
               <MessageCircle size={14} /> Messages
               {unreadCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 font-black text-[10px] flex items-center justify-center shadow">
+                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 font-black text-[10px] flex items-center justify-center shadow ml-1">
                   {unreadCount}
                 </span>
               )}
@@ -436,7 +436,7 @@ export const DatingHome: React.FC = () => {
 
           <button
             onClick={() => setIsFiltersOpen(true)}
-            className="p-3 rounded-2xl bg-white  border border-slate-200  text-slate-700  hover:bg-slate-50 shadow-sm transition-transform active:scale-95"
+            className="shrink-0 p-3 rounded-2xl bg-white  border border-slate-200  text-slate-700  hover:bg-slate-50 shadow-sm transition-transform active:scale-95"
             title="Dating Preferences"
           >
             <Sliders size={18} />
