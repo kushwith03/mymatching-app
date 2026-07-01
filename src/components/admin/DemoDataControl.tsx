@@ -16,7 +16,8 @@ export default function DemoDataControl() {
     try {
       const res = await api.post("/demo/generate");
       setMessage(`Success: Created ${res.data.activitiesCount} activities.`);
-    } catch (err: unknown) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
       setMessage(`Error: ${err.response?.data?.error || err.message}`);
     } finally {
       setLoading(false);
@@ -29,7 +30,8 @@ export default function DemoDataControl() {
     try {
       await api.post("/demo/remove");
       setMessage("Success: Demo data removed.");
-    } catch (err: unknown) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
       setMessage(`Error: ${err.response?.data?.error || err.message}`);
     } finally {
       setLoading(false);

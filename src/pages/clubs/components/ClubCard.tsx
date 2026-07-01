@@ -4,7 +4,8 @@ import { Shield, Users, Check, ArrowRight } from "lucide-react";
 import { useJoinClubFlow } from "@/hooks/useClubFlows";
 
 interface ClubCardProps {
-  club: unknown;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  club: any;
   isMember: boolean;
   isLoggedIn: boolean;
 }

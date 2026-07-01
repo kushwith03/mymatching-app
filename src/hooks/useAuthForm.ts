@@ -16,7 +16,8 @@ export function useAuthForm() {
   const [agreed, setAgreed] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const setUser = useAuthStore((state: { setUser?: unknown }) => state.setUser);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const setUser = useAuthStore((state: any) => state.setUser);
   const termsRef = useRef<HTMLDivElement>(null);
 
   const AVAILABLE_INTERESTS = [
@@ -82,7 +83,8 @@ export function useAuthForm() {
         setUser(data.user);
         navigate("/");
       }
-    } catch (err: unknown) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
       const errorData = err.response?.data?.error;
       const errorMessage =
         typeof errorData === "string"

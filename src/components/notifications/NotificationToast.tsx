@@ -5,7 +5,8 @@ import { useNavigate } from "react-router-dom";
 
 export function NotificationToast() {
   const { notifications } = useNotifications();
-  const [activeToast, setActiveToast] = useState<unknown>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [activeToast, setActiveToast] = useState<any>(null);
   const navigate = useNavigate();
 
   // Track IDs seen during this browser session

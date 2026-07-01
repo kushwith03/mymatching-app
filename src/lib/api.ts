@@ -28,7 +28,8 @@ api.interceptors.response.use(
       try {
         await api.post("/auth/refresh");
         return api(originalRequest);
-      } catch (refreshError: unknown) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } catch (refreshError: any) {
         // Only clear auth state if the refresh explicitly failed (e.g. 401/403),
         // not if the server is just temporarily offline (Network Error / 5xx)
         if (

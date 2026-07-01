@@ -39,7 +39,8 @@ export const PostChallengeRatingModal: React.FC<PostChallengeRatingModalProps> =
         onClose();
       }, 1500);
     },
-    onError: (err: { response?: unknown; message?: unknown }) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
       setErrorMsg(err.response?.data?.error || err.message || 'Failed to submit rating');
     },
   });

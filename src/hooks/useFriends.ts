@@ -34,7 +34,8 @@ export const useSearchUsers = (query: string) => {
         `/users/search?q=${encodeURIComponent(query)}`,
       );
       // Map properties from the global search to match FriendProfile interface
-      return response.data.users.map((u: { friendship_status?: unknown; friendship_action_user_id?: unknown }) => ({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return response.data.users.map((u: any) => ({
         ...u,
         status: u.friendship_status || null,
         friendship_action_user_id: u.friendship_action_user_id || null,

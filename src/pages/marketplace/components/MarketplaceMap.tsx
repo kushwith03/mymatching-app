@@ -10,7 +10,8 @@ import MapSkeleton from "@/components/ui/MapSkeleton";
 import ServerWakeupMessage from "@/components/ui/ServerWakeupMessage";
 
 interface MarketplaceMapProps {
-  activities: unknown[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  activities: any[];
   isLoading?: boolean;
   error?: Error | null;
   userLocation?: { lat: number; lng: number };
@@ -38,7 +39,8 @@ function MapController({
   activities,
   activeActivityId,
 }: {
-  activities: unknown[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  activities: any[];
   activeActivityId?: string | null;
 }) {
   const map = useMap();

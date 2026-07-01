@@ -3,8 +3,10 @@ import { Edit2, Loader2, Check, AlertCircle, Clock } from "lucide-react";
 import api from "@/lib/api";
 
 interface IdentityHeaderProps {
-  user: unknown;
-  setUser: (user: unknown) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  user: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setUser: (user: any) => void;
 }
 
 export default function IdentityHeader({ user, setUser }: IdentityHeaderProps) {
@@ -62,7 +64,8 @@ export default function IdentityHeader({ user, setUser }: IdentityHeaderProps) {
       setUser(data.user);
       setIsEditingName(false);
       setIsEditingUsername(false);
-    } catch (err: unknown) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
       console.error("Failed to update identity:", err);
     } finally {
       setLoading(false);

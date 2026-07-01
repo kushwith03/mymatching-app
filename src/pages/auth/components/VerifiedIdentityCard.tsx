@@ -7,7 +7,8 @@ function cn(...inputs: ClassValue[]) {
 }
 
 interface VerifiedIdentityCardProps {
-  user: unknown;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  user: any;
 }
 
 export default function VerifiedIdentityCard({

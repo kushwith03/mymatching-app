@@ -87,7 +87,8 @@ export const MysteryNavigationScreen: React.FC<MysteryNavigationScreenProps> = (
       setErrorMessage(null);
     },
 
-    onError: (err: { message?: unknown }) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
       if (err.message?.startsWith('TOO_FAR_FROM_VENUE:')) {
         const dist = err.message.split(':')[1];
         setErrorMessage(`Check-in failed: You are still ${dist} meters away. Must be within 100m perimeter.`);

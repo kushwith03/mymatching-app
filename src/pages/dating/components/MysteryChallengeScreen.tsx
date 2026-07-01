@@ -140,7 +140,8 @@ export const MysteryChallengeScreen: React.FC = () => {
       setActiveTab("INVITATIONS");
       setErrorMsg(null);
     },
-    onError: (err: { response?: unknown; message?: unknown }) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
       setErrorMsg(
         err.response?.data?.error ||
           err.message ||
@@ -176,7 +177,8 @@ export const MysteryChallengeScreen: React.FC = () => {
   const [safetyPartnerName, setSafetyPartnerName] = useState<string | undefined>(undefined);
 
   const setMeetingPointMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) => setMysteryMeetingPoint(id, data),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    mutationFn: ({ id, data }: { id: string; data: any }) => setMysteryMeetingPoint(id, data),
     onSuccess: () => {
       setSelectedChallengeForVenue(null);
       queryClient.invalidateQueries({ queryKey: ["mysteryHistory"] });

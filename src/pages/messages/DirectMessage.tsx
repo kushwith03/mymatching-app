@@ -31,10 +31,13 @@ export default function DirectMessage() {
     // Join the room for this DM
     socket.emit("join_room", roomId);
 
-    const handleNewMessage = (msg: { id?: unknown }) => {
-      queryClient.setQueryData(["dm-messages", roomId], (old: { find?: unknown }) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const handleNewMessage = (msg: any) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      queryClient.setQueryData(["dm-messages", roomId], (old: any) => {
         if (!old) return [msg];
-        if (old.find((m: { id?: unknown }) => m.id === msg.id)) return old;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        if (old.find((m: any) => m.id === msg.id)) return old;
         return [...old, msg];
       });
     };
@@ -98,7 +101,7 @@ export default function DirectMessage() {
       </header>
 
       <div className="flex-1 p-6 space-y-4 overflow-y-auto custom-scrollbar flex flex-col justify-end max-w-3xl mx-auto w-full">
-        {messages.map((msg: { user_id?: unknown; id?: unknown; profile_photo_url?: unknown; content?: unknown; created_at?: unknown }) => {
+        {messages.map((msg: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => {
           const isMine = msg.user_id === user?.id;
           return (
             <div

@@ -435,7 +435,8 @@ export default function MarketplaceFilterBar({
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
         filters={filters}
-        onFilterToggle={onFilterToggle as unknown}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        onFilterToggle={onFilterToggle as any}
         onDistanceChange={onDistanceChange}
         onSortChange={onSortChange}
         RADIUS_OPTIONS={RADIUS_OPTIONS}

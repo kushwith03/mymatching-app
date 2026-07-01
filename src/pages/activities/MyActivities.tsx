@@ -48,7 +48,8 @@ export default function MyActivities() {
           {tabs.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as unknown)}
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              onClick={() => setActiveTab(tab.id as any)}
               className={cn(
                 "flex items-center gap-3 px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all shrink-0 border",
                 activeTab === tab.id
@@ -91,7 +92,8 @@ export default function MyActivities() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                   {listData?.pages.map((page) =>
                     (page.activities || page.participations || []).map(
-                      (activity: { id?: unknown }) => (
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                      (activity: any) => (
                         <ScheduleCard
                           key={activity.id}
                           activity={activity}

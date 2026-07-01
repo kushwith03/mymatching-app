@@ -9,7 +9,8 @@ import {
 import { useNavigate } from "react-router-dom";
 
 interface ClubProfileHeaderProps {
-  club: unknown;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  club: any;
   handleJoin: () => void;
   isJoinPending: boolean;
 }

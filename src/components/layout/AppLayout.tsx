@@ -14,7 +14,8 @@ export const AppLayout = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [searchValue, setSearchValue] = useState(searchParams.get("q") || "");
-  const debounceTimerRef = useRef<unknown>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const debounceTimerRef = useRef<any>(null);
   const { user } = useAuthStore();
 
   // Silently fetch user profile on app load to sync OAuth logins
@@ -26,7 +27,8 @@ export const AppLayout = () => {
     if (q !== searchValue) {
       setSearchValue(q);
     }
-  }, [searchParams, searchValue]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const handleSearch = (val: string) => {
     setSearchValue(val);

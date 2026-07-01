@@ -4,9 +4,11 @@ export function useFilteredClubMembers(clubId: string) {
   const { data: members, isLoading, error } = useClubMembers(clubId);
 
   const pendingMembers =
-    members?.filter((m: { status?: unknown }) => m.status === "PENDING") || [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    members?.filter((m: any) => m.status === "PENDING") || [];
   const approvedMembers =
-    members?.filter((m: { status?: unknown }) => m.status === "APPROVED") || [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    members?.filter((m: any) => m.status === "APPROVED") || [];
 
   return {
     pendingMembers,

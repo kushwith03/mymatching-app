@@ -19,7 +19,8 @@ export default function DiscoverClubs() {
   const isLoading = activeTab === "explore" ? isLoadingAll : isLoadingMy;
 
   const isMember = (clubId: string) => {
-    return myClubs?.some((c: { id?: unknown }) => c.id === clubId) ?? false;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return myClubs?.some((c: any) => c.id === clubId) ?? false;
   };
 
   return (
@@ -92,7 +93,7 @@ export default function DiscoverClubs() {
         </div>
       ) : clubsToDisplay && clubsToDisplay.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {clubsToDisplay.map((club: { id?: unknown }) => {
+          {clubsToDisplay.map((club: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => {
             const joined = isMember(club.id);
             return (
               <ClubCard

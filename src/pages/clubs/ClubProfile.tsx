@@ -50,7 +50,8 @@ export default function ClubProfile() {
             ].map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as unknown)}
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                onClick={() => setActiveTab(tab.id as any)}
                 className={`
                   whitespace-nowrap py-4 px-1 border-b-2 font-bold text-sm flex items-center gap-2 transition-colors
                   ${

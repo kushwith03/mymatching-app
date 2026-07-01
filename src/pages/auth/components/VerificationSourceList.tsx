@@ -7,7 +7,8 @@ function cn(...inputs: ClassValue[]) {
 }
 
 interface VerificationSourceListProps {
-  user: unknown;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  user: any;
   onConnectGoogle: () => void;
   onStartAadhaar: () => void;
   onStartPhoneVerification?: () => void;

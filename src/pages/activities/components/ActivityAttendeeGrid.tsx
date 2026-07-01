@@ -1,7 +1,8 @@
 import { Users } from "lucide-react";
 
 interface ActivityAttendeeGridProps {
-  approvedParticipants: unknown[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  approvedParticipants: any[];
 }
 
 export default function ActivityAttendeeGrid({
@@ -17,7 +18,8 @@ export default function ActivityAttendeeGrid({
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 lg:gap-6">
         {approvedParticipants.length > 0 ? (
-          approvedParticipants.map((p: { id?: unknown; user_display_name?: unknown }) => (
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          approvedParticipants.map((p: any) => (
             <div
               key={p.id}
               className="bg-white border border-[#E5E7EB] rounded-xl lg:rounded-2xl p-4 flex items-center gap-3 lg:gap-4 shadow-soft hover:border-[#064E3B]/20 transition-all group"

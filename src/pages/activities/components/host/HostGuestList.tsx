@@ -2,8 +2,10 @@ import { CheckCircle, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface HostGuestListProps {
-  approvedGuests: unknown[];
-  hostConfirmMutation: unknown;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  approvedGuests: any[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  hostConfirmMutation: any;
 }
 
 export default function HostGuestList({
@@ -20,7 +22,7 @@ export default function HostGuestList({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6 pb-12 lg:pb-0">
-        {approvedGuests.map((p: { id?: unknown; username?: unknown; display_name?: unknown; attendance_status?: unknown }) => (
+        {approvedGuests.map((p: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => (
           <div
             key={p.id}
             className="bg-white border border-[#E5E7EB] rounded-[24px] lg:rounded-[32px] p-5 lg:p-6 shadow-soft flex items-center justify-between group hover:border-[#064E3B]/20 transition-all"

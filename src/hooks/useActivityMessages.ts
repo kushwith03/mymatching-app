@@ -64,7 +64,8 @@ export function useActivityMessages(activityId: string, enabled: boolean) {
       socket.off("new_message", handleNewMessage);
       socket.emit("leave_room", roomName);
     };
-  }, [socket, activityId, enabled, queryClient, data?.roomId]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [socket, activityId, enabled, queryClient]);
 
   const postMutation = useMutation({
     mutationFn: async ({

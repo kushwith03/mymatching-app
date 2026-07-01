@@ -5,7 +5,8 @@ export function useEligibleClubsForHosting() {
 
   const eligibleClubs =
     myClubs?.filter(
-      (c: { my_role?: unknown }) => c.my_role === "OWNER" || c.my_role === "ADMIN",
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (c: any) => c.my_role === "OWNER" || c.my_role === "ADMIN",
     ) || [];
 
   return {

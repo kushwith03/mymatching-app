@@ -2,8 +2,10 @@ import { Clock } from "lucide-react";
 import DateTimePicker from "@/components/ui/DateTimePicker";
 
 interface ActivityTimingSectionProps {
-  formData: Record<string, unknown>;
-  setFormData: (data: Record<string, unknown>) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  formData: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setFormData: (data: any) => void;
   formErrors?: { [key: string]: string };
 }
 

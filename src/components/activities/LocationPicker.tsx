@@ -42,7 +42,8 @@ function LocationMarker({
 }: {
   position: [number, number];
   setPosition: (p: [number, number]) => void;
-  onLocationSelect: unknown;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onLocationSelect: any;
 }) {
   useMapEvents({
     click(e) {

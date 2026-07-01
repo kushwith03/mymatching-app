@@ -62,7 +62,8 @@ export default function AadhaarVerificationModal({
       queryClient.invalidateQueries({ queryKey: ["trust-profile"] });
 
       setStep(4); // Success step
-    } catch (err: unknown) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
       setError(
         err.response?.data?.error ||
           "Verification failed. Please check your file and share code.",

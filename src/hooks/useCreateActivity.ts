@@ -73,10 +73,12 @@ export function useCreateActivity() {
         ? prev
         : next;
     });
-  }, [formData, error, formErrors]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData, error]);
 
   const createMutation = useMutation({
-    mutationFn: async (payload: unknown) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    mutationFn: async (payload: any) => {
       const { data } = await api.post("/activities", payload);
       return data;
     },
@@ -84,13 +86,15 @@ export function useCreateActivity() {
       queryClient.invalidateQueries({ queryKey: ["activities"] });
       navigate(`/activities/${data.activity.id}`);
     },
-    onError: (err: { response?: unknown }) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
       let errorMessage =
         err.response?.data?.error || "Failed to launch activity";
       try {
         const parsedError = JSON.parse(errorMessage);
         if (Array.isArray(parsedError)) {
-          errorMessage = parsedError.map((e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement> | React.MouseEvent<HTMLElement> | React.FormEvent<HTMLFormElement>) => e.message).join(" • ");
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          errorMessage = parsedError.map((e: any) => e.message).join(" • ");
         }
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       } catch (e) {
@@ -149,7 +153,8 @@ export function useCreateActivity() {
     }
 
     try {
-      const payload: unknown = { ...formData };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const payload: any = { ...formData };
 
       // Sanitize fields to prevent Zod validation errors
       if (payload.venue_name) {

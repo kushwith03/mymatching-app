@@ -92,10 +92,12 @@ export function useActivityDetail(id: string | undefined) {
   const hasRestriction =
     Array.isArray(restrictionsData) && restrictionsData.length > 0;
   const approvedParticipants =
-    participantsData?.filter((p: { status?: unknown }) => p.status === "APPROVED") || [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    participantsData?.filter((p: any) => p.status === "APPROVED") || [];
 
   const userScore = user
-    ? parseFloat((user as unknown).reliability_score || "5.0") * 200
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ? parseFloat((user as any).reliability_score || "5.0") * 200
     : 0;
 
   const meetsScoreReq =

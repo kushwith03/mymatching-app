@@ -5,7 +5,8 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export const parsePoint = (point: { length?: unknown; type?: unknown; coordinates?: unknown; y?: unknown; x?: unknown; lat?: unknown; lng?: unknown; toUpperCase?: unknown; includes?: unknown; split?: unknown }): [number, number] | null => {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const parsePoint = (point: any): [number, number] | null => {
   if (!point) return null;
 
   try {
