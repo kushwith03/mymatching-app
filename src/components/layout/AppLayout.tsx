@@ -7,9 +7,9 @@ import { NotificationToast } from "../notifications/NotificationToast";
 import { Search, Bell } from "lucide-react";
 import DemoDataControl from "../admin/DemoDataControl";
 import { MobileMenu } from "./MobileMenu";
-import { useNotifications } from "@/hooks/useNotifications";
+import { useNotifications } from "@/features/notifications/hooks/useNotifications";
 
-import { useUser } from "@/hooks/useUser";
+import { useUser } from "@/features/auth/hooks/useUser";
 
 export const AppLayout = () => {
   const navigate = useNavigate();

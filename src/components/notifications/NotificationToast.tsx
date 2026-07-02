@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNotifications } from "@/hooks/useNotifications";
+import { useNotifications } from "@/features/notifications/hooks/useNotifications";
 import { Bell, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 

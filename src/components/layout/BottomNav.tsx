@@ -10,8 +10,8 @@ import { Link, useLocation } from "react-router-dom";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useAuthStore } from "@/store/authStore";
-import { useNotifications } from "@/hooks/useNotifications";
-import { useMyScheduleCounts } from "@/hooks/useMySchedule";
+import { useNotifications } from "@/features/notifications/hooks/useNotifications";
+import { useMyScheduleCounts } from "@/features/activities/hooks/useMySchedule";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
