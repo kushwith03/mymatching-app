@@ -155,21 +155,24 @@ app.whenReady().then(() => {
 
   ipcMain.handle("set-auth-cookies", async (event, url, accessToken, refreshToken) => {
     try {
+      // Securely derive cookie URL in the main process, ignoring renderer input
+      const cookieUrl = isDev ? "http://localhost:4000" : "https://mymatching-engine.onrender.com";
+      
       await session.defaultSession.cookies.set({
-        url: url,
-        name: 'access_token',
+        url: cookieUrl,
+        name: "access_token",
         value: accessToken,
         httpOnly: true,
         secure: !isDev,
         sameSite: 'lax'
       });
       await session.defaultSession.cookies.set({
-        url: url,
-        name: 'refresh_token',
+        url: cookieUrl,
+        name: "refresh_token",
         value: refreshToken,
         httpOnly: true,
         secure: !isDev,
-        sameSite: 'lax'
+        sameSite: "lax",
       });
       return true;
     } catch (error) {
@@ -179,7 +182,22 @@ app.whenReady().then(() => {
   });
 
   ipcMain.on("login-with-google", (event, url) => {
-    shell.openExternal(url);
+    try {
+      const parsedUrl = new URL(url);
+      const allowedOrigins = [
+        "http://localhost:4000",
+        "https://mymatching-engine.onrender.com",
+        "https://accounts.google.com"
+      ];
+      
+      if (allowedOrigins.includes(parsedUrl.origin)) {
+        shell.openExternal(url);
+      } else {
+        console.error("Blocked untrusted URL for login:", url);
+      }
+    } catch (error) {
+      console.error("Invalid URL passed to login-with-google");
+    }
   });
 
   autoUpdater.autoDownload = true;
