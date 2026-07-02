@@ -4,7 +4,6 @@ import {
   Sliders,
   ShieldCheck,
   UserPlus,
-  MessageCircle,
   Sparkles,
   CheckCircle2,
   AlertCircle,
@@ -18,7 +17,6 @@ import { useNavigate } from "react-router-dom";
 import {
   getDatingProfile,
   initDatingChatRoom,
-  getDatingUnreadCount,
 } from "@/lib/datingApi";
 import { useAuthStore } from "@/store/authStore";
 import api from "@/lib/api";
@@ -26,7 +24,6 @@ import { useDatingOnboarding } from "./hooks/useDatingOnboarding";
 import { SwipeScreen } from "./components/SwipeScreen";
 import { MatchScreen } from "./components/MatchScreen";
 import { FiltersModal } from "./components/FiltersModal";
-import { DatingChatScreen } from "./components/DatingChatScreen";
 import { MysteryChallengeScreen } from "./components/MysteryChallengeScreen";
 import { DatingGuidelinesModal } from "./components/DatingGuidelinesModal";
 
@@ -77,24 +74,16 @@ export const DatingHome: React.FC = () => {
   });
 
   const [activeTab, setActiveTab] = useState<
-    "discover" | "mystery" | "matches" | "messages"
+    "discover" | "mystery" | "matches"
   >("discover");
 
-  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [isGuidelinesModalOpen, setIsGuidelinesModalOpen] = useState(false);
-
-  const { data: unreadCount = 0 } = useQuery({
-    queryKey: ["dating-unread-count"],
-    queryFn: getDatingUnreadCount,
-    refetchInterval: 15000,
-  });
 
   const handleStartChat = async (matchId: string) => {
     try {
       const roomId = await initDatingChatRoom(matchId);
-      setSelectedRoomId(roomId);
-      setActiveTab("messages");
+      navigate(`/messages/dm/${roomId}`);
     } catch (err) {
       console.error("Failed to init chat room", err);
     }
@@ -414,24 +403,6 @@ export const DatingHome: React.FC = () => {
             >
               Matches
             </button>
-            <button
-              onClick={() => {
-                setSelectedRoomId(null);
-                setActiveTab("messages");
-              }}
-              className={`whitespace-nowrap shrink-0 snap-start px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-black transition-all flex-1 sm:flex-initial text-center relative flex items-center justify-center gap-1.5 ${
-                activeTab === "messages"
-                  ? "bg-white  text-[#064E3B]  shadow-sm"
-                  : "text-slate-600  hover:text-slate-900"
-              }`}
-            >
-              <MessageCircle size={14} /> Messages
-              {unreadCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 font-black text-[10px] flex items-center justify-center shadow ml-1">
-                  {unreadCount}
-                </span>
-              )}
-            </button>
           </div>
 
           <button
@@ -450,13 +421,8 @@ export const DatingHome: React.FC = () => {
           <SwipeScreen onMatchCreated={() => setActiveTab("matches")} />
         ) : activeTab === "mystery" ? (
           <MysteryChallengeScreen />
-        ) : activeTab === "matches" ? (
-          <MatchScreen onStartChat={handleStartChat} />
         ) : (
-          <DatingChatScreen
-            initialRoomId={selectedRoomId}
-            onSelectRoom={(id) => setSelectedRoomId(id)}
-          />
+          <MatchScreen onStartChat={handleStartChat} />
         )}
       </div>
 
