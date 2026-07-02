@@ -3,5 +3,8 @@
 interface Window {
   api?: {
     isElectron?: boolean;
+    loginWithGoogle?: (url: string) => Promise<void>;
+    onOAuthCallback?: (callback: (url: string) => void) => () => void;
+    setAuthCookies?: (url: string, accessToken: string, refreshToken: string) => Promise<boolean>;
   };
 }
