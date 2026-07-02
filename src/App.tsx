@@ -7,41 +7,41 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import { SocketProvider } from "@/hooks/useSocket";
 
 // Eager imports for instant auth rendering
-import Login from "@/pages/auth/Login";
-import ForgotPassword from "@/pages/auth/ForgotPassword";
-import ResetPassword from "@/pages/auth/ResetPassword";
+import Login from "@/features/auth/Login";
+import ForgotPassword from "@/features/auth/ForgotPassword";
+import ResetPassword from "@/features/auth/ResetPassword";
 
 // Lazy imports for feature modules
-const Marketplace = React.lazy(() => import("@/pages/marketplace/Marketplace"));
-const ActivityDetail = React.lazy(() => import("@/pages/activities/ActivityDetail"));
-const CreateActivity = React.lazy(() => import("@/pages/activities/CreateActivity"));
-const EditActivity = React.lazy(() => import("./pages/activities/EditActivity"));
-const CheckInFlow = React.lazy(() => import("./pages/activities/CheckInFlow"));
-const MyActivities = React.lazy(() => import("./pages/activities/MyActivities"));
-const GroupsDirectory = React.lazy(() => import("./pages/groups/GroupsDirectory"));
-const CreateGroup = React.lazy(() => import("./pages/groups/CreateGroup"));
-const GroupDetail = React.lazy(() => import("./pages/groups/GroupDetail"));
-const TrustProfile = React.lazy(() => import("@/pages/trust/TrustProfile"));
-const ProfileSettings = React.lazy(() => import("@/pages/auth/ProfileSettings"));
-const DirectMessage = React.lazy(() => import("@/pages/messages/DirectMessage"));
-const DiscoverClubs = React.lazy(() => import("./pages/clubs/DiscoverClubs"));
-const CreateClub = React.lazy(() => import("./pages/clubs/CreateClub"));
-const ClubProfile = React.lazy(() => import("./pages/clubs/ClubProfile"));
-const FriendsDirectory = React.lazy(() => import("./pages/friends/FriendsDirectory"));
+const Marketplace = React.lazy(() => import("@/features/marketplace/Marketplace"));
+const ActivityDetail = React.lazy(() => import("@/features/activities/ActivityDetail"));
+const CreateActivity = React.lazy(() => import("@/features/activities/CreateActivity"));
+const EditActivity = React.lazy(() => import("./features/activities/EditActivity"));
+const CheckInFlow = React.lazy(() => import("./features/activities/CheckInFlow"));
+const MyActivities = React.lazy(() => import("./features/activities/MyActivities"));
+const GroupsDirectory = React.lazy(() => import("./features/groups/GroupsDirectory"));
+const CreateGroup = React.lazy(() => import("./features/groups/CreateGroup"));
+const GroupDetail = React.lazy(() => import("./features/groups/GroupDetail"));
+const TrustProfile = React.lazy(() => import("@/features/trust/TrustProfile"));
+const ProfileSettings = React.lazy(() => import("@/features/auth/ProfileSettings"));
+const DirectMessage = React.lazy(() => import("@/features/messages/DirectMessage"));
+const DiscoverClubs = React.lazy(() => import("./features/clubs/DiscoverClubs"));
+const CreateClub = React.lazy(() => import("./features/clubs/CreateClub"));
+const ClubProfile = React.lazy(() => import("./features/clubs/ClubProfile"));
+const FriendsDirectory = React.lazy(() => import("./features/friends/FriendsDirectory"));
 const DatingHome = React.lazy(() =>
-  import("./pages/dating/DatingHome").then((m) => ({ default: m.DatingHome }))
+  import("./features/dating/DatingHome").then((m) => ({ default: m.DatingHome }))
 );
-const MessagesLayout = React.lazy(() => import("@/pages/messages/MessagesLayout"));
-const MessagesIndex = React.lazy(() => import("@/pages/messages/MessagesIndex"));
-const ActivityChatWrapper = React.lazy(() => import("@/pages/messages/ActivityChatWrapper"));
-const Notifications = React.lazy(() => import("@/pages/notifications/Notifications"));
-const LegalCenter = React.lazy(() => import("@/pages/legal/LegalCenter"));
-const TermsOfService = React.lazy(() => import("@/pages/legal/content/TermsOfService"));
-const PrivacyPolicy = React.lazy(() => import("@/pages/legal/content/PrivacyPolicy"));
-const CommunityGuidelines = React.lazy(() => import("@/pages/legal/content/CommunityGuidelines"));
-const CookiePolicy = React.lazy(() => import("@/pages/legal/content/CookiePolicy"));
-const SafetyGuidelines = React.lazy(() => import("@/pages/legal/content/SafetyGuidelines"));
-const AdminDashboard = React.lazy(() => import("@/pages/admin/AdminDashboard"));
+const MessagesLayout = React.lazy(() => import("@/features/messages/MessagesLayout"));
+const MessagesIndex = React.lazy(() => import("@/features/messages/MessagesIndex"));
+const ActivityChatWrapper = React.lazy(() => import("@/features/messages/ActivityChatWrapper"));
+const Notifications = React.lazy(() => import("@/features/notifications/Notifications"));
+const LegalCenter = React.lazy(() => import("@/features/legal/LegalCenter"));
+const TermsOfService = React.lazy(() => import("@/features/legal/content/TermsOfService"));
+const PrivacyPolicy = React.lazy(() => import("@/features/legal/content/PrivacyPolicy"));
+const CommunityGuidelines = React.lazy(() => import("@/features/legal/content/CommunityGuidelines"));
+const CookiePolicy = React.lazy(() => import("@/features/legal/content/CookiePolicy"));
+const SafetyGuidelines = React.lazy(() => import("@/features/legal/content/SafetyGuidelines"));
+const AdminDashboard = React.lazy(() => import("@/features/admin/AdminDashboard"));
 
 const queryClient = new QueryClient();
 
