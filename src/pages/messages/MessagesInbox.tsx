@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/api";
-import { MessageSquare, Users, ChevronRight, Inbox, Clock } from "lucide-react";
+import { MessageSquare, Users, ChevronRight, Inbox, Clock, Heart } from "lucide-react";
 import { Link } from "react-router-dom";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -17,6 +17,7 @@ export default function MessagesInbox({
   isSidebar?: boolean;
 }) {
   const [now, setNow] = useState(() => Date.now());
+  const [filter, setFilter] = useState<"ALL" | "DATING" | "ACTIVITY" | "DM">("ALL");
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60000);
@@ -32,6 +33,14 @@ export default function MessagesInbox({
     },
   });
 
+  const filteredChats = allChats.filter((chat: any) => {
+    if (filter === "ALL") return true;
+    if (filter === "DATING") return chat.type === "DATING" || (chat.is_dm && chat.category === "DATING");
+    if (filter === "ACTIVITY") return chat.type === "ACTIVITY" || !chat.is_dm;
+    if (filter === "DM") return chat.type === "DM" || (chat.is_dm && chat.category !== "DATING");
+    return true;
+  });
+
   return (
     <div
       className={cn(
@@ -45,10 +54,32 @@ export default function MessagesInbox({
             Messages
           </h1>
           <p className="text-[#2D5A4C] font-medium text-sm tracking-wide opacity-80">
-            Coordination boards for your active intents
+            Coordination boards and conversations for your active intents
           </p>
         </div>
       </header>
+
+      <div className={cn("mx-auto w-full border-b border-gray-200 bg-white px-12 py-3 flex items-center gap-2 overflow-x-auto", isSidebar && "px-4 py-2")}>
+        {[
+          { id: "ALL", label: "All Messages" },
+          { id: "DATING", label: "Dating Matches 💕" },
+          { id: "ACTIVITY", label: "Activities 🎯" },
+          { id: "DM", label: "Direct Messages 💬" },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setFilter(tab.id as any)}
+            className={cn(
+              "px-4 py-2 rounded-xl text-xs font-bold transition-all uppercase tracking-wider shrink-0",
+              filter === tab.id
+                ? "bg-[#2D5A4C] text-white shadow-sm"
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            )}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
       <div
         className={cn(
@@ -66,34 +97,25 @@ export default function MessagesInbox({
               >
                 <div className="flex items-start justify-between relative z-10">
                   <div className="flex items-start gap-6 w-full">
-                    {/* Avatar Placeholder */}
                     <Skeleton className="w-16 h-16 rounded-[24px] shrink-0" />
-
                     <div className="space-y-3 w-full pt-1">
                       <div className="flex items-center gap-3">
-                        {/* Title Placeholder */}
                         <Skeleton className="h-6 w-48 rounded-md" />
                       </div>
                       <div className="flex items-center gap-4">
-                        {/* Time Placeholder */}
                         <Skeleton className="h-3 w-24 rounded-sm" />
-                        {/* Participants Placeholder */}
                         <Skeleton className="h-3 w-32 rounded-sm" />
                       </div>
                     </div>
                   </div>
-
-                  {/* Chevron Placeholder */}
-                  <div className="flex items-center gap-3 mt-3">
-                    <Skeleton className="w-10 h-10 rounded-full" />
-                  </div>
                 </div>
               </div>
             ))
-          ) : allChats.length > 0 ? (
-            allChats.map((chat: any) => {
+          ) : filteredChats.length > 0 ? (
+            filteredChats.map((chat: any) => {
               const startTime = new Date(chat.start_time);
               const isPast = startTime.getTime() < now;
+              const isDating = chat.type === "DATING" || (chat.is_dm && chat.category === "DATING");
 
               return (
                 <Link
@@ -105,12 +127,12 @@ export default function MessagesInbox({
                   }
                   className={cn(
                     "block bg-white border border-gray-200 rounded-[16px] p-6 shadow-[0_2px_10px_rgba(0,0,0,0.04)] hover:bg-[#F8F9FF] hover:border-gray-300 transition-all group relative overflow-hidden",
-                    isPast && "opacity-60 grayscale-[0.2]",
+                    isPast && !chat.latest_message && "opacity-60 grayscale-[0.2]",
                   )}
                 >
                   <div className="flex items-start justify-between relative z-10">
                     <div className="flex items-start gap-6">
-                      <div className="w-14 h-14 rounded-[12px] bg-[#F8F9FF] flex items-center justify-center text-[#2D5A4C] font-bold text-2xl border border-gray-200 group-hover:scale-105 transition-transform overflow-hidden">
+                      <div className="w-14 h-14 rounded-[12px] bg-[#F8F9FF] flex items-center justify-center text-[#2D5A4C] font-bold text-2xl border border-gray-200 group-hover:scale-105 transition-transform overflow-hidden shrink-0">
                         {chat.is_dm ? (
                           chat.other_user?.profile_photo_url ? (
                             <img
@@ -118,6 +140,8 @@ export default function MessagesInbox({
                               alt=""
                               className="w-full h-full object-cover"
                             />
+                          ) : isDating ? (
+                            <Heart size={24} className="text-pink-500" />
                           ) : (
                             <Users size={24} />
                           )
@@ -130,17 +154,27 @@ export default function MessagesInbox({
                         )}
                       </div>
                       <div className="space-y-1.5">
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center flex-wrap gap-2">
                           <h3 className="text-lg font-semibold text-gray-900 tracking-tight group-hover:text-[#2D5A4C] transition-colors">
                             {chat.title}
                           </h3>
+                          {isDating && (
+                            <span className="px-2 py-0.5 bg-pink-50 text-pink-600 text-[10px] font-semibold uppercase rounded border border-pink-200">
+                              Dating Match 💕
+                            </span>
+                          )}
                           {chat.host_id === chat.current_user_id && (
                             <span className="px-2 py-0.5 bg-[#2D5A4C]/10 text-[#2D5A4C] text-[10px] font-semibold uppercase rounded border border-[#2D5A4C]/20">
                               Host
                             </span>
                           )}
+                          {typeof chat.unread_count === "number" && chat.unread_count > 0 && (
+                            <span className="px-2 py-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full">
+                              {chat.unread_count} new
+                            </span>
+                          )}
                         </div>
-                        <div className="flex flex-col gap-1 text-text-secondary w-full max-w-[200px] xl:max-w-[250px]">
+                        <div className="flex flex-col gap-1 text-text-secondary w-full max-w-[250px] sm:max-w-[350px]">
                           {chat.latest_message ? (
                             <div className="flex items-center gap-1.5 w-full">
                               <span className="text-xs text-gray-500 truncate">
@@ -206,11 +240,10 @@ export default function MessagesInbox({
               </div>
               <div className="space-y-2">
                 <p className="text-xl font-bold text-text-primary uppercase tracking-tight">
-                  Inbox Empty
+                  No Messages Found
                 </p>
                 <p className="text-xs text-text-secondary font-medium uppercase tracking-widest leading-relaxed px-12">
-                  You need to be an approved guest or a host <br /> to access
-                  coordination messages.
+                  You don&apos;t have any active conversations in this category yet.
                 </p>
               </div>
               <Link
