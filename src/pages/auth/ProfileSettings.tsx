@@ -32,12 +32,22 @@ export default function ProfileSettings() {
     <div className="w-full min-h-screen bg-[#fafafa]">
       <header className="px-4 md:px-12 py-6 md:py-10 bg-white border-b border-gray-100 flex flex-col md:flex-row items-center justify-between shadow-sm gap-4 md:gap-0">
         <IdentityHeader user={user} setUser={setUser} />
-        <Link
-          to="/legal"
-          className="text-gray-400 hover:text-trust-green transition-colors flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-widest shrink-0 w-full md:w-auto md:ml-8 py-2 border-t md:border-t-0 border-gray-100"
-        >
-          Legal Center <ExternalLink size={14} />
-        </Link>
+        <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8 w-full md:w-auto shrink-0 border-t md:border-t-0 border-gray-100 pt-4 md:pt-0">
+          {user?.username && (
+            <Link
+              to={`/profile/${user.username}`}
+              className="text-gray-400 hover:text-trust-green transition-colors flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-widest"
+            >
+              Public Profile <ExternalLink size={14} />
+            </Link>
+          )}
+          <Link
+            to="/legal"
+            className="text-gray-400 hover:text-trust-green transition-colors flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-widest"
+          >
+            Legal Center <ExternalLink size={14} />
+          </Link>
+        </div>
       </header>
 
       <div className="p-8 md:p-12 max-w-[1200px] mx-auto space-y-8">

@@ -207,7 +207,7 @@ export const Sidebar = () => {
         {user ? (
           <>
             <Link
-              to={`/profile/${user.username}`}
+              to={`/profile`}
               className="flex items-center justify-between p-2 rounded-md hover:bg-surface border border-transparent hover:border-surface-dim hover:shadow-elevation-1 transition-all group cursor-pointer"
             >
               <div className="flex items-center gap-3 min-w-0">
