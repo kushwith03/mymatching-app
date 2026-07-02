@@ -69,7 +69,6 @@ export const Sidebar = () => {
           },
           { icon: Users, label: "Clubs & Squads", path: "/clubs" },
           { icon: Users, label: "Friends", path: "/friends" },
-          { icon: ShieldCheck, label: "Trust Dashboard", path: "/trust" },
           { icon: MessageSquare, label: "Messages", path: "/messages" },
           {
             icon: Bell,
