@@ -1,3 +1,5 @@
 const { contextBridge } = require("electron");
 
-contextBridge.exposeInMainWorld("api", {});
+contextBridge.exposeInMainWorld("api", {
+  isElectron: true
+});
