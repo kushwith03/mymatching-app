@@ -3,11 +3,55 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.mymatching.app",
+    "productName": "MyMatching",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "build/**",
+      "package.json"
+    ],
+    "win": {
+      "icon": "public/logo.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "kushwith03",
+        "repo": "mymatching-app",
+        "releaseType": "release"
+      }
+    ]
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "desktop:dev": "concurrently \"vite --mode electron\" \"wait-on http://localhost:5173 && electron .\"",
+    "desktop:pack": "vite build --mode electron && electron-builder --dir",
+    "desktop:dist:win": "vite build --mode electron && electron-builder --win",
+    "desktop:dist": "npm run desktop:dist:win"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.0",
@@ -17,6 +61,7 @@
     "axios": "^1.17.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
+    "electron-updater": "^6.8.9",
     "firebase": "^12.15.0",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^1.5.3",
@@ -37,6 +82,9 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
     "autoprefixer": "^10.5.0",
+    "concurrently": "^10.0.3",
+    "electron": "^31.1.0",
+    "electron-builder": "^26.15.3",
     "eslint": "^10.3.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.6",
@@ -48,6 +96,7 @@
     "tailwindcss": "^4.3.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
-    "vite": "^8.0.12"
+    "vite": "^8.0.12",
+    "wait-on": "^9.0.10"
   }
 }

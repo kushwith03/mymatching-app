@@ -21,7 +21,7 @@ export const SidebarHeader = ({
       <div className="flex items-center gap-3">
         <div className="w-8 h-8 flex items-center justify-center">
           <img
-            src="/favicon.svg"
+            src={`${import.meta.env.BASE_URL}favicon.svg`}
             alt="MyMatching Logo"
             className="w-8 h-8 drop-shadow-sm"
           />

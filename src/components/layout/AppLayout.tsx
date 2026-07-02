@@ -60,7 +60,7 @@ export const AppLayout = () => {
           {/* Mobile Logo */}
           <div className="flex items-center gap-2">
             <Link to="/" className="w-8 h-8 flex items-center justify-center">
-              <img src="/favicon.svg" alt="Logo" className="w-7 h-7 drop-shadow-sm" />
+              <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Logo" className="w-7 h-7 drop-shadow-sm" />
             </Link>
           </div>
 
