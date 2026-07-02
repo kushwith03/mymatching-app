@@ -48,9 +48,9 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "desktop:dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
-    "desktop:pack": "vite build && electron-builder --dir",
-    "desktop:dist:win": "vite build && electron-builder --win",
+    "desktop:dev": "concurrently \"vite --mode electron\" \"wait-on http://localhost:5173 && electron .\"",
+    "desktop:pack": "vite build --mode electron && electron-builder --dir",
+    "desktop:dist:win": "vite build --mode electron && electron-builder --win",
     "desktop:dist": "npm run desktop:dist:win"
   },
   "dependencies": {
