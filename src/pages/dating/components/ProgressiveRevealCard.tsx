@@ -84,7 +84,7 @@ export const ProgressiveRevealCard: React.FC<ProgressiveRevealCardProps> = ({
   const photoUrl = data.photo_url || defaultAvatar;
 
   return (
-    <div className="bg-gradient-to-b from-slate-900 to-slate-950 border border-emerald-900/50 rounded-2xl overflow-hidden shadow-xl animate-fadeIn">
+    <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow animate-fadeIn">
       {/* SVG Noise Filter Header Definition */}
       <svg className="hidden">
         <filter id={`anti-deblur-noise-${challengeId}`}>
@@ -105,12 +105,12 @@ export const ProgressiveRevealCard: React.FC<ProgressiveRevealCardProps> = ({
       </svg>
 
       {/* Header Badge */}
-      <div className="bg-emerald-950/80 px-4 py-3 border-b border-emerald-900/40 flex items-center justify-between text-xs">
-        <div className="flex items-center gap-2 text-emerald-400 font-bold uppercase tracking-wider">
+      <div className="bg-emerald-50/80 px-4 py-3 border-b border-emerald-100 flex items-center justify-between text-xs">
+        <div className="flex items-center gap-2 text-emerald-700 font-bold uppercase tracking-wider">
           <ShieldCheck className="w-4 h-4" />
           Progressive Face Reveal
         </div>
-        <span className="bg-surface shadow-sm text-text-secondary font-mono px-2 py-0.5 rounded border border-surface-dim text-[11px]">
+        <span className="bg-white shadow-sm text-slate-500 font-mono px-2 py-0.5 rounded border border-slate-200 text-[11px]">
           {is100
             ? "100% UNLOCKED"
             : is50
@@ -122,7 +122,7 @@ export const ProgressiveRevealCard: React.FC<ProgressiveRevealCardProps> = ({
       <div className="p-5 flex flex-col md:flex-row items-center gap-6">
         {/* Secure Image Container */}
         <div
-          className="relative w-44 h-44 rounded-2xl overflow-hidden bg-slate-950 border-2 border-emerald-500/30 shadow-inner flex-shrink-0 select-none"
+          className="relative w-44 h-44 rounded-2xl overflow-hidden bg-slate-100 border-2 border-emerald-500/20 shadow-inner flex-shrink-0 select-none"
           onContextMenu={(e) => e.preventDefault()}
         >
           {/* Anti-Download / Anti-Screenshot Transparent Guard Overlay */}
@@ -146,9 +146,9 @@ export const ProgressiveRevealCard: React.FC<ProgressiveRevealCardProps> = ({
 
           {/* Lock Icon Overlay when blurred */}
           {!is100 && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-950/30 backdrop-blur-[1px] pointer-events-none text-white">
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-900/30 backdrop-blur-[1px] pointer-events-none text-white">
               <Lock className="w-8 h-8 text-emerald-400 drop-shadow-md mb-1 animate-pulse" />
-              <span className="text-[10px] font-extrabold tracking-widest uppercase bg-surface shadow-sm px-2 py-0.5 rounded border border-surface-dim">
+              <span className="text-[10px] font-extrabold tracking-widest uppercase bg-white text-slate-800 shadow-sm px-2 py-0.5 rounded border border-slate-200">
                 {is50 ? "50% Clarity" : "20% Clarity"}
               </span>
             </div>
@@ -165,13 +165,13 @@ export const ProgressiveRevealCard: React.FC<ProgressiveRevealCardProps> = ({
         {/* Milestone Tracker & Action Triggers */}
         <div className="flex-1 space-y-4 w-full">
           <div>
-            <h4 className="text-lg font-extrabold text-white flex items-center gap-2">
+            <h4 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
               {data.partner_name}
-              <span className="text-xs font-normal text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
+              <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200">
                 {category} Date
               </span>
             </h4>
-            <p className="text-xs text-text-secondary mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               To guarantee physical safety and prevent no-shows, profile clarity
               unlocks progressively as you complete verification checkpoints.
             </p>
@@ -180,31 +180,31 @@ export const ProgressiveRevealCard: React.FC<ProgressiveRevealCardProps> = ({
           {/* Milestone Progress Bar */}
           <div className="grid grid-cols-3 gap-2 text-center pt-1">
             <div
-              className={`p-2 rounded-xl border text-[11px] font-bold transition ${is20 || is50 || is100 ? "bg-emerald-950/80 border-emerald-600 text-emerald-300" : "bg-surface shadow-sm border-surface-dim text-text-secondary"}`}
+              className={`p-2 rounded-xl border text-[11px] font-bold transition ${is20 || is50 || is100 ? "bg-emerald-50 border-emerald-400 text-emerald-700" : "bg-slate-50 shadow-sm border-slate-200 text-slate-400"}`}
             >
-              <CheckCircle2 className="w-4 h-4 mx-auto mb-1 text-emerald-400" />
+              <CheckCircle2 className="w-4 h-4 mx-auto mb-1 text-emerald-500" />
               Accepted
-              <div className="text-[9px] text-emerald-400/80 font-normal">
+              <div className="text-[9px] text-emerald-600 font-normal">
                 20% Reveal
               </div>
             </div>
 
             <div
-              className={`p-2 rounded-xl border text-[11px] font-bold transition ${is50 || is100 ? "bg-emerald-950/80 border-emerald-600 text-emerald-300" : "bg-surface shadow-sm border-surface-dim text-text-secondary"}`}
+              className={`p-2 rounded-xl border text-[11px] font-bold transition ${is50 || is100 ? "bg-emerald-50 border-emerald-400 text-emerald-700" : "bg-slate-50 shadow-sm border-slate-200 text-slate-400"}`}
             >
-              <MapPin className="w-4 h-4 mx-auto mb-1 text-amber-400" />
+              <MapPin className="w-4 h-4 mx-auto mb-1 text-amber-500" />
               Venue Confirmed
-              <div className="text-[9px] text-text-secondary font-normal">
+              <div className="text-[9px] text-slate-500 font-normal">
                 50% Reveal
               </div>
             </div>
 
             <div
-              className={`p-2 rounded-xl border text-[11px] font-bold transition ${is100 ? "bg-emerald-950/80 border-emerald-600 text-emerald-300" : "bg-surface shadow-sm border-surface-dim text-text-secondary"}`}
+              className={`p-2 rounded-xl border text-[11px] font-bold transition ${is100 ? "bg-emerald-50 border-emerald-400 text-emerald-700" : "bg-slate-50 shadow-sm border-slate-200 text-slate-400"}`}
             >
-              <Eye className="w-4 h-4 mx-auto mb-1 text-blue-400" />
+              <Eye className="w-4 h-4 mx-auto mb-1 text-blue-500" />
               GPS Check-In
-              <div className="text-[9px] text-text-secondary font-normal">
+              <div className="text-[9px] text-slate-500 font-normal">
                 100% Reveal
               </div>
             </div>
@@ -217,7 +217,7 @@ export const ProgressiveRevealCard: React.FC<ProgressiveRevealCardProps> = ({
                 <button
                   onClick={() => confirmVenueMutation.mutate()}
                   disabled={confirmVenueMutation.isPending}
-                  className="flex-1 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="flex-1 px-4 py-2.5 bg-[#064E3B] hover:bg-emerald-800 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {confirmVenueMutation.isPending ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -232,7 +232,7 @@ export const ProgressiveRevealCard: React.FC<ProgressiveRevealCardProps> = ({
                 <button
                   onClick={() => gpsCheckInMutation.mutate()}
                   disabled={gpsCheckInMutation.isPending}
-                  className="flex-1 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-500 hover:to-emerald-500 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="flex-1 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {gpsCheckInMutation.isPending ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

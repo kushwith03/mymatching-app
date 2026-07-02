@@ -165,8 +165,8 @@ export default function MarketplaceFilterBar({
         <div className="flex flex-col xl:flex-row xl:items-center justify-between px-3 lg:px-6 py-3 xl:py-0 xl:h-[72px] gap-4 xl:gap-6">
           
           {/* LEFT (Desktop) / TOP (Mobile): Primary Filters */}
-          <div className="flex items-center justify-between gap-4 xl:w-auto xl:flex-shrink-0">
-            <div className="overflow-x-auto custom-scrollbar flex-1 flex justify-center xl:justify-start">
+          <div className="flex items-center justify-start gap-3 w-full xl:w-auto xl:flex-shrink-0">
+            <div className="overflow-x-auto custom-scrollbar flex-1 flex justify-start">
               {/* Unified Search Pill Container */}
               <div className="inline-flex items-center rounded-full border border-gray-300 shadow-sm hover:shadow-md transition-shadow bg-white divide-x divide-gray-200 shrink-0">
               
