@@ -35,7 +35,7 @@ export default function Login() {
         <div className="text-center space-y-2">
           <div className="flex items-center justify-center gap-3">
             <img
-              src="/favicon.svg"
+              src={`${import.meta.env.BASE_URL}favicon.svg`}
               alt="MyMatching Logo"
               className="w-8 h-8 drop-shadow-sm"
             />

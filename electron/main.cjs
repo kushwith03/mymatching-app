@@ -1,0 +1,139 @@
+const { app, BrowserWindow, Menu, dialog } = require("electron");
+const { autoUpdater } = require("electron-updater");
+const path = require("path");
+
+app.commandLine.appendSwitch("force-device-scale-factor", "1");
+const isDev = !app.isPackaged;
+
+let mainWindow;
+let isUpdateDialogShown = false;
+
+app.on("web-contents-created", (event, contents) => {
+  contents.on("will-attach-webview", (event) => {
+    event.preventDefault();
+  });
+});
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+}
+
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    icon: path.join(__dirname, "../public/logo.png"),
+    width: 1200,
+    height: 800,
+    show: false,
+    autoHideMenuBar: true,
+    backgroundColor: "#ffffff",
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      enableRemoteModule: false,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
+      preload: path.join(__dirname, "preload.cjs"),
+      devTools: isDev,
+    },
+  });
+
+  const startUrl = isDev
+    ? "http://localhost:5173"
+    : `file://${path.join(__dirname, "../dist/index.html")}`;
+
+  mainWindow.loadURL(startUrl);
+
+  mainWindow.once("ready-to-show", () => {
+    mainWindow.show();
+  });
+
+  mainWindow.webContents.setZoomFactor(1);
+
+  if (!isDev) {
+    mainWindow.webContents.on("before-input-event", (event, input) => {
+      if (
+        input.key === "F12" ||
+        input.key === "F5" ||
+        (input.control && input.shift && input.key === "I") ||
+        (input.control && input.key === "r")
+      ) {
+        event.preventDefault();
+      }
+    });
+
+    mainWindow.webContents.on("devtools-opened", () => {
+      mainWindow.webContents.closeDevTools();
+    });
+  }
+
+  mainWindow.webContents.setWindowOpenHandler(() => {
+    return { action: "deny" };
+  });
+
+  mainWindow.webContents.on("will-navigate", (event, url) => {
+    if (!isDev && !url.startsWith("file://")) {
+      event.preventDefault();
+    }
+  });
+
+  mainWindow.webContents.on("render-process-gone", (event, details) => {
+    dialog.showErrorBox("App crashed", `Reason: ${details.reason}`);
+  });
+
+  mainWindow.on("closed", () => {
+    mainWindow = null;
+  });
+}
+
+autoUpdater.on("update-available", () => {
+  if (isUpdateDialogShown) return;
+  isUpdateDialogShown = true;
+
+  dialog.showMessageBox({
+    type: "info",
+    title: "Update Available",
+    message:
+      "A new version is available. It will be downloaded in the background.",
+  });
+});
+
+autoUpdater.on("update-downloaded", () => {
+  dialog
+    .showMessageBox({
+      type: "info",
+      title: "Update Ready",
+      message: "Update downloaded. Restart the app to apply it.",
+      buttons: ["Restart Now", "Later"],
+    })
+    .then((result) => {
+      if (result.response === 0) {
+        autoUpdater.quitAndInstall();
+      }
+    });
+});
+
+autoUpdater.on("error", (err) => {
+  console.error("Update error:", err);
+});
+
+app.whenReady().then(() => {
+  Menu.setApplicationMenu(null);
+  createWindow();
+
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.checkForUpdates();
+
+  app.on("activate", () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      createWindow();
+    }
+  });
+});
+
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") {
+    app.quit();
+  }
+});
