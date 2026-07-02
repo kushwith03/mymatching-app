@@ -164,7 +164,7 @@ app.whenReady().then(() => {
         value: accessToken,
         httpOnly: true,
         secure: !isDev,
-        sameSite: 'lax'
+        sameSite: isDev ? "lax" : "no_restriction"
       });
       await session.defaultSession.cookies.set({
         url: cookieUrl,
@@ -172,7 +172,7 @@ app.whenReady().then(() => {
         value: refreshToken,
         httpOnly: true,
         secure: !isDev,
-        sameSite: "lax",
+        sameSite: isDev ? "lax" : "no_restriction",
       });
       return true;
     } catch (error) {
