@@ -20,6 +20,7 @@ if (!app.requestSingleInstanceLock()) {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
+    icon: path.join(__dirname, "../public/logo.png"),
     width: 1200,
     height: 800,
     show: false,
