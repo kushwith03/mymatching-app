@@ -45,7 +45,7 @@ const AdminDashboard = React.lazy(() => import("@/features/admin/AdminDashboard"
 
 const queryClient = new QueryClient();
 
-const Router = window.navigator.userAgent.includes('Electron') ? HashRouter : BrowserRouter;
+const Router = window.api?.isElectron ? HashRouter : BrowserRouter;
 
 export default function App() {
   return (
