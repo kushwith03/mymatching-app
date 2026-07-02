@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
 import { useTrustOutcomes } from "@/hooks/useTrustInsights";
@@ -8,9 +8,27 @@ import { useTrustOutcomes } from "@/hooks/useTrustInsights";
 export function useProfileSettings() {
   const { user, setUser } = useAuthStore();
   const navigate = useNavigate();
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const focusParam = searchParams.get("focus");
+
   const [phone, setPhone] = useState("");
   const [isAadhaarModalOpen, setIsAadhaarModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"trust" | "settings">("trust");
+  const [activeTab, setActiveTab] = useState<"trust" | "settings">(
+    focusParam === "phone" ? "settings" : "trust"
+  );
+
+  useEffect(() => {
+    if (focusParam === "phone" && activeTab === "settings") {
+      setTimeout(() => {
+        const input = document.getElementById("phone-verification-input");
+        if (input) {
+          input.focus();
+          input.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 100);
+    }
+  }, [focusParam, activeTab]);
 
   const { data: trustData } = useQuery({
     queryKey: ["trust-profile"],

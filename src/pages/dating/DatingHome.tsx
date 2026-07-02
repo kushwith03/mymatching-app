@@ -247,7 +247,7 @@ export const DatingHome: React.FC = () => {
                     </span>
                   ) : (
                     <button 
-                      onClick={() => navigate('/profile')}
+                      onClick={() => navigate('/profile?focus=phone')}
                       className="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-600 border border-amber-500/20 hover:bg-amber-500/20 transition-colors"
                     >
                       Verify
@@ -270,7 +270,7 @@ export const DatingHome: React.FC = () => {
                       type="button"
                       onClick={handleVerifySelfie}
                       disabled={verifyingSelfie}
-                      className="px-3 py-1 rounded-lg bg-[#064E3B] hover:bg-emerald-800 text-white font-bold transition-all"
+                      className="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-600 border border-amber-500/20 hover:bg-amber-500/20 transition-colors disabled:opacity-50"
                     >
                       {verifyingSelfie ? "Checking..." : "Verify Selfie"}
                     </button>
@@ -306,7 +306,7 @@ export const DatingHome: React.FC = () => {
                     <span>Accept Dating Community Guidelines</span>
                     <button
                       type="button"
-                      onClick={() => setIsGuidelinesModalOpen(true)}
+                      onClick={() => window.open('/legal', '_blank')}
                       className="text-[#064E3B] underline hover:text-emerald-700 ml-1"
                     >
                       (View Draft)
