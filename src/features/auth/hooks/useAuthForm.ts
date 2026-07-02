@@ -47,6 +47,37 @@ export function useAuthForm() {
     }
   }, [searchParams]);
 
+  useEffect(() => {
+    if (window.api?.onOAuthCallback) {
+      const cleanup = window.api.onOAuthCallback(async (url: string) => {
+        try {
+          const urlObj = new URL(url);
+          const accessToken = urlObj.searchParams.get("accessToken");
+          const refreshToken = urlObj.searchParams.get("refreshToken");
+          if (accessToken && refreshToken) {
+            setLoading(true);
+            const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "/v1" : "http://localhost:4000");
+            const cookieUrl = apiUrl.startsWith('http') ? apiUrl : 'http://localhost:4000';
+            
+            if (window.api?.setAuthCookies) {
+              await window.api.setAuthCookies(cookieUrl, accessToken, refreshToken);
+            }
+            
+            // fetch user profile after setting cookies
+            const { data } = await api.get('/auth/me');
+            setUser(data.user);
+            navigate("/");
+          }
+        } catch (err) {
+          setError("Failed to complete Google authentication.");
+        } finally {
+          setLoading(false);
+        }
+      });
+      return cleanup;
+    }
+  }, [navigate, setUser]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!agreed) {
@@ -103,7 +134,12 @@ export function useAuthForm() {
     const apiUrl =
       import.meta.env.VITE_API_URL ||
       (import.meta.env.PROD ? "/v1" : "http://localhost:4000/v1");
-    window.location.href = `${apiUrl}/auth/google`;
+
+    if (window.api?.isElectron && window.api.loginWithGoogle) {
+      window.api.loginWithGoogle(`${apiUrl}/auth/google?source=desktop`);
+    } else {
+      window.location.href = `${apiUrl}/auth/google`;
+    }
   };
 
   return {

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, dialog } = require("electron");
+const { app, BrowserWindow, Menu, dialog, shell, ipcMain, session } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const path = require("path");
 
@@ -14,9 +14,41 @@ app.on("web-contents-created", (event, contents) => {
   });
 });
 
+if (process.defaultApp) {
+  if (process.argv.length >= 2) {
+    app.setAsDefaultProtocolClient("mymatching", process.execPath, [path.resolve(process.argv[1])]);
+  }
+} else {
+  app.setAsDefaultProtocolClient("mymatching");
+}
+
+function handleDeepLink(url) {
+  if (url.startsWith("mymatching://auth")) {
+    if (mainWindow) {
+      mainWindow.webContents.send("oauth-callback", url);
+    }
+  }
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
+} else {
+  app.on("second-instance", (event, commandLine) => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+    const url = commandLine.pop();
+    if (url && url.startsWith("mymatching://")) {
+      handleDeepLink(url);
+    }
+  });
 }
+
+app.on("open-url", (event, url) => {
+  event.preventDefault();
+  handleDeepLink(url);
+});
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -120,6 +152,35 @@ autoUpdater.on("error", (err) => {
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   createWindow();
+
+  ipcMain.handle("set-auth-cookies", async (event, url, accessToken, refreshToken) => {
+    try {
+      await session.defaultSession.cookies.set({
+        url: url,
+        name: 'access_token',
+        value: accessToken,
+        httpOnly: true,
+        secure: !isDev,
+        sameSite: 'lax'
+      });
+      await session.defaultSession.cookies.set({
+        url: url,
+        name: 'refresh_token',
+        value: refreshToken,
+        httpOnly: true,
+        secure: !isDev,
+        sameSite: 'lax'
+      });
+      return true;
+    } catch (error) {
+      console.error("Failed to set cookies:", error);
+      return false;
+    }
+  });
+
+  ipcMain.on("login-with-google", (event, url) => {
+    shell.openExternal(url);
+  });
 
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
