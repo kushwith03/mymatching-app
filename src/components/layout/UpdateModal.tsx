@@ -1,0 +1,57 @@
+import { DownloadCloud, RefreshCw, X } from "lucide-react";
+import { useElectronUpdate } from "../../hooks/useElectronUpdate";
+
+export const UpdateModal = () => {
+  const { updateState, progress, hideModal, restartApp } = useElectronUpdate();
+
+  if (updateState === "hidden") return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+      <div className="w-full max-w-sm bg-white rounded-2xl shadow-elevation-3 overflow-hidden border border-surface-dim">
+        <div className="bg-trust-green p-6 flex flex-col items-center justify-center text-white relative">
+          {updateState === "downloading" ? (
+            <DownloadCloud size={48} className="animate-pulse mb-3" strokeWidth={1.5} />
+          ) : (
+            <RefreshCw size={48} className="animate-spin mb-3 text-white" strokeWidth={1.5} />
+          )}
+          <h2 className="text-xl font-black uppercase tracking-wide">
+            {updateState === "downloading" ? "Downloading Update" : "Update Ready"}
+          </h2>
+          {updateState === "downloading" && (
+            <button 
+              onClick={hideModal}
+              className="absolute top-3 right-3 text-white/70 hover:text-white transition-colors"
+            >
+              <X size={20} />
+            </button>
+          )}
+        </div>
+        
+        <div className="p-6 bg-surface">
+          <p className="text-sm font-medium text-text-secondary text-center mb-6">
+            {updateState === "downloading" 
+              ? "We're downloading the latest features in the background. You can continue using the app."
+              : "The newest version of MyMatching is ready. Restart now to apply the newest features."}
+          </p>
+          
+          {updateState === "downloading" ? (
+            <div className="w-full h-2 bg-surface-dim rounded-full overflow-hidden relative">
+              <div 
+                className="absolute top-0 bottom-0 left-0 bg-trust-green rounded-full transition-all duration-300 ease-out" 
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          ) : (
+            <button
+              onClick={restartApp}
+              className="w-full py-3 bg-trust-green text-white font-black uppercase text-sm tracking-wider rounded-xl hover:bg-trust-green-hover transition-colors shadow-elevation-1"
+            >
+              Restart Now
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

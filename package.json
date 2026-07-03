@@ -1,7 +1,7 @@
 {
   "name": "mymatching-app",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.0.0-0",
   "description": "MyMatching Desktop App",
   "author": "kushwith03",
   "type": "module",
