@@ -108,6 +108,21 @@ body {
   }
 }
 
+@layer utilities {
+  .animate-pulse-slow {
+    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  .animate-progress {
+    animation: progress 2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes progress {
+  0% { left: 0%; width: 10%; }
+  50% { width: 30%; }
+  100% { left: 90%; width: 10%; }
+}
+
 .animate-urgent-pulse {
   animation: urgent-pulse 2s infinite;
   will-change: box-shadow, border-color;

@@ -5,6 +5,10 @@ import path from 'path';
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  
+  // Inject package.json version into Vite environment
+  process.env.VITE_APP_VERSION = process.env.npm_package_version;
+
   return {
     base: env.VITE_ELECTRON_BUILD ? './' : '/',
     plugins: [react()],
