@@ -21,7 +21,6 @@
     ],
     "win": {
       "icon": "public/logo.png",
-      "publisherName": "kushwith03",
       "target": [
         {
           "target": "nsis",
