@@ -6,5 +6,8 @@ interface Window {
     loginWithGoogle?: (url: string) => Promise<void>;
     onOAuthCallback?: (callback: (url: string) => void) => () => void;
     setAuthCookies?: (url: string, accessToken: string, refreshToken: string) => Promise<boolean>;
+    onUpdateAvailable?: (callback: () => void) => () => void;
+    onUpdateDownloaded?: (callback: () => void) => () => void;
+    restartApp?: () => void;
   };
 }

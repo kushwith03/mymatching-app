@@ -5,22 +5,19 @@ export const UpdateModal = () => {
   const [updateState, setUpdateState] = useState<"hidden" | "downloading" | "ready">("hidden");
   
   useEffect(() => {
-    // @ts-ignore
     if (!window.api?.isElectron) return;
     
-    // @ts-ignore
-    const cleanupAvailable = window.api.onUpdateAvailable(() => {
+    const cleanupAvailable = window.api.onUpdateAvailable?.(() => {
       setUpdateState("downloading");
     });
     
-    // @ts-ignore
-    const cleanupDownloaded = window.api.onUpdateDownloaded(() => {
+    const cleanupDownloaded = window.api.onUpdateDownloaded?.(() => {
       setUpdateState("ready");
     });
     
     return () => {
-      if (cleanupAvailable) cleanupAvailable();
-      if (cleanupDownloaded) cleanupDownloaded();
+      cleanupAvailable?.();
+      cleanupDownloaded?.();
     };
   }, []);
 
@@ -33,7 +30,7 @@ export const UpdateModal = () => {
           {updateState === "downloading" ? (
             <DownloadCloud size={48} className="animate-pulse mb-3" strokeWidth={1.5} />
           ) : (
-            <RefreshCw size={48} className="mb-3 text-white" strokeWidth={1.5} />
+            <RefreshCw size={48} className="animate-spin mb-3 text-white" strokeWidth={1.5} />
           )}
           <h2 className="text-xl font-black uppercase tracking-wide">
             {updateState === "downloading" ? "Downloading Update" : "Update Ready"}
@@ -58,17 +55,13 @@ export const UpdateModal = () => {
           {updateState === "downloading" ? (
             <div className="w-full h-2 bg-surface-dim rounded-full overflow-hidden relative">
               <div 
-                className="absolute top-0 bottom-0 left-0 bg-trust-green w-1/2 rounded-full" 
-                style={{
-                  animation: "progress 2s ease-in-out infinite alternate"
-                }} 
+                className="absolute top-0 bottom-0 left-0 bg-trust-green w-1/2 rounded-full animate-progress" 
               />
             </div>
           ) : (
             <button
               onClick={() => {
-                // @ts-ignore
-                window.api?.restartApp();
+                window.api?.restartApp?.();
               }}
               className="w-full py-3 bg-trust-green text-white font-black uppercase text-sm tracking-wider rounded-xl hover:bg-trust-green-hover transition-colors shadow-elevation-1"
             >
@@ -77,14 +70,6 @@ export const UpdateModal = () => {
           )}
         </div>
       </div>
-      
-      <style>{`
-        @keyframes progress {
-          0% { left: 0%; width: 10%; }
-          50% { width: 30%; }
-          100% { left: 90%; width: 10%; }
-        }
-      `}</style>
     </div>
   );
 };
