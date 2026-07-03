@@ -7,6 +7,7 @@ interface Window {
     onOAuthCallback?: (callback: (url: string) => void) => () => void;
     setAuthCookies?: (url: string, accessToken: string, refreshToken: string) => Promise<boolean>;
     onUpdateAvailable?: (callback: () => void) => () => void;
+    onUpdateProgress?: (callback: (percent: number) => void) => () => void;
     onUpdateDownloaded?: (callback: () => void) => () => void;
     restartApp?: () => void;
   };

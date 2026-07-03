@@ -1,25 +1,8 @@
-import { useEffect, useState } from "react";
 import { DownloadCloud, RefreshCw, X } from "lucide-react";
+import { useElectronUpdate } from "../../hooks/useElectronUpdate";
 
 export const UpdateModal = () => {
-  const [updateState, setUpdateState] = useState<"hidden" | "downloading" | "ready">("hidden");
-  
-  useEffect(() => {
-    if (!window.api?.isElectron) return;
-    
-    const cleanupAvailable = window.api.onUpdateAvailable?.(() => {
-      setUpdateState("downloading");
-    });
-    
-    const cleanupDownloaded = window.api.onUpdateDownloaded?.(() => {
-      setUpdateState("ready");
-    });
-    
-    return () => {
-      cleanupAvailable?.();
-      cleanupDownloaded?.();
-    };
-  }, []);
+  const { updateState, progress, hideModal, restartApp } = useElectronUpdate();
 
   if (updateState === "hidden") return null;
 
@@ -37,7 +20,7 @@ export const UpdateModal = () => {
           </h2>
           {updateState === "downloading" && (
             <button 
-              onClick={() => setUpdateState("hidden")}
+              onClick={hideModal}
               className="absolute top-3 right-3 text-white/70 hover:text-white transition-colors"
             >
               <X size={20} />
@@ -55,14 +38,13 @@ export const UpdateModal = () => {
           {updateState === "downloading" ? (
             <div className="w-full h-2 bg-surface-dim rounded-full overflow-hidden relative">
               <div 
-                className="absolute top-0 bottom-0 left-0 bg-trust-green w-1/2 rounded-full animate-progress" 
+                className="absolute top-0 bottom-0 left-0 bg-trust-green rounded-full transition-all duration-300 ease-out" 
+                style={{ width: `${progress}%` }}
               />
             </div>
           ) : (
             <button
-              onClick={() => {
-                window.api?.restartApp?.();
-              }}
+              onClick={restartApp}
               className="w-full py-3 bg-trust-green text-white font-black uppercase text-sm tracking-wider rounded-xl hover:bg-trust-green-hover transition-colors shadow-elevation-1"
             >
               Restart Now

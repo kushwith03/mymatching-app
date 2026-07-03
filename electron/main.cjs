@@ -129,6 +129,12 @@ autoUpdater.on("update-available", () => {
   }
 });
 
+autoUpdater.on("download-progress", (progressObj) => {
+  if (mainWindow) {
+    mainWindow.webContents.send("update-progress", progressObj.percent);
+  }
+});
+
 autoUpdater.on("update-downloaded", () => {
   if (mainWindow) {
     mainWindow.webContents.send("update-downloaded");

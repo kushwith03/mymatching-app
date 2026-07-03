@@ -13,6 +13,10 @@ contextBridge.exposeInMainWorld("api", {
     ipcRenderer.on("update-available", () => callback());
     return () => ipcRenderer.removeAllListeners("update-available");
   },
+  onUpdateProgress: (callback) => {
+    ipcRenderer.on("update-progress", (event, percent) => callback(percent));
+    return () => ipcRenderer.removeAllListeners("update-progress");
+  },
   onUpdateDownloaded: (callback) => {
     ipcRenderer.on("update-downloaded", () => callback());
     return () => ipcRenderer.removeAllListeners("update-downloaded");
