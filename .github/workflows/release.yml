@@ -1,0 +1,28 @@
+name: Build and Release Electron App
+
+on:
+  push:
+    tags:
+      - 'v*' # Trigger on tags starting with v, e.g., v1.0.0
+
+jobs:
+  build:
+    runs-on: windows-latest
+    
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v4
+        
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          
+      - name: Install dependencies
+        run: npm ci || npm install
+        
+      - name: Build and Publish Release
+        env:
+          # Use the secret we just configured for publishing to the separate public repository
+          GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
+        run: npm run desktop:pack -- --publish always
