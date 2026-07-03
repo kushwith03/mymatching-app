@@ -1,6 +1,11 @@
-const { app, BrowserWindow, Menu, dialog, shell, ipcMain, session } = require("electron");
+const { app, BrowserWindow, Menu, dialog, shell, ipcMain, session, protocol, net } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const path = require("path");
+const { pathToFileURL } = require("url");
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'app', privileges: { secure: true, standard: true, supportFetchAPI: true, corsEnabled: true } }
+]);
 
 app.commandLine.appendSwitch("force-device-scale-factor", "1");
 const isDev = !app.isPackaged;
@@ -38,8 +43,8 @@ if (!app.requestSingleInstanceLock()) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.focus();
     }
-    const url = commandLine.pop();
-    if (url && url.startsWith("mymatching://")) {
+    const url = commandLine.find(arg => arg.startsWith("mymatching://"));
+    if (url) {
       handleDeepLink(url);
     }
   });
@@ -72,7 +77,7 @@ function createWindow() {
 
   const startUrl = isDev
     ? "http://localhost:5173"
-    : `file://${path.join(__dirname, "../dist/index.html")}`;
+    : `app://-/index.html`;
 
   mainWindow.loadURL(startUrl);
 
@@ -104,7 +109,7 @@ function createWindow() {
   });
 
   mainWindow.webContents.on("will-navigate", (event, url) => {
-    if (!isDev && !url.startsWith("file://")) {
+    if (!isDev && !url.startsWith("app://")) {
       event.preventDefault();
     }
   });
@@ -150,6 +155,19 @@ autoUpdater.on("error", (err) => {
 });
 
 app.whenReady().then(() => {
+  protocol.handle('app', (request) => {
+    let urlPath = request.url.replace(/^app:\/\/-?\/?/, '');
+    urlPath = urlPath.split('?')[0].split('#')[0];
+    
+    let filePath = path.join(__dirname, '../dist', urlPath);
+    
+    if (urlPath === '' || !urlPath.includes('.')) {
+      filePath = path.join(__dirname, '../dist/index.html');
+    }
+    
+    return net.fetch(pathToFileURL(filePath).toString());
+  });
+
   Menu.setApplicationMenu(null);
   createWindow();
 

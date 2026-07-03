@@ -52,6 +52,14 @@ export function useAuthForm() {
       const cleanup = window.api.onOAuthCallback(async (url: string) => {
         try {
           const urlObj = new URL(url);
+          
+          const oauthError = urlObj.searchParams.get("error");
+          if (oauthError) {
+            setError(oauthError);
+            setLoading(false);
+            return;
+          }
+
           const exchangeToken = urlObj.searchParams.get("exchangeToken");
           const codeVerifier = localStorage.getItem("oauth_code_verifier");
 
