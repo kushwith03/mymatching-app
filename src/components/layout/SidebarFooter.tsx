@@ -84,6 +84,9 @@ export const SidebarFooter = ({
           </Link>
         </div>
       )}
+      <div className="text-center mt-3">
+        <span className="text-[10px] text-text-secondary/40 font-bold tracking-widest">v1.0.0</span>
+      </div>
     </div>
   );
 };

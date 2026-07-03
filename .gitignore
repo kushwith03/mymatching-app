@@ -30,7 +30,6 @@ dist-ssr
 .env
 .env.local
 .env.production
-.env.electron
 
 # Remnants
 vite.config.js

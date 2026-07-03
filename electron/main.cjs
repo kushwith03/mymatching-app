@@ -145,7 +145,7 @@ autoUpdater.on("update-downloaded", () => {
     })
     .then((result) => {
       if (result.response === 0) {
-        autoUpdater.quitAndInstall();
+        autoUpdater.quitAndInstall(true, true);
       }
     });
 });

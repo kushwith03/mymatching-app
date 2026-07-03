@@ -1,7 +1,9 @@
 {
   "name": "mymatching-app",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "MyMatching Desktop App",
+  "author": "kushwith03",
   "type": "module",
   "main": "electron/main.cjs",
   "build": {
@@ -38,7 +40,7 @@
       {
         "provider": "github",
         "owner": "kushwith03",
-        "repo": "mymatching-app",
+        "repo": "mymatching-releases",
         "releaseType": "release"
       }
     ]
@@ -51,7 +53,8 @@
     "desktop:dev": "concurrently \"vite --mode electron\" \"wait-on http://localhost:5173 && electron .\"",
     "desktop:pack": "vite build --mode electron && electron-builder --dir",
     "desktop:dist:win": "vite build --mode electron && electron-builder --win",
-    "desktop:dist": "npm run desktop:dist:win"
+    "desktop:dist": "npm run desktop:dist:win",
+    "desktop:release": "vite build --mode electron && electron-builder --win --publish always"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.0",

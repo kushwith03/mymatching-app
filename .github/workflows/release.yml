@@ -1,0 +1,36 @@
+name: Build and Release Electron App
+
+on:
+  push:
+    tags:
+      - 'v*' # Trigger on tags starting with v, e.g., v1.0.0
+
+jobs:
+  build:
+    runs-on: windows-latest
+    
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v4
+        
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          
+      - name: Install dependencies
+        run: npm ci || npm install
+          
+      - name: Pre-create Release in Target Repo
+        env:
+          GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
+        shell: bash
+        run: |
+          TAG_NAME=${GITHUB_REF#refs/tags/}
+          # Try to create the release. If it exists, it will fail but we ignore the error
+          gh release create "$TAG_NAME" --repo kushwith03/mymatching-releases --title "MyMatching Desktop $TAG_NAME" --notes "Auto-update release for $TAG_NAME" --target main || true
+
+      - name: Build and Publish Desktop App
+        env:
+          GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
+        run: npm run desktop:release
