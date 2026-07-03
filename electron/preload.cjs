@@ -8,5 +8,14 @@ contextBridge.exposeInMainWorld("api", {
     return () => ipcRenderer.removeAllListeners("oauth-callback");
   },
   setAuthCookies: (url, accessToken, refreshToken) => 
-    ipcRenderer.invoke("set-auth-cookies", url, accessToken, refreshToken)
+    ipcRenderer.invoke("set-auth-cookies", url, accessToken, refreshToken),
+  onUpdateAvailable: (callback) => {
+    ipcRenderer.on("update-available", () => callback());
+    return () => ipcRenderer.removeAllListeners("update-available");
+  },
+  onUpdateDownloaded: (callback) => {
+    ipcRenderer.on("update-downloaded", () => callback());
+    return () => ipcRenderer.removeAllListeners("update-downloaded");
+  },
+  restartApp: () => ipcRenderer.send("restart-app")
 });

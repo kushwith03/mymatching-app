@@ -124,30 +124,15 @@ function createWindow() {
 }
 
 autoUpdater.on("update-available", () => {
-  if (isUpdateDialogShown) return;
-  isUpdateDialogShown = true;
-
-  dialog.showMessageBox({
-    type: "info",
-    title: "Update Available",
-    message:
-      "A new version is available. It will be downloaded in the background.",
-  });
+  if (mainWindow) {
+    mainWindow.webContents.send("update-available");
+  }
 });
 
 autoUpdater.on("update-downloaded", () => {
-  dialog
-    .showMessageBox({
-      type: "info",
-      title: "Update Ready",
-      message: "Update downloaded. Restart the app to apply it.",
-      buttons: ["Restart Now", "Later"],
-    })
-    .then((result) => {
-      if (result.response === 0) {
-        autoUpdater.quitAndInstall(true, true);
-      }
-    });
+  if (mainWindow) {
+    mainWindow.webContents.send("update-downloaded");
+  }
 });
 
 autoUpdater.on("error", (err) => {
@@ -201,6 +186,10 @@ app.whenReady().then(() => {
       console.error("Failed to set cookies:", error);
       return false;
     }
+  });
+
+  ipcMain.on("restart-app", () => {
+    autoUpdater.quitAndInstall(true, true);
   });
 
   ipcMain.on("login-with-google", (event, url) => {
