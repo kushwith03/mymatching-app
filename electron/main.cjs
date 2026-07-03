@@ -176,13 +176,16 @@ app.whenReady().then(() => {
       // Securely derive cookie URL in the main process, ignoring renderer input
       const cookieUrl = isDev ? "http://localhost:4000" : "https://mymatching-engine.onrender.com";
       
+      const expirationDate = Math.floor(Date.now() / 1000) + (30 * 24 * 60 * 60); // 30 days
+      
       await session.defaultSession.cookies.set({
         url: cookieUrl,
         name: "access_token",
         value: accessToken,
         httpOnly: true,
         secure: !isDev,
-        sameSite: isDev ? "lax" : "no_restriction"
+        sameSite: isDev ? "lax" : "no_restriction",
+        expirationDate: expirationDate
       });
       await session.defaultSession.cookies.set({
         url: cookieUrl,
@@ -191,6 +194,7 @@ app.whenReady().then(() => {
         httpOnly: true,
         secure: !isDev,
         sameSite: isDev ? "lax" : "no_restriction",
+        expirationDate: expirationDate
       });
       return true;
     } catch (error) {
