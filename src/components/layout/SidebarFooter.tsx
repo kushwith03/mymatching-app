@@ -85,7 +85,7 @@ export const SidebarFooter = ({
         </div>
       )}
       <div className="text-center mt-3">
-        <span className="text-[10px] text-text-secondary/40 font-bold tracking-widest">v1.0.0</span>
+        <span className="text-[10px] text-text-secondary/40 font-bold tracking-widest">v{import.meta.env.VITE_APP_VERSION || "0.0.0"}</span>
       </div>
     </div>
   );
