@@ -43,8 +43,8 @@ if (!app.requestSingleInstanceLock()) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.focus();
     }
-    const url = commandLine.pop();
-    if (url && url.startsWith("mymatching://")) {
+    const url = commandLine.find(arg => arg.startsWith("mymatching://"));
+    if (url) {
       handleDeepLink(url);
     }
   });
