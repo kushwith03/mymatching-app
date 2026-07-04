@@ -4,6 +4,7 @@ import { Sidebar } from "./Sidebar";
 import { BottomNav } from "./BottomNav";
 import { FeedbackModal } from "../feedback/FeedbackModal";
 import { NotificationToast } from "../notifications/NotificationToast";
+import { UpdateModal } from "./UpdateModal";
 import { Search, Bell } from "lucide-react";
 import DemoDataControl from "../admin/DemoDataControl";
 import { MobileMenu } from "./MobileMenu";
@@ -113,6 +114,7 @@ export const AppLayout = () => {
       </main>
       <FeedbackModal />
       <NotificationToast />
+      <UpdateModal />
       <DemoDataControl />
     </div>
   );

@@ -21,6 +21,7 @@
     ],
     "win": {
       "icon": "public/logo.png",
+      "verifyUpdateCodeSignature": false,
       "target": [
         {
           "target": "nsis",

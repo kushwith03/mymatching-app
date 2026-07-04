@@ -21,5 +21,6 @@ contextBridge.exposeInMainWorld("api", {
     ipcRenderer.on("update-downloaded", () => callback());
     return () => ipcRenderer.removeAllListeners("update-downloaded");
   },
+  checkForUpdates: () => ipcRenderer.send("check-for-updates"),
   restartApp: () => ipcRenderer.send("restart-app")
 });

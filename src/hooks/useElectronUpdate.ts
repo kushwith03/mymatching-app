@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 
-export type UpdateState = "hidden" | "downloading" | "ready";
+export type UpdateState = "hidden" | "downloading" | "ready" | "dismissed";
 
 export const useElectronUpdate = () => {
   const [updateState, setUpdateState] = useState<UpdateState>("hidden");
   const [progress, setProgress] = useState<number>(0);
+  const [isRestarting, setIsRestarting] = useState(false);
 
   useEffect(() => {
     if (!window.api?.isElectron) return;
@@ -15,6 +16,7 @@ export const useElectronUpdate = () => {
     });
 
     const cleanupProgress = window.api.onUpdateProgress?.((percent: number) => {
+      setUpdateState((prev) => (prev === "hidden" ? "downloading" : prev));
       setProgress(percent);
     });
 
@@ -23,6 +25,10 @@ export const useElectronUpdate = () => {
       setProgress(100);
     });
 
+    // We only tell the main process to check for updates AFTER React has mounted
+    // and successfully registered these listeners. This prevents the race condition!
+    window.api.checkForUpdates?.();
+
     return () => {
       cleanupAvailable?.();
       cleanupProgress?.();
@@ -30,8 +36,14 @@ export const useElectronUpdate = () => {
     };
   }, []);
 
-  const hideModal = () => setUpdateState("hidden");
-  const restartApp = () => window.api?.restartApp?.();
+  const hideModal = () => setUpdateState("dismissed");
+  const restartApp = () => {
+    setIsRestarting(true);
+    // Add a tiny delay so the React state can render the spinner before the main thread locks up
+    setTimeout(() => {
+      window.api?.restartApp?.();
+    }, 100);
+  };
 
-  return { updateState, progress, hideModal, restartApp };
+  return { updateState, progress, hideModal, restartApp, isRestarting };
 };

@@ -217,9 +217,12 @@ app.whenReady().then(() => {
     }
   });
 
+  ipcMain.on("check-for-updates", () => {
+    autoUpdater.checkForUpdates();
+  });
+
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.checkForUpdates();
 
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) {

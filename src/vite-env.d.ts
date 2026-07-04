@@ -9,6 +9,7 @@ interface Window {
     onUpdateAvailable?: (callback: () => void) => () => void;
     onUpdateProgress?: (callback: (percent: number) => void) => () => void;
     onUpdateDownloaded?: (callback: () => void) => () => void;
+    checkForUpdates?: () => void;
     restartApp?: () => void;
   };
 }

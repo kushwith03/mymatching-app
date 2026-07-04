@@ -2,12 +2,12 @@ import { DownloadCloud, RefreshCw, X } from "lucide-react";
 import { useElectronUpdate } from "../../hooks/useElectronUpdate";
 
 export const UpdateModal = () => {
-  const { updateState, progress, hideModal, restartApp } = useElectronUpdate();
+  const { updateState, progress, hideModal, restartApp, isRestarting } = useElectronUpdate();
 
-  if (updateState === "hidden") return null;
+  if (updateState === "hidden" || updateState === "dismissed") return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="w-full max-w-sm bg-white rounded-2xl shadow-elevation-3 overflow-hidden border border-surface-dim">
         <div className="bg-trust-green p-6 flex flex-col items-center justify-center text-white relative">
           {updateState === "downloading" ? (
@@ -18,14 +18,12 @@ export const UpdateModal = () => {
           <h2 className="text-xl font-black uppercase tracking-wide">
             {updateState === "downloading" ? "Downloading Update" : "Update Ready"}
           </h2>
-          {updateState === "downloading" && (
-            <button 
-              onClick={hideModal}
-              className="absolute top-3 right-3 text-white/70 hover:text-white transition-colors"
-            >
-              <X size={20} />
-            </button>
-          )}
+          <button 
+            onClick={() => hideModal()} // hideModal will set state to "dismissed" in the hook
+            className="absolute top-3 right-3 text-white/70 hover:text-white transition-colors p-1"
+          >
+            <X size={20} />
+          </button>
         </div>
         
         <div className="p-6 bg-surface">
@@ -36,18 +34,36 @@ export const UpdateModal = () => {
           </p>
           
           {updateState === "downloading" ? (
-            <div className="w-full h-2 bg-surface-dim rounded-full overflow-hidden relative">
-              <div 
-                className="absolute top-0 bottom-0 left-0 bg-trust-green rounded-full transition-all duration-300 ease-out" 
-                style={{ width: `${progress}%` }}
-              />
+            <div className="flex flex-col gap-4">
+              <div className="w-full h-2 bg-surface-dim rounded-full overflow-hidden relative">
+                <div 
+                  className="absolute top-0 bottom-0 left-0 bg-trust-green rounded-full transition-all duration-300 ease-out" 
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <button
+                onClick={() => hideModal()} // this calls the hook's hideModal which will set it to dismissed
+                className="w-full py-2.5 bg-surface-dim/50 text-text-secondary font-bold uppercase text-xs tracking-wider rounded-xl hover:bg-surface-dim transition-colors"
+              >
+                Got it, hide to background
+              </button>
             </div>
           ) : (
             <button
               onClick={restartApp}
-              className="w-full py-3 bg-trust-green text-white font-black uppercase text-sm tracking-wider rounded-xl hover:bg-trust-green-hover transition-colors shadow-elevation-1"
+              disabled={isRestarting}
+              className={`w-full py-3 text-white font-black uppercase text-sm tracking-wider rounded-xl transition-colors shadow-elevation-1 flex items-center justify-center gap-2 ${
+                isRestarting ? "bg-trust-green/70 cursor-not-allowed" : "bg-trust-green hover:bg-trust-green-hover"
+              }`}
             >
-              Restart Now
+              {isRestarting ? (
+                <>
+                  <RefreshCw size={18} className="animate-spin" />
+                  Restarting...
+                </>
+              ) : (
+                "Restart Now"
+              )}
             </button>
           )}
         </div>
